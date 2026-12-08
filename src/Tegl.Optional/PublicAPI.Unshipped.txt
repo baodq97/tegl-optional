@@ -3,6 +3,9 @@ Tegl.Optional.Async.Linq.OptionTaskLinqExtensions
 Tegl.Optional.Async.OptionTaskExtensions
 Tegl.Optional.Collections.OptionCollectionExtensions
 Tegl.Optional.Linq.OptionLinqExtensions
+Tegl.Optional.None
+Tegl.Optional.None.Equals(Tegl.Optional.None other) -> bool
+Tegl.Optional.None.None() -> void
 Tegl.Optional.Option
 Tegl.Optional.Option<T, TException>
 Tegl.Optional.Option<T, TException>.CompareTo(Tegl.Optional.Option<T, TException> other) -> int
@@ -21,6 +24,13 @@ Tegl.Optional.Option<T, TException>.FlatMap<TResult>(System.Func<T, Tegl.Optiona
 Tegl.Optional.Option<T, TException>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult>>! mapping, TException exception) -> Tegl.Optional.Option<TResult, TException>
 Tegl.Optional.Option<T, TException>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
 Tegl.Optional.Option<T, TException>.HasValue.get -> bool
+Tegl.Optional.Option<T, TException>.IUnionMembers
+Tegl.Optional.Option<T, TException>.IUnionMembers.Create(T value) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.IUnionMembers.Create(TException exception) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.IUnionMembers.HasValue.get -> bool
+Tegl.Optional.Option<T, TException>.IUnionMembers.TryGetValue(out T value) -> bool
+Tegl.Optional.Option<T, TException>.IUnionMembers.TryGetValue(out TException exception) -> bool
+Tegl.Optional.Option<T, TException>.IUnionMembers.Value.get -> object?
 Tegl.Optional.Option<T, TException>.Map<TResult>(System.Func<T, TResult>! mapping) -> Tegl.Optional.Option<TResult, TException>
 Tegl.Optional.Option<T, TException>.MapException<TExceptionResult>(System.Func<TException, TExceptionResult>! mapping) -> Tegl.Optional.Option<T, TExceptionResult>
 Tegl.Optional.Option<T, TException>.Match(System.Action<T>! some, System.Action<TException>! none) -> void
@@ -49,6 +59,13 @@ Tegl.Optional.Option<T>.FlatMap<TResult, TException>(System.Func<T, Tegl.Optiona
 Tegl.Optional.Option<T>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult>>! mapping) -> Tegl.Optional.Option<TResult>
 Tegl.Optional.Option<T>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
 Tegl.Optional.Option<T>.HasValue.get -> bool
+Tegl.Optional.Option<T>.IUnionMembers
+Tegl.Optional.Option<T>.IUnionMembers.Create(T value) -> Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>.IUnionMembers.Create(Tegl.Optional.None none) -> Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>.IUnionMembers.HasValue.get -> bool
+Tegl.Optional.Option<T>.IUnionMembers.TryGetValue(out T value) -> bool
+Tegl.Optional.Option<T>.IUnionMembers.TryGetValue(out Tegl.Optional.None none) -> bool
+Tegl.Optional.Option<T>.IUnionMembers.Value.get -> object?
 Tegl.Optional.Option<T>.Map<TResult>(System.Func<T, TResult>! mapping) -> Tegl.Optional.Option<TResult>
 Tegl.Optional.Option<T>.Match(System.Action<T>! some, System.Action! none) -> void
 Tegl.Optional.Option<T>.Match<TResult>(System.Func<T, TResult>! some, System.Func<TResult>! none) -> TResult
@@ -68,6 +85,9 @@ Tegl.Optional.Unsafe.OptionValueMissingException
 Tegl.Optional.Unsafe.OptionValueMissingException.OptionValueMissingException() -> void
 Tegl.Optional.Unsafe.OptionValueMissingException.OptionValueMissingException(string! message) -> void
 Tegl.Optional.Unsafe.OptionValueMissingException.OptionValueMissingException(string! message, System.Exception! innerException) -> void
+override Tegl.Optional.None.Equals(object? obj) -> bool
+override Tegl.Optional.None.GetHashCode() -> int
+override Tegl.Optional.None.ToString() -> string!
 override Tegl.Optional.Option<T, TException>.Equals(object? obj) -> bool
 override Tegl.Optional.Option<T, TException>.GetHashCode() -> int
 override Tegl.Optional.Option<T, TException>.ToString() -> string!
@@ -152,6 +172,8 @@ static Tegl.Optional.Linq.OptionLinqExtensions.SelectMany<TSource, TException, T
 static Tegl.Optional.Linq.OptionLinqExtensions.SelectMany<TSource, TException, TResult>(this Tegl.Optional.Option<TSource, TException> source, System.Func<TSource, Tegl.Optional.Option<TResult, TException>>! selector) -> Tegl.Optional.Option<TResult, TException>
 static Tegl.Optional.Linq.OptionLinqExtensions.SelectMany<TSource, TResult>(this Tegl.Optional.Option<TSource> source, System.Func<TSource, Tegl.Optional.Option<TResult>>! selector) -> Tegl.Optional.Option<TResult>
 static Tegl.Optional.Linq.OptionLinqExtensions.Where<TSource>(this Tegl.Optional.Option<TSource> source, System.Func<TSource, bool>! predicate) -> Tegl.Optional.Option<TSource>
+static Tegl.Optional.None.operator !=(Tegl.Optional.None left, Tegl.Optional.None right) -> bool
+static Tegl.Optional.None.operator ==(Tegl.Optional.None left, Tegl.Optional.None right) -> bool
 static Tegl.Optional.Option.None<T, TException>(TException exception) -> Tegl.Optional.Option<T, TException>
 static Tegl.Optional.Option.None<T>() -> Tegl.Optional.Option<T>
 static Tegl.Optional.Option.Some<T, TException>(T value) -> Tegl.Optional.Option<T, TException>

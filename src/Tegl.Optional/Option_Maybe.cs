@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace Tegl.Optional
 {
@@ -12,7 +13,8 @@ namespace Tegl.Optional
     /// <typeparam name="T">The type of the value to be wrapped.</typeparam>
     [Serializable]
     [DebuggerTypeProxy(typeof(OptionDebugView<>))]
-    public readonly struct Option<T> : IEquatable<Option<T>>, IComparable<Option<T>>
+    [Union]
+    public readonly struct Option<T> : IEquatable<Option<T>>, IComparable<Option<T>>, Option<T>.IUnionMembers
     {
         private readonly bool hasValue;
         [AllowNull] private readonly T value; // default(T) when no value is present
@@ -28,6 +30,77 @@ namespace Tegl.Optional
         {
             this.value = value;
             this.hasValue = hasValue;
+        }
+
+        /// <summary>
+        /// C# union member provider. The case types are <typeparamref name="T"/> (a value is present)
+        /// and <see cref="None"/> (no value), so <c>option switch { T value => ..., None => ... }</c>
+        /// is exhaustive, and omitting the <see cref="None"/> arm is reported by the compiler (CS8509).
+        /// The members are implemented explicitly, so they don't change the public API of
+        /// <see cref="Option{T}"/>, and pattern matching uses <c>TryGetValue</c>, which never boxes.
+        /// </summary>
+        /// <remarks>
+        /// Some(null) has null contents: it is matched by the <c>null</c> pattern, not by
+        /// <typeparamref name="T"/>. With nullable reference types enabled, a switch over
+        /// <c>Option&lt;string?&gt;</c> needs a <c>null</c> arm, while <c>Option&lt;string&gt;</c> does not.
+        /// </remarks>
+        [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "C# union member providers must be a public interface nested in the union type.")]
+        [SuppressMessage("Design", "CA1000:Do not declare static members on generic types", Justification = "Union conversions are static Create methods on the member provider.")]
+        public interface IUnionMembers
+        {
+            /// <summary>
+            /// Union conversion from a value: creates an optional containing the value.
+            /// </summary>
+            /// <param name="value">The value.</param>
+            /// <returns>An optional containing the value.</returns>
+            public static Option<T> Create(T value) => new Option<T>(value, true);
+
+            /// <summary>
+            /// Union conversion from <see cref="None"/>: creates an empty optional.
+            /// </summary>
+            /// <param name="none">The empty case.</param>
+            /// <returns>An empty optional.</returns>
+            public static Option<T> Create(None none) => default;
+
+            /// <summary>
+            /// Gets the contents of the union as an object (boxing fallback; pattern matching uses <c>TryGetValue</c>).
+            /// </summary>
+            object? Value { get; }
+
+            /// <summary>
+            /// Gets whether the contents of the union are non-null.
+            /// </summary>
+            bool HasValue { get; }
+
+            /// <summary>
+            /// Gets the value if present and non-null.
+            /// </summary>
+            /// <param name="value">The value.</param>
+            /// <returns>True if a non-null value is present.</returns>
+            bool TryGetValue(out T value);
+
+            /// <summary>
+            /// Gets the empty case if no value is present.
+            /// </summary>
+            /// <param name="none">The empty case.</param>
+            /// <returns>True if no value is present.</returns>
+            bool TryGetValue(out None none);
+        }
+
+        object? IUnionMembers.Value => hasValue ? value : default(None);
+
+        bool IUnionMembers.HasValue => !hasValue || !TypeInfo<T>.CanBeNull || value != null;
+
+        bool IUnionMembers.TryGetValue(out T value)
+        {
+            value = this.value;
+            return hasValue && (!TypeInfo<T>.CanBeNull || value != null);
+        }
+
+        bool IUnionMembers.TryGetValue(out None none)
+        {
+            none = default;
+            return !hasValue;
         }
 
         /// <summary>
