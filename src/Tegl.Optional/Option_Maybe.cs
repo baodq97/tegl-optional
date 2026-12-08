@@ -244,13 +244,7 @@ namespace Tegl.Optional
         /// Returns an enumerator for the optional.
         /// </summary>
         /// <returns>The enumerator.</returns>
-        public IEnumerator<T> GetEnumerator()
-        {
-            if (hasValue)
-            {
-                yield return value;
-            }
-        }
+        public OptionEnumerator<T> GetEnumerator() => new OptionEnumerator<T>(value, hasValue);
 
         /// <summary>
         /// Determines if the current optional contains a specified value.
@@ -345,10 +339,9 @@ namespace Tegl.Optional
         /// <returns>An optional with an exceptional value.</returns>
         public Option<T, TException> WithException<TException>(TException exception)
         {
-            return Match(
-                some: value => Option.Some<T, TException>(value),
-                none: () => Option.None<T, TException>(exception)
-            );
+            return hasValue
+                ? Option.Some<T, TException>(value)
+                : Option.None<T, TException>(exception);
         }
 
         /// <summary>
@@ -360,10 +353,9 @@ namespace Tegl.Optional
         {
             ArgumentNullException.ThrowIfNull(exceptionFactory);
 
-            return Match(
-                some: value => Option.Some<T, TException>(value),
-                none: () => Option.None<T, TException>(exceptionFactory())
-            );
+            return hasValue
+                ? Option.Some<T, TException>(value)
+                : Option.None<T, TException>(exceptionFactory());
         }
 
         /// <summary>
@@ -437,10 +429,9 @@ namespace Tegl.Optional
         {
             ArgumentNullException.ThrowIfNull(mapping);
 
-            return Match(
-                some: value => Option.Some(mapping(value)),
-                none: () => Option.None<TResult>()
-            );
+            return hasValue
+                ? Option.Some(mapping(value))
+                : Option.None<TResult>();
         }
 
         /// <summary>
@@ -454,10 +445,9 @@ namespace Tegl.Optional
         {
             ArgumentNullException.ThrowIfNull(mapping);
 
-            return Match(
-                some: mapping,
-                none: () => Option.None<TResult>()
-            );
+            return hasValue
+                ? mapping(value)
+                : Option.None<TResult>();
         }
 
         /// <summary>

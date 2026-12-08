@@ -22,7 +22,7 @@ Tegl.Optional.Option<T, TException>.Filter(bool condition, TException exception)
 Tegl.Optional.Option<T, TException>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult, TException>>! mapping) -> Tegl.Optional.Option<TResult, TException>
 Tegl.Optional.Option<T, TException>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult>>! mapping, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<TResult, TException>
 Tegl.Optional.Option<T, TException>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult>>! mapping, TException exception) -> Tegl.Optional.Option<TResult, TException>
-Tegl.Optional.Option<T, TException>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
+Tegl.Optional.Option<T, TException>.GetEnumerator() -> Tegl.Optional.OptionEnumerator<T>
 Tegl.Optional.Option<T, TException>.HasValue.get -> bool
 Tegl.Optional.Option<T, TException>.IUnionMembers
 Tegl.Optional.Option<T, TException>.IUnionMembers.Create(T value) -> Tegl.Optional.Option<T, TException>
@@ -57,7 +57,7 @@ Tegl.Optional.Option<T>.Filter(System.Func<T, bool>! predicate) -> Tegl.Optional
 Tegl.Optional.Option<T>.Filter(bool condition) -> Tegl.Optional.Option<T>
 Tegl.Optional.Option<T>.FlatMap<TResult, TException>(System.Func<T, Tegl.Optional.Option<TResult, TException>>! mapping) -> Tegl.Optional.Option<TResult>
 Tegl.Optional.Option<T>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult>>! mapping) -> Tegl.Optional.Option<TResult>
-Tegl.Optional.Option<T>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
+Tegl.Optional.Option<T>.GetEnumerator() -> Tegl.Optional.OptionEnumerator<T>
 Tegl.Optional.Option<T>.HasValue.get -> bool
 Tegl.Optional.Option<T>.IUnionMembers
 Tegl.Optional.Option<T>.IUnionMembers.Create(T value) -> Tegl.Optional.Option<T>
@@ -79,6 +79,11 @@ Tegl.Optional.Option<T>.ValueOr(System.Func<T>! alternativeFactory) -> T
 Tegl.Optional.Option<T>.ValueOr(T alternative) -> T
 Tegl.Optional.Option<T>.WithException<TException>(System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
 Tegl.Optional.Option<T>.WithException<TException>(TException exception) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.OptionEnumerator<T>
+Tegl.Optional.OptionEnumerator<T>.Current.get -> T
+Tegl.Optional.OptionEnumerator<T>.Dispose() -> void
+Tegl.Optional.OptionEnumerator<T>.MoveNext() -> bool
+Tegl.Optional.OptionEnumerator<T>.OptionEnumerator() -> void
 Tegl.Optional.OptionExtensions
 Tegl.Optional.Unsafe.OptionUnsafeExtensions
 Tegl.Optional.Unsafe.OptionValueMissingException

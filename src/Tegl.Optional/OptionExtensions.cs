@@ -112,7 +112,7 @@ namespace Tegl.Optional
         public static Option<T> NoneWhen<T>(this T value, Func<T, bool> predicate)
         {
             ArgumentNullException.ThrowIfNull(predicate);
-            return value.SomeWhen(val => !predicate(val));
+            return predicate(value) ? Option.None<T>() : Option.Some(value);
         }
 
         /// <summary>
@@ -127,7 +127,7 @@ namespace Tegl.Optional
         public static Option<T, TException> NoneWhen<T, TException>(this T value, Func<T, bool> predicate, TException exception)
         {
             ArgumentNullException.ThrowIfNull(predicate);
-            return value.SomeWhen(val => !predicate(val), exception);
+            return predicate(value) ? Option.None<T, TException>(exception) : Option.Some<T, TException>(value);
         }
 
         /// <summary>
@@ -143,7 +143,7 @@ namespace Tegl.Optional
         {
             ArgumentNullException.ThrowIfNull(predicate);
             ArgumentNullException.ThrowIfNull(exceptionFactory);
-            return value.SomeWhen(val => !predicate(val), exceptionFactory);
+            return predicate(value) ? Option.None<T, TException>(exceptionFactory()) : Option.Some<T, TException>(value);
         }
 
         /// <summary>
@@ -159,7 +159,7 @@ namespace Tegl.Optional
         {
             ArgumentNullException.ThrowIfNull(predicate);
             ArgumentNullException.ThrowIfNull(exceptionFactory);
-            return value.SomeWhen(val => !predicate(val), exceptionFactory);
+            return predicate(value) ? Option.None<T, TException>(exceptionFactory(value)) : Option.Some<T, TException>(value);
         }
 
         /// <summary>
