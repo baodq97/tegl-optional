@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Tegl.Optional.Async.Linq;
 using Tegl.Optional.Unsafe;
 
 namespace Tegl.Optional.Async.Tests
@@ -77,51 +78,98 @@ namespace Tegl.Optional.Async.Tests
         }
 
         [TestMethod]
-        public void AsyncMaybe_FlatMapAsync()
+        public async Task AsyncMaybe_FlatMapAsync()
         {
-            Assert.Inconclusive();
+            var some = Option.Some(2);
+            var none = Option.None<int>();
+            Task<Option<int>> Half(int v) => Task.FromResult(v % 2 == 0 ? Option.Some(v / 2) : Option.None<int>());
+            Option<int> HalfSync(int v) => v % 2 == 0 ? Option.Some(v / 2) : Option.None<int>();
+            Task<Option<int, string>> HalfEither(int v) => Task.FromResult(Option.Some<int, string>(v / 2));
+
+            Assert.AreEqual(Option.Some(1), await some.FlatMapAsync(Half).ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int>(), await none.FlatMapAsync(Half).ConfigureAwait(false));
+            Assert.AreEqual(Option.Some(1), await Task.FromResult(some).FlatMapAsync(HalfSync).ConfigureAwait(false));
+            Assert.AreEqual(Option.Some(1), await Task.FromResult(some).FlatMapAsync(Half).ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int>(), await Task.FromResult(Option.Some(3)).FlatMapAsync(Half).ConfigureAwait(false));
+            // Like FlatMap, flattening into an Option<T, TException> on a plain Option<T> drops the exceptional value.
+            Assert.AreEqual(Option.Some(1), await some.FlatMapAsync(HalfEither).ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int>(), await some.FlatMapAsync(_ => Task.FromResult(Option.None<int, string>("ex"))).ConfigureAwait(false));
         }
 
         [TestMethod]
-        public void AsyncMaybe_FilterAsync()
+        public async Task AsyncMaybe_FilterAsync()
         {
-            Assert.Inconclusive();
+            var some = Option.Some(2);
+            Task<bool> IsEven(int v) => Task.FromResult(v % 2 == 0);
+            bool IsOdd(int v) => v % 2 != 0;
+
+            Assert.AreEqual(some, await some.FilterAsync(IsEven).ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int>(), await Option.Some(3).FilterAsync(IsEven).ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int>(), await Option.None<int>().FilterAsync(IsEven).ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int>(), await Task.FromResult(some).FilterAsync(IsOdd).ConfigureAwait(false));
+            Assert.AreEqual(some, await Task.FromResult(some).FilterAsync(IsEven).ConfigureAwait(false));
         }
 
         [TestMethod]
-        public void AsyncMaybe_NotNullAsync()
+        public async Task AsyncMaybe_NotNullAsync()
         {
-            Assert.Inconclusive();
+            Assert.AreEqual(Option.Some<string?>("a"), await Task.FromResult(Option.Some<string?>("a")).NotNullAsync().ConfigureAwait(false));
+            Assert.AreEqual(Option.None<string?>(), await Task.FromResult(Option.Some<string?>(null)).NotNullAsync().ConfigureAwait(false));
+            Assert.AreEqual(Option.None<string?>(), await Task.FromResult(Option.None<string?>()).NotNullAsync().ConfigureAwait(false));
         }
 
         [TestMethod]
-        public void AsyncMaybe_OrAsync()
+        public async Task AsyncMaybe_OrAsync()
         {
-            Assert.Inconclusive();
+            Task<int> Alternative() => Task.FromResult(-1);
+            Assert.AreEqual(Option.Some(1), await Option.Some(1).OrAsync(Alternative).ConfigureAwait(false));
+            Assert.AreEqual(Option.Some(-1), await Option.None<int>().OrAsync(Alternative).ConfigureAwait(false));
+            Assert.AreEqual(Option.Some(-1), await Task.FromResult(Option.None<int>()).OrAsync(() => -1).ConfigureAwait(false));
+            Assert.AreEqual(Option.Some(-1), await Task.FromResult(Option.None<int>()).OrAsync(Alternative).ConfigureAwait(false));
+            Assert.AreEqual(Option.Some(1), await Task.FromResult(Option.Some(1)).OrAsync(Alternative).ConfigureAwait(false));
         }
 
         [TestMethod]
-        public void AsyncMaybe_ElseAsync()
+        public async Task AsyncMaybe_ElseAsync()
         {
-            Assert.Inconclusive();
+            Task<Option<int>> Alternative() => Task.FromResult(Option.Some(-1));
+            Assert.AreEqual(Option.Some(1), await Option.Some(1).ElseAsync(Alternative).ConfigureAwait(false));
+            Assert.AreEqual(Option.Some(-1), await Option.None<int>().ElseAsync(Alternative).ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int>(), await Task.FromResult(Option.None<int>()).ElseAsync(() => Option.None<int>()).ConfigureAwait(false));
+            Assert.AreEqual(Option.Some(-1), await Task.FromResult(Option.None<int>()).ElseAsync(Alternative).ConfigureAwait(false));
         }
 
         [TestMethod]
-        public void AsyncMaybe_FlattenAsync()
+        public async Task AsyncMaybe_FlattenAsync()
         {
-            Assert.Inconclusive();
+            Assert.AreEqual(Option.Some(1), await Task.FromResult(Option.Some(Option.Some(1))).FlattenAsync().ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int>(), await Task.FromResult(Option.Some(Option.None<int>())).FlattenAsync().ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int>(), await Task.FromResult(Option.None<Option<int>>()).FlattenAsync().ConfigureAwait(false));
         }
 
         [TestMethod]
-        public void AsyncMaybe_WithExceptionAsync()
+        public async Task AsyncMaybe_WithExceptionAsync()
         {
-            Assert.Inconclusive();
+            Assert.AreEqual(Option.Some<int, string>(1), await Task.FromResult(Option.Some(1)).WithExceptionAsync("ex").ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int, string>("ex"), await Task.FromResult(Option.None<int>()).WithExceptionAsync("ex").ConfigureAwait(false));
+            Assert.AreEqual(Option.None<int, string>("ex"), await Task.FromResult(Option.None<int>()).WithExceptionAsync(() => "ex").ConfigureAwait(false));
         }
 
         [TestMethod]
-        public void AsyncMaybe_Linq()
+        public async Task AsyncMaybe_Linq()
         {
-            Assert.Inconclusive();
+            var result = await (
+                from x in Task.FromResult(Option.Some(2))
+                from y in Task.FromResult(Option.Some(3))
+                where x < y
+                select x * y).ConfigureAwait(false);
+            Assert.AreEqual(Option.Some(6), result);
+
+            var empty = await (
+                from x in Task.FromResult(Option.Some(2))
+                from y in Task.FromResult(Option.None<int>())
+                select x * y).ConfigureAwait(false);
+            Assert.AreEqual(Option.None<int>(), empty);
         }
     }
 }
