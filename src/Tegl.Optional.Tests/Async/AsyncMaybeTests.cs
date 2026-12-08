@@ -1,7 +1,8 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Tegl.Optional.Unsafe;
+﻿using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Tegl.Optional.Unsafe;
 
 namespace Tegl.Optional.Async.Tests
 {
@@ -12,7 +13,7 @@ namespace Tegl.Optional.Async.Tests
         public async Task AsyncMaybe_CanMapAsync()
         {
             var value = 999;
-            string Mapping(int v) => v.ToString();
+            string Mapping(int v) => v.ToString(CultureInfo.InvariantCulture);
             Task<string> AsyncMapping(int v) => Task.FromResult(Mapping(v));
 
             var option = value.Some();

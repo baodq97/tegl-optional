@@ -1,7 +1,9 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Tegl.Optional.Tests
 {
@@ -276,8 +278,8 @@ namespace Tegl.Optional.Tests
             Assert.AreEqual("Some(1)", Option.Some<string, string>("1").ToString());
 
             var now = DateTime.Now;
-            Assert.AreEqual(Option.Some<DateTime, DateTime>(now).ToString(), "Some(" + now.ToString() + ")");
-            Assert.AreEqual(Option.None<DateTime, DateTime>(now).ToString(), "None(" + now.ToString() + ")");
+            Assert.AreEqual(Option.Some<DateTime, DateTime>(now).ToString(), "Some(" + now.ToString(CultureInfo.CurrentCulture) + ")");
+            Assert.AreEqual(Option.None<DateTime, DateTime>(now).ToString(), "None(" + now.ToString(CultureInfo.CurrentCulture) + ")");
         }
 
         [TestMethod]
@@ -320,8 +322,8 @@ namespace Tegl.Optional.Tests
             Assert.AreEqual(-1, noneNullable.ValueOr(() => -1));
             Assert.AreEqual("-1", noneClass.ValueOr(() => "-1"));
 
-            Assert.AreEqual(noneStruct.ValueOr(ex => ex.GetHashCode()), "ex".GetHashCode());
-            Assert.AreEqual(noneNullable.ValueOr(ex => ex.GetHashCode()), "ex".GetHashCode());
+            Assert.AreEqual(noneStruct.ValueOr(ex => ex.GetHashCode(StringComparison.Ordinal)), "ex".GetHashCode(StringComparison.Ordinal));
+            Assert.AreEqual(noneNullable.ValueOr(ex => ex.GetHashCode(StringComparison.Ordinal)), "ex".GetHashCode(StringComparison.Ordinal));
             Assert.AreEqual("ex", noneClass.ValueOr(ex => ex));
 
             var someStruct = Option.Some<int, string>(1);
@@ -336,9 +338,9 @@ namespace Tegl.Optional.Tests
             Assert.AreEqual("1", someClass.ValueOr(() => "-1"));
             Assert.AreEqual(null, someClassNull.ValueOr(() => "-1"));
 
-            Assert.AreEqual(1, someStruct.ValueOr(ex => ex.GetHashCode()));
-            Assert.AreEqual(1, someNullable.ValueOr(ex => ex.GetHashCode()));
-            Assert.AreEqual(null, someNullableEmpty.ValueOr(ex => ex.GetHashCode()));
+            Assert.AreEqual(1, someStruct.ValueOr(ex => ex.GetHashCode(StringComparison.Ordinal)));
+            Assert.AreEqual(1, someNullable.ValueOr(ex => ex.GetHashCode(StringComparison.Ordinal)));
+            Assert.AreEqual(null, someNullableEmpty.ValueOr(ex => ex.GetHashCode(StringComparison.Ordinal)));
             Assert.AreEqual("1", someClass.ValueOr(ex => ex));
             Assert.AreEqual(null, someClassNull.ValueOr(ex => ex));
 
@@ -440,16 +442,16 @@ namespace Tegl.Optional.Tests
             someNullable.Or(() => { Assert.Fail(); return -1; });
             someClass.Or(() => { Assert.Fail(); return "-1"; });
 
-            var someStructEx = noneStruct.Or(ex => ex.GetHashCode());
-            var someNullableEx = noneNullable.Or(ex => ex.GetHashCode());
+            var someStructEx = noneStruct.Or(ex => ex.GetHashCode(StringComparison.Ordinal));
+            var someNullableEx = noneNullable.Or(ex => ex.GetHashCode(StringComparison.Ordinal));
             var someClassEx = noneClass.Or(ex => ex);
 
             Assert.IsTrue(someStructEx.HasValue);
             Assert.IsTrue(someNullableEx.HasValue);
             Assert.IsTrue(someClassEx.HasValue);
 
-            Assert.AreEqual(someStructEx.ValueOr(() => -1), "ex".GetHashCode());
-            Assert.AreEqual(someNullableEx.ValueOr(() => -1), "ex".GetHashCode());
+            Assert.AreEqual(someStructEx.ValueOr(() => -1), "ex".GetHashCode(StringComparison.Ordinal));
+            Assert.AreEqual(someNullableEx.ValueOr(() => -1), "ex".GetHashCode(StringComparison.Ordinal));
             Assert.AreEqual("ex", someClassEx.ValueOr(() => "-1"));
 
             someStructEx.Or(() => { Assert.Fail(); return -1; });
@@ -505,16 +507,16 @@ namespace Tegl.Optional.Tests
             someNullable.Else(() => { Assert.Fail(); return Option.Some<int?, string>(-1); });
             someClass.Else(() => { Assert.Fail(); return "-1".Some<string, string>(); });
 
-            var someStructEx = noneStruct.Else(ex => ex.GetHashCode().Some<int, string>());
-            var someNullableEx = noneNullable.Else(ex => Option.Some<int?, string>(ex.GetHashCode()));
+            var someStructEx = noneStruct.Else(ex => ex.GetHashCode(StringComparison.Ordinal).Some<int, string>());
+            var someNullableEx = noneNullable.Else(ex => Option.Some<int?, string>(ex.GetHashCode(StringComparison.Ordinal)));
             var someClassEx = noneClass.Else(ex => ex.Some<string, string>());
 
             Assert.IsTrue(someStructEx.HasValue);
             Assert.IsTrue(someNullableEx.HasValue);
             Assert.IsTrue(someClassEx.HasValue);
 
-            Assert.AreEqual(someStructEx.ValueOr(() => -1), "ex".GetHashCode());
-            Assert.AreEqual(someNullableEx.ValueOr(() => -1), "ex".GetHashCode());
+            Assert.AreEqual(someStructEx.ValueOr(() => -1), "ex".GetHashCode(StringComparison.Ordinal));
+            Assert.AreEqual(someNullableEx.ValueOr(() => -1), "ex".GetHashCode(StringComparison.Ordinal));
             Assert.AreEqual("ex", someClassEx.ValueOr(() => "-1"));
 
             someStructEx.Else(() => { Assert.Fail(); return (-1).Some<int, string>(); });
@@ -552,16 +554,16 @@ namespace Tegl.Optional.Tests
             var noneNullableNotNull = ((int?)null).SomeNotNull<int?, string>("ex");
             var someNullableNotNull = ((int?)1).SomeNotNull<int?, string>("ex");
 
-            Assert.IsInstanceOfType(noneNullableNotNull.ValueOr(-1), typeof(int?));
-            Assert.IsInstanceOfType(someNullableNotNull.ValueOr(-1), typeof(int?));
+            Assert.IsInstanceOfType<int?>(noneNullableNotNull.ValueOr(-1));
+            Assert.IsInstanceOfType<int?>(someNullableNotNull.ValueOr(-1));
             Assert.AreEqual(-1, noneNullableNotNull.ValueOr(-1));
             Assert.AreEqual(1, someNullableNotNull.ValueOr(-1));
 
             var noneFromNullable = ((int?)null).ToOption<int, string>("ex");
             var someFromNullable = ((int?)1).ToOption<int, string>("ex");
 
-            Assert.IsInstanceOfType(noneFromNullable.ValueOr(-1), typeof(int));
-            Assert.IsInstanceOfType(someFromNullable.ValueOr(-1), typeof(int));
+            Assert.IsInstanceOfType<int>(noneFromNullable.ValueOr(-1));
+            Assert.IsInstanceOfType<int>(someFromNullable.ValueOr(-1));
             Assert.AreEqual(-1, noneFromNullable.ValueOr(-1));
             Assert.AreEqual(1, someFromNullable.ValueOr(-1));
         }
@@ -667,11 +669,11 @@ namespace Tegl.Optional.Tests
             var noneNull = ((string?)null).None("ex");
             var someNull = ((string?)null).Some<string?, string>();
 
-            var noneUpper = none.Map(x => x.ToUpper());
-            var someUpper = some.Map(x => x.ToUpper());
+            var noneUpper = none.Map(x => x.ToUpperInvariant());
+            var someUpper = some.Map(x => x.ToUpperInvariant());
 
-            var noneExUpper = none.MapException(x => x.ToUpper());
-            var someExUpper = some.MapException(x => x.ToUpper());
+            var noneExUpper = none.MapException(x => x.ToUpperInvariant());
+            var someExUpper = some.MapException(x => x.ToUpperInvariant());
 
             Assert.IsFalse(noneUpper.HasValue);
             Assert.IsTrue(someUpper.HasValue);
@@ -704,11 +706,11 @@ namespace Tegl.Optional.Tests
 
             Assert.IsFalse(noneNone.HasValue);
             Assert.IsFalse(noneNone.Flatten().HasValue);
-            Assert.AreEqual("1", noneNone.Flatten().ValueOr(i => i.ToString()));
+            Assert.AreEqual("1", noneNone.Flatten().ValueOr(i => i.ToString(CultureInfo.InvariantCulture)));
 
             Assert.IsTrue(someNone.HasValue);
             Assert.IsFalse(someNone.Flatten().HasValue);
-            Assert.AreEqual("2", someNone.Flatten().ValueOr(i => i.ToString()));
+            Assert.AreEqual("2", someNone.Flatten().ValueOr(i => i.ToString(CultureInfo.InvariantCulture)));
 
             Assert.IsTrue(someSome.HasValue);
             Assert.IsTrue(someSome.Flatten().HasValue);
@@ -858,6 +860,7 @@ namespace Tegl.Optional.Tests
         }
 
         [TestMethod]
+        [SuppressMessage("Performance", "CA1851:Possible multiple enumerations of IEnumerable collection", Justification = "The test enumerates the result repeatedly on purpose.")]
         public void Either_ToEnumerable()
         {
             var none = "a".None("ex");

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 
 namespace Tegl.Optional
 {
@@ -162,7 +163,7 @@ namespace Tegl.Optional
                     return "Some(null)";
                 }
 
-                return string.Format("Some({0})", value);
+                return string.Format(CultureInfo.CurrentCulture, "Some({0})", value);
             }
 
             if (exception == null)
@@ -170,7 +171,7 @@ namespace Tegl.Optional
                 return "None(null)";
             }
 
-            return string.Format("None({0})", exception);
+            return string.Format(CultureInfo.CurrentCulture, "None({0})", exception);
         }
 
         /// <summary>
@@ -225,7 +226,7 @@ namespace Tegl.Optional
         /// <returns>A boolean indicating whether or not the predicate was satisfied.</returns>
         public bool Exists(Func<T, bool> predicate)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+            ArgumentNullException.ThrowIfNull(predicate);
             return hasValue && predicate(value);
         }
 
@@ -243,7 +244,7 @@ namespace Tegl.Optional
         /// <returns>The existing or alternative value.</returns>
         public T ValueOr(Func<T> alternativeFactory)
         {
-            if (alternativeFactory == null) throw new ArgumentNullException(nameof(alternativeFactory));
+            ArgumentNullException.ThrowIfNull(alternativeFactory);
             return hasValue ? value : alternativeFactory();
         }
 
@@ -254,7 +255,7 @@ namespace Tegl.Optional
         /// <returns>The existing or alternative value.</returns>
         public T ValueOr(Func<TException, T> alternativeFactory)
         {
-            if (alternativeFactory == null) throw new ArgumentNullException(nameof(alternativeFactory));
+            ArgumentNullException.ThrowIfNull(alternativeFactory);
             return hasValue ? value : alternativeFactory(exception);
         }
 
@@ -272,7 +273,7 @@ namespace Tegl.Optional
         /// <returns>A new optional, containing either the existing or alternative value.</returns>
         public Option<T, TException> Or(Func<T> alternativeFactory)
         {
-            if (alternativeFactory == null) throw new ArgumentNullException(nameof(alternativeFactory));
+            ArgumentNullException.ThrowIfNull(alternativeFactory);
             return hasValue ? this : Option.Some<T, TException>(alternativeFactory());
         }
 
@@ -283,7 +284,7 @@ namespace Tegl.Optional
         /// <returns>A new optional, containing either the existing or alternative value.</returns>
         public Option<T, TException> Or(Func<TException, T> alternativeFactory)
         {
-            if (alternativeFactory == null) throw new ArgumentNullException(nameof(alternativeFactory));
+            ArgumentNullException.ThrowIfNull(alternativeFactory);
             return hasValue ? this : Option.Some<T, TException>(alternativeFactory(exception));
         }
 
@@ -301,7 +302,7 @@ namespace Tegl.Optional
         /// <returns>The alternative optional, if no value is present, otherwise itself.</returns>
         public Option<T, TException> Else(Func<Option<T, TException>> alternativeOptionFactory)
         {
-            if (alternativeOptionFactory == null) throw new ArgumentNullException(nameof(alternativeOptionFactory));
+            ArgumentNullException.ThrowIfNull(alternativeOptionFactory);
             return hasValue ? this : alternativeOptionFactory();
         }
 
@@ -312,7 +313,7 @@ namespace Tegl.Optional
         /// <returns>The alternative optional, if no value is present, otherwise itself.</returns>
         public Option<T, TException> Else(Func<TException, Option<T, TException>> alternativeOptionFactory)
         {
-            if (alternativeOptionFactory == null) throw new ArgumentNullException(nameof(alternativeOptionFactory));
+            ArgumentNullException.ThrowIfNull(alternativeOptionFactory);
             return hasValue ? this : alternativeOptionFactory(exception);
         }
 
@@ -336,8 +337,8 @@ namespace Tegl.Optional
         /// <returns>The result of the evaluated function.</returns>
         public TResult Match<TResult>(Func<T, TResult> some, Func<TException, TResult> none)
         {
-            if (some == null) throw new ArgumentNullException(nameof(some));
-            if (none == null) throw new ArgumentNullException(nameof(none));
+            ArgumentNullException.ThrowIfNull(some);
+            ArgumentNullException.ThrowIfNull(none);
             return hasValue ? some(value) : none(exception);
         }
 
@@ -348,8 +349,8 @@ namespace Tegl.Optional
         /// <param name="none">The action to evaluate if the value is missing.</param>
         public void Match(Action<T> some, Action<TException> none)
         {
-            if (some == null) throw new ArgumentNullException(nameof(some));
-            if (none == null) throw new ArgumentNullException(nameof(none));
+            ArgumentNullException.ThrowIfNull(some);
+            ArgumentNullException.ThrowIfNull(none);
 
             if (hasValue)
             {
@@ -367,7 +368,7 @@ namespace Tegl.Optional
         /// <param name="some">The action to evaluate if the value is present.</param>
         public void MatchSome(Action<T> some)
         {
-            if (some == null) throw new ArgumentNullException(nameof(some));
+            ArgumentNullException.ThrowIfNull(some);
 
             if (hasValue)
             {
@@ -381,7 +382,7 @@ namespace Tegl.Optional
         /// <param name="none">The action to evaluate if the value is missing.</param>
         public void MatchNone(Action<TException> none)
         {
-            if (none == null) throw new ArgumentNullException(nameof(none));
+            ArgumentNullException.ThrowIfNull(none);
 
             if (!hasValue)
             {
@@ -397,7 +398,7 @@ namespace Tegl.Optional
         /// <returns>The transformed optional.</returns>
         public Option<TResult, TException> Map<TResult>(Func<T, TResult> mapping)
         {
-            if (mapping == null) throw new ArgumentNullException(nameof(mapping));
+            ArgumentNullException.ThrowIfNull(mapping);
 
             return Match(
                 some: value => Option.Some<TResult, TException>(mapping(value)),
@@ -413,7 +414,7 @@ namespace Tegl.Optional
         /// <returns>The transformed optional.</returns>
         public Option<T, TExceptionResult> MapException<TExceptionResult>(Func<TException, TExceptionResult> mapping)
         {
-            if (mapping == null) throw new ArgumentNullException(nameof(mapping));
+            ArgumentNullException.ThrowIfNull(mapping);
 
             return Match(
                 some: value => Option.Some<T, TExceptionResult>(value),
@@ -430,7 +431,7 @@ namespace Tegl.Optional
         /// <returns>The transformed optional.</returns>
         public Option<TResult, TException> FlatMap<TResult>(Func<T, Option<TResult, TException>> mapping)
         {
-            if (mapping == null) throw new ArgumentNullException(nameof(mapping));
+            ArgumentNullException.ThrowIfNull(mapping);
 
             return Match(
                 some: mapping,
@@ -449,7 +450,7 @@ namespace Tegl.Optional
         /// <returns>The transformed optional.</returns>
         public Option<TResult, TException> FlatMap<TResult>(Func<T, Option<TResult>> mapping, TException exception)
         {
-            if (mapping == null) throw new ArgumentNullException(nameof(mapping));
+            ArgumentNullException.ThrowIfNull(mapping);
             return FlatMap(value => mapping(value).WithException(exception));
         }
 
@@ -464,8 +465,8 @@ namespace Tegl.Optional
         /// <returns>The transformed optional.</returns>
         public Option<TResult, TException> FlatMap<TResult>(Func<T, Option<TResult>> mapping, Func<TException> exceptionFactory)
         {
-            if (mapping == null) throw new ArgumentNullException(nameof(mapping));
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(mapping);
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return FlatMap(value => mapping(value).WithException(exceptionFactory));
         }
 
@@ -488,7 +489,7 @@ namespace Tegl.Optional
         /// <returns>The filtered optional.</returns>
         public Option<T, TException> Filter(bool condition, Func<TException> exceptionFactory)
         {
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return hasValue && !condition ? Option.None<T, TException>(exceptionFactory()) : this;
         }
 
@@ -501,7 +502,7 @@ namespace Tegl.Optional
         /// <returns>The filtered optional.</returns>
         public Option<T, TException> Filter(Func<T, bool> predicate, TException exception)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+            ArgumentNullException.ThrowIfNull(predicate);
             return hasValue && !predicate(value) ? Option.None<T, TException>(exception) : this;
         }
 
@@ -514,8 +515,8 @@ namespace Tegl.Optional
         /// <returns>The filtered optional.</returns>
         public Option<T, TException> Filter(Func<T, bool> predicate, Func<TException> exceptionFactory)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(predicate);
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return hasValue && !predicate(value) ? Option.None<T, TException>(exceptionFactory()) : this;
         }
     }

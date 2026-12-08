@@ -1,7 +1,9 @@
 ﻿using System;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Tegl.Optional.Tests
 {
@@ -227,7 +229,7 @@ namespace Tegl.Optional.Tests
             Assert.AreEqual("Some(1)", Option.Some<string>("1").ToString());
 
             var now = DateTime.Now;
-            Assert.AreEqual(Option.Some<DateTime>(now).ToString(), "Some(" + now.ToString() + ")");
+            Assert.AreEqual(Option.Some<DateTime>(now).ToString(), "Some(" + now.ToString(CultureInfo.CurrentCulture) + ")");
         }
 
         [TestMethod]
@@ -434,16 +436,16 @@ namespace Tegl.Optional.Tests
             var noneNullableNotNull = ((int?)null).SomeNotNull();
             var someNullableNotNull = ((int?)1).SomeNotNull();
 
-            Assert.IsInstanceOfType(noneNullableNotNull.ValueOr(-1), typeof(int?));
-            Assert.IsInstanceOfType(someNullableNotNull.ValueOr(-1), typeof(int?));
+            Assert.IsInstanceOfType<int?>(noneNullableNotNull.ValueOr(-1));
+            Assert.IsInstanceOfType<int?>(someNullableNotNull.ValueOr(-1));
             Assert.AreEqual(-1, noneNullableNotNull.ValueOr(-1));
             Assert.AreEqual(1, someNullableNotNull.ValueOr(-1));
 
             var noneFromNullable = ((int?)null).ToOption();
             var someFromNullable = ((int?)1).ToOption();
 
-            Assert.IsInstanceOfType(noneFromNullable.ValueOr(-1), typeof(int));
-            Assert.IsInstanceOfType(someFromNullable.ValueOr(-1), typeof(int));
+            Assert.IsInstanceOfType<int>(noneFromNullable.ValueOr(-1));
+            Assert.IsInstanceOfType<int>(someFromNullable.ValueOr(-1));
             Assert.AreEqual(-1, noneFromNullable.ValueOr(-1));
             Assert.AreEqual(1, someFromNullable.ValueOr(-1));
         }
@@ -501,8 +503,8 @@ namespace Tegl.Optional.Tests
             var noneNull = ((string?)null).None();
             var someNull = ((string?)null).Some();
 
-            var noneUpper = none.Map(x => x.ToUpper());
-            var someUpper = some.Map(x => x.ToUpper());
+            var noneUpper = none.Map(x => x.ToUpperInvariant());
+            var someUpper = some.Map(x => x.ToUpperInvariant());
 
             Assert.IsFalse(noneUpper.HasValue);
             Assert.IsTrue(someUpper.HasValue);
@@ -580,6 +582,7 @@ namespace Tegl.Optional.Tests
         }
 
         [TestMethod]
+        [SuppressMessage("Performance", "CA1851:Possible multiple enumerations of IEnumerable collection", Justification = "The test enumerates the result repeatedly on purpose.")]
         public void Maybe_ToEnumerable()
         {
             var none = "a".None();

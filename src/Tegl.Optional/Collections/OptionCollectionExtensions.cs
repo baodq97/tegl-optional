@@ -6,6 +6,9 @@ using System.Linq;
 
 namespace Tegl.Optional.Collections
 {
+    /// <summary>
+    /// Extension methods for working with optionals in collections and dictionaries.
+    /// </summary>
     public static class OptionCollectionExtensions
     {
 
@@ -17,7 +20,7 @@ namespace Tegl.Optional.Collections
         /// <returns>A flattened sequence of values.</returns>
         public static IEnumerable<T> Values<T>(this IEnumerable<Option<T>> source)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
+            ArgumentNullException.ThrowIfNull(source);
 
             foreach (var option in source)
             {
@@ -36,7 +39,7 @@ namespace Tegl.Optional.Collections
         /// <returns>A flattened sequence of values.</returns>
         public static IEnumerable<T> Values<T, TException>(this IEnumerable<Option<T, TException>> source)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
+            ArgumentNullException.ThrowIfNull(source);
 
             foreach (var option in source)
             {
@@ -55,7 +58,7 @@ namespace Tegl.Optional.Collections
         /// <returns>A flattened sequence of exceptional values.</returns>
         public static IEnumerable<TException> Exceptions<T, TException>(this IEnumerable<Option<T, TException>> source)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
+            ArgumentNullException.ThrowIfNull(source);
 
             foreach (var option in source)
             {
@@ -76,7 +79,7 @@ namespace Tegl.Optional.Collections
         /// <returns>An Option&lt;TValue&gt; instance containing the associated value if located.</returns>
         public static Option<TValue> GetValueOrNone<TKey, TValue>(this IEnumerable<KeyValuePair<TKey, TValue>> source, TKey key)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
+            ArgumentNullException.ThrowIfNull(source);
 
             if (source is IDictionary<TKey, TValue> dictionary)
             {
@@ -99,7 +102,7 @@ namespace Tegl.Optional.Collections
         /// <returns>An Option&lt;T&gt; instance containing the first element if present.</returns>
         public static Option<TSource> FirstOrNone<TSource>(this IEnumerable<TSource> source)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
+            ArgumentNullException.ThrowIfNull(source);
 
             if (source is IList<TSource> list)
             {
@@ -138,8 +141,8 @@ namespace Tegl.Optional.Collections
         /// <returns>An Option&lt;T&gt; instance containing the first element if present.</returns>
         public static Option<TSource> FirstOrNone<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(predicate);
 
             foreach (var element in source)
             {
@@ -159,7 +162,7 @@ namespace Tegl.Optional.Collections
         /// <returns>An Option&lt;T&gt; instance containing the last element if present.</returns>
         public static Option<TSource> LastOrNone<TSource>(this IEnumerable<TSource> source)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
+            ArgumentNullException.ThrowIfNull(source);
 
             if (source is IList<TSource> list)
             {
@@ -207,8 +210,8 @@ namespace Tegl.Optional.Collections
         /// <returns>An Option&lt;T&gt; instance containing the last element if present.</returns>
         public static Option<TSource> LastOrNone<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(predicate);
 
             if (source is IList<TSource> list)
             {
@@ -267,7 +270,7 @@ namespace Tegl.Optional.Collections
         /// <returns>An Option&lt;T&gt; instance containing the element if present.</returns>
         public static Option<TSource> SingleOrNone<TSource>(this IEnumerable<TSource> source)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
+            ArgumentNullException.ThrowIfNull(source);
 
             if (source is IList<TSource> list)
             {
@@ -314,8 +317,8 @@ namespace Tegl.Optional.Collections
         /// <returns>An Option&lt;T&gt; instance containing the element if present.</returns>
         public static Option<TSource> SingleOrNone<TSource>(this IEnumerable<TSource> source, Func<TSource, bool> predicate)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(predicate);
 
             using (var enumerator = source.GetEnumerator())
             {
@@ -348,7 +351,7 @@ namespace Tegl.Optional.Collections
         /// <returns>An Option&lt;T&gt; instance containing the element if found.</returns>
         public static Option<TSource> ElementAtOrNone<TSource>(this IEnumerable<TSource> source, int index)
         {
-            if (source == null) throw new ArgumentNullException(nameof(source));
+            ArgumentNullException.ThrowIfNull(source);
 
             if (index >= 0)
             {

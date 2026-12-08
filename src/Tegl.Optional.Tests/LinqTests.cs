@@ -18,11 +18,11 @@ namespace Tegl.Optional.Tests
 
             var noneUpper =
                 from x in none
-                select x.ToUpper();
+                select x.ToUpperInvariant();
 
             var someUpper =
                 from x in some
-                select x.ToUpper();
+                select x.ToUpperInvariant();
 
             Assert.IsFalse(noneUpper.HasValue);
             Assert.IsTrue(someUpper.HasValue);
@@ -91,11 +91,11 @@ namespace Tegl.Optional.Tests
 
             var noneUpper =
                 from x in none
-                select x.ToUpper();
+                select x.ToUpperInvariant();
 
             var someUpper =
                 from x in some
-                select x.ToUpper();
+                select x.ToUpperInvariant();
 
             Assert.IsFalse(noneUpper.HasValue);
             Assert.IsTrue(someUpper.HasValue);

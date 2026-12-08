@@ -1,10 +1,11 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Tegl.Optional.Collections;
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Tegl.Optional.Collections;
 
 namespace Tegl.Optional.Tests
 {
@@ -195,7 +196,7 @@ namespace Tegl.Optional.Tests
         [TestMethod]
         public void Collections_Dictionary_GetValueOrNone()
         {
-            var dictionaryA = Enumerable.Range(50, 50).ToDictionary(i => i, i => i.ToString());
+            var dictionaryA = Enumerable.Range(50, 50).ToDictionary(i => i, i => i.ToString(CultureInfo.InvariantCulture));
             var excludedKeysA = Enumerable.Range(-50, 50);
             GetValueOperator(new TestReadOnlyDictionary<int, string>(dictionaryA), excludedKeysA);
             GetValueOperator(new TestDictionary<int, string>(dictionaryA), excludedKeysA);
@@ -215,7 +216,8 @@ namespace Tegl.Optional.Tests
             GetValueOperator(dictionaryB.ToList(), excludedKeysB);
         }
 
-        private void FirstOperator(IEnumerable<int> full, IEnumerable<int> single, IEnumerable<int> empty)
+        [SuppressMessage("Performance", "CA1851:Possible multiple enumerations of IEnumerable collection", Justification = "The test compares the option operators against LINQ on the same deliberately non-materialized sequences.")]
+        private static void FirstOperator(IEnumerable<int> full, IEnumerable<int> single, IEnumerable<int> empty)
         {
             Assert.IsTrue(full.FirstOrNone().HasValue);
             Assert.IsTrue(full.FirstOrNone(x => x == 50).HasValue);
@@ -235,7 +237,8 @@ namespace Tegl.Optional.Tests
             Assert.IsFalse(empty.FirstOrNone(x => x == 50).HasValue);
         }
 
-        private void LastOperator(IEnumerable<int> full, IEnumerable<int> single, IEnumerable<int> empty)
+        [SuppressMessage("Performance", "CA1851:Possible multiple enumerations of IEnumerable collection", Justification = "The test compares the option operators against LINQ on the same deliberately non-materialized sequences.")]
+        private static void LastOperator(IEnumerable<int> full, IEnumerable<int> single, IEnumerable<int> empty)
         {
             Assert.IsTrue(full.LastOrNone().HasValue);
             Assert.IsTrue(full.LastOrNone(x => x == 50).HasValue);
@@ -255,7 +258,7 @@ namespace Tegl.Optional.Tests
             Assert.IsFalse(empty.LastOrNone(x => x == 50).HasValue);
         }
 
-        private void SingleOperator(IEnumerable<int> full, IEnumerable<int> single, IEnumerable<int> empty)
+        private static void SingleOperator(IEnumerable<int> full, IEnumerable<int> single, IEnumerable<int> empty)
         {
             Assert.IsFalse(full.SingleOrNone().HasValue);
             Assert.IsTrue(full.SingleOrNone(x => x == 50).HasValue);
@@ -273,7 +276,8 @@ namespace Tegl.Optional.Tests
             Assert.IsFalse(empty.SingleOrNone(x => x == 50).HasValue);
         }
 
-        private void ElementAtOperator(IEnumerable<int> full, IEnumerable<int> single, IEnumerable<int> empty)
+        [SuppressMessage("Performance", "CA1851:Possible multiple enumerations of IEnumerable collection", Justification = "The test compares the option operators against LINQ on the same deliberately non-materialized sequences.")]
+        private static void ElementAtOperator(IEnumerable<int> full, IEnumerable<int> single, IEnumerable<int> empty)
         {
             Assert.IsFalse(full.ElementAtOrNone(-1).HasValue);
             Assert.IsFalse(full.ElementAtOrNone(full.Count()).HasValue);
@@ -292,7 +296,7 @@ namespace Tegl.Optional.Tests
             Assert.IsFalse(empty.ElementAtOrNone(0).HasValue);
         }
 
-        private void GetValueOperator<TKey, TValue>(IEnumerable<KeyValuePair<TKey, TValue>> dictionary, IEnumerable<TKey> excludedKeys)
+        private static void GetValueOperator<TKey, TValue>(IEnumerable<KeyValuePair<TKey, TValue>> dictionary, IEnumerable<TKey> excludedKeys)
         {
             foreach (var pair in dictionary)
             {
@@ -306,7 +310,7 @@ namespace Tegl.Optional.Tests
             }
         }
 
-        private class TestReadOnlyDictionary<TKey, TValue> : IReadOnlyDictionary<TKey, TValue>
+        private sealed class TestReadOnlyDictionary<TKey, TValue> : IReadOnlyDictionary<TKey, TValue>
             where TKey : notnull
         {
             private readonly Dictionary<TKey, TValue> dictionary;
@@ -326,7 +330,7 @@ namespace Tegl.Optional.Tests
             IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable)dictionary).GetEnumerator();
         }
 
-        private class TestReadOnlyList<T> : IReadOnlyList<T>
+        private sealed class TestReadOnlyList<T> : IReadOnlyList<T>
         {
             private readonly List<T> list;
 
@@ -341,7 +345,7 @@ namespace Tegl.Optional.Tests
             IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable)list).GetEnumerator();
         }
 
-        private class TestDictionary<TKey, TValue> : IDictionary<TKey, TValue>
+        private sealed class TestDictionary<TKey, TValue> : IDictionary<TKey, TValue>
             where TKey : notnull
         {
             private readonly Dictionary<TKey, TValue> dictionary;

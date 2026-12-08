@@ -3,6 +3,9 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Tegl.Optional
 {
+    /// <summary>
+    /// Extension methods for creating and transforming optionals.
+    /// </summary>
     public static class OptionExtensions
     {
         /// <summary>
@@ -47,7 +50,7 @@ namespace Tegl.Optional
         /// <returns>An optional containing the specified value.</returns>
         public static Option<T> SomeWhen<T>(this T value, Func<T, bool> predicate)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+            ArgumentNullException.ThrowIfNull(predicate);
             return predicate(value) ? Option.Some(value) : Option.None<T>();
         }
 
@@ -62,7 +65,7 @@ namespace Tegl.Optional
         /// <returns>An optional containing the specified value.</returns>
         public static Option<T, TException> SomeWhen<T, TException>(this T value, Func<T, bool> predicate, TException exception)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+            ArgumentNullException.ThrowIfNull(predicate);
             return predicate(value) ? Option.Some<T, TException>(value) : Option.None<T, TException>(exception);
         }
 
@@ -77,8 +80,8 @@ namespace Tegl.Optional
         /// <returns>An optional containing the specified value.</returns>
         public static Option<T, TException> SomeWhen<T, TException>(this T value, Func<T, bool> predicate, Func<TException> exceptionFactory)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(predicate);
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return predicate(value) ? Option.Some<T, TException>(value) : Option.None<T, TException>(exceptionFactory());
         }
 
@@ -93,8 +96,8 @@ namespace Tegl.Optional
         /// <returns>An optional containing the specified value.</returns>
         public static Option<T, TException> SomeWhen<T, TException>(this T value, Func<T, bool> predicate, Func<T, TException> exceptionFactory)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(predicate);
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return predicate(value) ? Option.Some<T, TException>(value) : Option.None<T, TException>(exceptionFactory(value));
         }
 
@@ -108,7 +111,7 @@ namespace Tegl.Optional
         /// <returns>An optional containing the specified value.</returns>
         public static Option<T> NoneWhen<T>(this T value, Func<T, bool> predicate)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+            ArgumentNullException.ThrowIfNull(predicate);
             return value.SomeWhen(val => !predicate(val));
         }
 
@@ -123,7 +126,7 @@ namespace Tegl.Optional
         /// <returns>An optional containing the specified value.</returns>
         public static Option<T, TException> NoneWhen<T, TException>(this T value, Func<T, bool> predicate, TException exception)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+            ArgumentNullException.ThrowIfNull(predicate);
             return value.SomeWhen(val => !predicate(val), exception);
         }
 
@@ -138,8 +141,8 @@ namespace Tegl.Optional
         /// <returns>An optional containing the specified value.</returns>
         public static Option<T, TException> NoneWhen<T, TException>(this T value, Func<T, bool> predicate, Func<TException> exceptionFactory)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(predicate);
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return value.SomeWhen(val => !predicate(val), exceptionFactory);
         }
 
@@ -154,8 +157,8 @@ namespace Tegl.Optional
         /// <returns>An optional containing the specified value.</returns>
         public static Option<T, TException> NoneWhen<T, TException>(this T value, Func<T, bool> predicate, Func<T, TException> exceptionFactory)
         {
-            if (predicate == null) throw new ArgumentNullException(nameof(predicate));
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(predicate);
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return value.SomeWhen(val => !predicate(val), exceptionFactory);
         }
 
@@ -188,7 +191,7 @@ namespace Tegl.Optional
         /// <returns>An optional containing the specified value.</returns>
         public static Option<T, TException> SomeNotNull<T, TException>(this T? value, Func<TException> exceptionFactory)
         {
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return value != null ? Option.Some<T, TException>(value) : Option.None<T, TException>(exceptionFactory());
         }
 
@@ -219,7 +222,7 @@ namespace Tegl.Optional
         /// <returns>The Option&lt;T, TException&gt; instance.</returns>
         public static Option<T, TException> ToOption<T, TException>(this T? value, Func<TException> exceptionFactory) where T : struct
         {
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return value.HasValue ? Option.Some<T, TException>(value.Value) : Option.None<T, TException>(exceptionFactory());
         }
 
@@ -294,7 +297,7 @@ namespace Tegl.Optional
         /// <returns>The filtered optional.</returns>
         public static Option<T, TException> NotNull<T, TException>(this Option<T?, TException> option, Func<TException> exceptionFactory) where T : class
         {
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return option.HasValue && option.Value is null ? Option.None<T, TException>(exceptionFactory()) : option!;
         }
 
@@ -307,7 +310,7 @@ namespace Tegl.Optional
         /// <returns>The filtered optional.</returns>
         public static Option<T, TException> NotNull<T, TException>(this Option<T?, TException> option, Func<TException> exceptionFactory) where T : struct
         {
-            if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
             return option.HasValue && option.Value is null ? Option.None<T, TException>(exceptionFactory()) : option.Map(value => value!.Value);
         }
     }

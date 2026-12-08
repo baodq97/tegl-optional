@@ -1,0 +1,207 @@
+#nullable enable
+Tegl.Optional.Async.Linq.OptionTaskLinqExtensions
+Tegl.Optional.Async.OptionTaskExtensions
+Tegl.Optional.Collections.OptionCollectionExtensions
+Tegl.Optional.Linq.OptionLinqExtensions
+Tegl.Optional.Option
+Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.CompareTo(Tegl.Optional.Option<T, TException> other) -> int
+Tegl.Optional.Option<T, TException>.Contains(T value) -> bool
+Tegl.Optional.Option<T, TException>.Else(System.Func<TException, Tegl.Optional.Option<T, TException>>! alternativeOptionFactory) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.Else(System.Func<Tegl.Optional.Option<T, TException>>! alternativeOptionFactory) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.Else(Tegl.Optional.Option<T, TException> alternativeOption) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.Equals(Tegl.Optional.Option<T, TException> other) -> bool
+Tegl.Optional.Option<T, TException>.Exists(System.Func<T, bool>! predicate) -> bool
+Tegl.Optional.Option<T, TException>.Filter(System.Func<T, bool>! predicate, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.Filter(System.Func<T, bool>! predicate, TException exception) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.Filter(bool condition, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.Filter(bool condition, TException exception) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult, TException>>! mapping) -> Tegl.Optional.Option<TResult, TException>
+Tegl.Optional.Option<T, TException>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult>>! mapping, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<TResult, TException>
+Tegl.Optional.Option<T, TException>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult>>! mapping, TException exception) -> Tegl.Optional.Option<TResult, TException>
+Tegl.Optional.Option<T, TException>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
+Tegl.Optional.Option<T, TException>.HasValue.get -> bool
+Tegl.Optional.Option<T, TException>.Map<TResult>(System.Func<T, TResult>! mapping) -> Tegl.Optional.Option<TResult, TException>
+Tegl.Optional.Option<T, TException>.MapException<TExceptionResult>(System.Func<TException, TExceptionResult>! mapping) -> Tegl.Optional.Option<T, TExceptionResult>
+Tegl.Optional.Option<T, TException>.Match(System.Action<T>! some, System.Action<TException>! none) -> void
+Tegl.Optional.Option<T, TException>.Match<TResult>(System.Func<T, TResult>! some, System.Func<TException, TResult>! none) -> TResult
+Tegl.Optional.Option<T, TException>.MatchNone(System.Action<TException>! none) -> void
+Tegl.Optional.Option<T, TException>.MatchSome(System.Action<T>! some) -> void
+Tegl.Optional.Option<T, TException>.Option() -> void
+Tegl.Optional.Option<T, TException>.Or(System.Func<T>! alternativeFactory) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.Or(System.Func<TException, T>! alternativeFactory) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.Or(T alternative) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T, TException>.ToEnumerable() -> System.Collections.Generic.IEnumerable<T>!
+Tegl.Optional.Option<T, TException>.ValueOr(System.Func<T>! alternativeFactory) -> T
+Tegl.Optional.Option<T, TException>.ValueOr(System.Func<TException, T>! alternativeFactory) -> T
+Tegl.Optional.Option<T, TException>.ValueOr(T alternative) -> T
+Tegl.Optional.Option<T, TException>.WithoutException() -> Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>.CompareTo(Tegl.Optional.Option<T> other) -> int
+Tegl.Optional.Option<T>.Contains(T value) -> bool
+Tegl.Optional.Option<T>.Else(System.Func<Tegl.Optional.Option<T>>! alternativeOptionFactory) -> Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>.Else(Tegl.Optional.Option<T> alternativeOption) -> Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>.Equals(Tegl.Optional.Option<T> other) -> bool
+Tegl.Optional.Option<T>.Exists(System.Func<T, bool>! predicate) -> bool
+Tegl.Optional.Option<T>.Filter(System.Func<T, bool>! predicate) -> Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>.Filter(bool condition) -> Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>.FlatMap<TResult, TException>(System.Func<T, Tegl.Optional.Option<TResult, TException>>! mapping) -> Tegl.Optional.Option<TResult>
+Tegl.Optional.Option<T>.FlatMap<TResult>(System.Func<T, Tegl.Optional.Option<TResult>>! mapping) -> Tegl.Optional.Option<TResult>
+Tegl.Optional.Option<T>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
+Tegl.Optional.Option<T>.HasValue.get -> bool
+Tegl.Optional.Option<T>.Map<TResult>(System.Func<T, TResult>! mapping) -> Tegl.Optional.Option<TResult>
+Tegl.Optional.Option<T>.Match(System.Action<T>! some, System.Action! none) -> void
+Tegl.Optional.Option<T>.Match<TResult>(System.Func<T, TResult>! some, System.Func<TResult>! none) -> TResult
+Tegl.Optional.Option<T>.MatchNone(System.Action! none) -> void
+Tegl.Optional.Option<T>.MatchSome(System.Action<T>! some) -> void
+Tegl.Optional.Option<T>.Option() -> void
+Tegl.Optional.Option<T>.Or(System.Func<T>! alternativeFactory) -> Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>.Or(T alternative) -> Tegl.Optional.Option<T>
+Tegl.Optional.Option<T>.ToEnumerable() -> System.Collections.Generic.IEnumerable<T>!
+Tegl.Optional.Option<T>.ValueOr(System.Func<T>! alternativeFactory) -> T
+Tegl.Optional.Option<T>.ValueOr(T alternative) -> T
+Tegl.Optional.Option<T>.WithException<TException>(System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.Option<T>.WithException<TException>(TException exception) -> Tegl.Optional.Option<T, TException>
+Tegl.Optional.OptionExtensions
+Tegl.Optional.Unsafe.OptionUnsafeExtensions
+Tegl.Optional.Unsafe.OptionValueMissingException
+Tegl.Optional.Unsafe.OptionValueMissingException.OptionValueMissingException() -> void
+Tegl.Optional.Unsafe.OptionValueMissingException.OptionValueMissingException(string! message) -> void
+Tegl.Optional.Unsafe.OptionValueMissingException.OptionValueMissingException(string! message, System.Exception! innerException) -> void
+override Tegl.Optional.Option<T, TException>.Equals(object? obj) -> bool
+override Tegl.Optional.Option<T, TException>.GetHashCode() -> int
+override Tegl.Optional.Option<T, TException>.ToString() -> string!
+override Tegl.Optional.Option<T>.Equals(object? obj) -> bool
+override Tegl.Optional.Option<T>.GetHashCode() -> int
+override Tegl.Optional.Option<T>.ToString() -> string!
+static Tegl.Optional.Async.Linq.OptionTaskLinqExtensions.Select<TSource, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<TSource, TException>>! source, System.Func<TSource, TResult>! selector) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.Linq.OptionTaskLinqExtensions.Select<TSource, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<TSource>>! source, System.Func<TSource, TResult>! selector) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.Linq.OptionTaskLinqExtensions.SelectMany<TSource, TCollection, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<TSource>>! source, System.Func<TSource, System.Threading.Tasks.Task<Tegl.Optional.Option<TCollection>>!>! collectionSelector, System.Func<TSource, TCollection, TResult>! resultSelector) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.Linq.OptionTaskLinqExtensions.SelectMany<TSource, TException, TCollection, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<TSource, TException>>! source, System.Func<TSource, System.Threading.Tasks.Task<Tegl.Optional.Option<TCollection, TException>>!>! collectionSelector, System.Func<TSource, TCollection, TResult>! resultSelector) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.Linq.OptionTaskLinqExtensions.SelectMany<TSource, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<TSource, TException>>! source, System.Func<TSource, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!>! selector) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.Linq.OptionTaskLinqExtensions.SelectMany<TSource, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<TSource>>! source, System.Func<TSource, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!>! selector) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.Linq.OptionTaskLinqExtensions.Where<TSource>(this System.Threading.Tasks.Task<Tegl.Optional.Option<TSource>>! source, System.Func<TSource, bool>! predicate) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TSource>>!
+static Tegl.Optional.Async.OptionTaskExtensions.ElseAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!>! alternativeOptionFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.ElseAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<Tegl.Optional.Option<T, TException>>! alternativeOptionFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.ElseAsync<T, TException>(this Tegl.Optional.Option<T, TException> option, System.Func<System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!>! alternativeOptionFactory) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.ElseAsync<T>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!>! alternativeOptionFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.ElseAsync<T>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<Tegl.Optional.Option<T>>! alternativeOptionFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.ElseAsync<T>(this Tegl.Optional.Option<T> option, System.Func<System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!>! alternativeOptionFactory) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FilterAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, System.Threading.Tasks.Task<bool>!>! predicate, System.Func<TException>! exceptionFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FilterAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, System.Threading.Tasks.Task<bool>!>! predicate, TException exception, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FilterAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, bool>! predicate, System.Func<TException>! exceptionFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FilterAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, bool>! predicate, TException exception, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FilterAsync<T, TException>(this Tegl.Optional.Option<T, TException> option, System.Func<T, System.Threading.Tasks.Task<bool>!>! predicate, System.Func<TException>! exceptionFactory) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FilterAsync<T, TException>(this Tegl.Optional.Option<T, TException> option, System.Func<T, System.Threading.Tasks.Task<bool>!>! predicate, TException exception) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FilterAsync<T>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<T, System.Threading.Tasks.Task<bool>!>! predicate, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FilterAsync<T>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<T, bool>! predicate, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FilterAsync<T>(this Tegl.Optional.Option<T> option, System.Func<T, System.Threading.Tasks.Task<bool>!>! predicate) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!>! mapping, System.Func<TException>! exceptionFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!>! mapping, TException exception, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, Tegl.Optional.Option<TResult, TException>>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, Tegl.Optional.Option<TResult>>! mapping, System.Func<TException>! exceptionFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, Tegl.Optional.Option<TResult>>! mapping, TException exception, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TException, TResult>(this Tegl.Optional.Option<T, TException> option, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!>! mapping) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TException, TResult>(this Tegl.Optional.Option<T, TException> option, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!>! mapping, System.Func<TException>! exceptionFactory) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TException, TResult>(this Tegl.Optional.Option<T, TException> option, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!>! mapping, TException exception) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TResult, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TResult, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<T, Tegl.Optional.Option<TResult, TException>>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TResult, TException>(this Tegl.Optional.Option<T> option, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!>! mapping) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<T, Tegl.Optional.Option<TResult>>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlatMapAsync<T, TResult>(this Tegl.Optional.Option<T> option, System.Func<T, System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!>! mapping) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlattenAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<Tegl.Optional.Option<T, TException>, TException>>! optionTask) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.FlattenAsync<T>(this System.Threading.Tasks.Task<Tegl.Optional.Option<Tegl.Optional.Option<T>>>! optionTask) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.MapAsync<T, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, System.Threading.Tasks.Task<TResult>!>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.MapAsync<T, TException, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T, TResult>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.MapAsync<T, TException, TResult>(this Tegl.Optional.Option<T, TException> option, System.Func<T, System.Threading.Tasks.Task<TResult>!>! mapping) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.MapAsync<T, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<T, System.Threading.Tasks.Task<TResult>!>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.MapAsync<T, TResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<T, TResult>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.MapAsync<T, TResult>(this Tegl.Optional.Option<T> option, System.Func<T, System.Threading.Tasks.Task<TResult>!>! mapping) -> System.Threading.Tasks.Task<Tegl.Optional.Option<TResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.MapExceptionAsync<T, TException, TExceptionResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<TException, System.Threading.Tasks.Task<TExceptionResult>!>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TExceptionResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.MapExceptionAsync<T, TException, TExceptionResult>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<TException, TExceptionResult>! mapping, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TExceptionResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.MapExceptionAsync<T, TException, TExceptionResult>(this Tegl.Optional.Option<T, TException> option, System.Func<TException, System.Threading.Tasks.Task<TExceptionResult>!>! mapping) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TExceptionResult>>!
+static Tegl.Optional.Async.OptionTaskExtensions.NotNullAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<TException>! exceptionFactory) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.NotNullAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, TException exception) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.NotNullAsync<T>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.OrAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<System.Threading.Tasks.Task<T>!>! alternativeFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.OrAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask, System.Func<T>! alternativeFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.OrAsync<T, TException>(this Tegl.Optional.Option<T, TException> option, System.Func<System.Threading.Tasks.Task<T>!>! alternativeFactory) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.OrAsync<T>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<System.Threading.Tasks.Task<T>!>! alternativeFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.OrAsync<T>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<T>! alternativeFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.OrAsync<T>(this Tegl.Optional.Option<T> option, System.Func<System.Threading.Tasks.Task<T>!>! alternativeFactory) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Async.OptionTaskExtensions.WithExceptionAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, System.Func<TException>! exceptionFactory, bool executeOnCapturedContext = false) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.WithExceptionAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T>>! optionTask, TException exception) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Async.OptionTaskExtensions.WithoutExceptionAsync<T, TException>(this System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>! optionTask) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T>>!
+static Tegl.Optional.Collections.OptionCollectionExtensions.ElementAtOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, int index) -> Tegl.Optional.Option<TSource>
+static Tegl.Optional.Collections.OptionCollectionExtensions.Exceptions<T, TException>(this System.Collections.Generic.IEnumerable<Tegl.Optional.Option<T, TException>>! source) -> System.Collections.Generic.IEnumerable<TException>!
+static Tegl.Optional.Collections.OptionCollectionExtensions.FirstOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> Tegl.Optional.Option<TSource>
+static Tegl.Optional.Collections.OptionCollectionExtensions.FirstOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, bool>! predicate) -> Tegl.Optional.Option<TSource>
+static Tegl.Optional.Collections.OptionCollectionExtensions.GetValueOrNone<TKey, TValue>(this System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<TKey, TValue>>! source, TKey key) -> Tegl.Optional.Option<TValue>
+static Tegl.Optional.Collections.OptionCollectionExtensions.LastOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> Tegl.Optional.Option<TSource>
+static Tegl.Optional.Collections.OptionCollectionExtensions.LastOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, bool>! predicate) -> Tegl.Optional.Option<TSource>
+static Tegl.Optional.Collections.OptionCollectionExtensions.SingleOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> Tegl.Optional.Option<TSource>
+static Tegl.Optional.Collections.OptionCollectionExtensions.SingleOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, bool>! predicate) -> Tegl.Optional.Option<TSource>
+static Tegl.Optional.Collections.OptionCollectionExtensions.Values<T, TException>(this System.Collections.Generic.IEnumerable<Tegl.Optional.Option<T, TException>>! source) -> System.Collections.Generic.IEnumerable<T>!
+static Tegl.Optional.Collections.OptionCollectionExtensions.Values<T>(this System.Collections.Generic.IEnumerable<Tegl.Optional.Option<T>>! source) -> System.Collections.Generic.IEnumerable<T>!
+static Tegl.Optional.Linq.OptionLinqExtensions.Select<TSource, TException, TResult>(this Tegl.Optional.Option<TSource, TException> source, System.Func<TSource, TResult>! selector) -> Tegl.Optional.Option<TResult, TException>
+static Tegl.Optional.Linq.OptionLinqExtensions.Select<TSource, TResult>(this Tegl.Optional.Option<TSource> source, System.Func<TSource, TResult>! selector) -> Tegl.Optional.Option<TResult>
+static Tegl.Optional.Linq.OptionLinqExtensions.SelectMany<TSource, TCollection, TResult>(this Tegl.Optional.Option<TSource> source, System.Func<TSource, Tegl.Optional.Option<TCollection>>! collectionSelector, System.Func<TSource, TCollection, TResult>! resultSelector) -> Tegl.Optional.Option<TResult>
+static Tegl.Optional.Linq.OptionLinqExtensions.SelectMany<TSource, TException, TCollection, TResult>(this Tegl.Optional.Option<TSource, TException> source, System.Func<TSource, Tegl.Optional.Option<TCollection, TException>>! collectionSelector, System.Func<TSource, TCollection, TResult>! resultSelector) -> Tegl.Optional.Option<TResult, TException>
+static Tegl.Optional.Linq.OptionLinqExtensions.SelectMany<TSource, TException, TResult>(this Tegl.Optional.Option<TSource, TException> source, System.Func<TSource, Tegl.Optional.Option<TResult, TException>>! selector) -> Tegl.Optional.Option<TResult, TException>
+static Tegl.Optional.Linq.OptionLinqExtensions.SelectMany<TSource, TResult>(this Tegl.Optional.Option<TSource> source, System.Func<TSource, Tegl.Optional.Option<TResult>>! selector) -> Tegl.Optional.Option<TResult>
+static Tegl.Optional.Linq.OptionLinqExtensions.Where<TSource>(this Tegl.Optional.Option<TSource> source, System.Func<TSource, bool>! predicate) -> Tegl.Optional.Option<TSource>
+static Tegl.Optional.Option.None<T, TException>(TException exception) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.Option.None<T>() -> Tegl.Optional.Option<T>
+static Tegl.Optional.Option.Some<T, TException>(T value) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.Option.Some<T>(T value) -> Tegl.Optional.Option<T>
+static Tegl.Optional.Option<T, TException>.operator !=(Tegl.Optional.Option<T, TException> left, Tegl.Optional.Option<T, TException> right) -> bool
+static Tegl.Optional.Option<T, TException>.operator <(Tegl.Optional.Option<T, TException> left, Tegl.Optional.Option<T, TException> right) -> bool
+static Tegl.Optional.Option<T, TException>.operator <=(Tegl.Optional.Option<T, TException> left, Tegl.Optional.Option<T, TException> right) -> bool
+static Tegl.Optional.Option<T, TException>.operator ==(Tegl.Optional.Option<T, TException> left, Tegl.Optional.Option<T, TException> right) -> bool
+static Tegl.Optional.Option<T, TException>.operator >(Tegl.Optional.Option<T, TException> left, Tegl.Optional.Option<T, TException> right) -> bool
+static Tegl.Optional.Option<T, TException>.operator >=(Tegl.Optional.Option<T, TException> left, Tegl.Optional.Option<T, TException> right) -> bool
+static Tegl.Optional.Option<T>.operator !=(Tegl.Optional.Option<T> left, Tegl.Optional.Option<T> right) -> bool
+static Tegl.Optional.Option<T>.operator <(Tegl.Optional.Option<T> left, Tegl.Optional.Option<T> right) -> bool
+static Tegl.Optional.Option<T>.operator <=(Tegl.Optional.Option<T> left, Tegl.Optional.Option<T> right) -> bool
+static Tegl.Optional.Option<T>.operator ==(Tegl.Optional.Option<T> left, Tegl.Optional.Option<T> right) -> bool
+static Tegl.Optional.Option<T>.operator >(Tegl.Optional.Option<T> left, Tegl.Optional.Option<T> right) -> bool
+static Tegl.Optional.Option<T>.operator >=(Tegl.Optional.Option<T> left, Tegl.Optional.Option<T> right) -> bool
+static Tegl.Optional.OptionExtensions.Flatten<T, TException>(this Tegl.Optional.Option<Tegl.Optional.Option<T, TException>, TException> option) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.Flatten<T>(this Tegl.Optional.Option<Tegl.Optional.Option<T>> option) -> Tegl.Optional.Option<T>
+static Tegl.Optional.OptionExtensions.None<T, TException>(this T value, TException exception) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.None<T>(this T value) -> Tegl.Optional.Option<T>
+static Tegl.Optional.OptionExtensions.NoneWhen<T, TException>(this T value, System.Func<T, bool>! predicate, System.Func<T, TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.NoneWhen<T, TException>(this T value, System.Func<T, bool>! predicate, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.NoneWhen<T, TException>(this T value, System.Func<T, bool>! predicate, TException exception) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.NoneWhen<T>(this T value, System.Func<T, bool>! predicate) -> Tegl.Optional.Option<T>
+static Tegl.Optional.OptionExtensions.NotNull<T, TException>(this Tegl.Optional.Option<T?, TException> option, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T!, TException>
+static Tegl.Optional.OptionExtensions.NotNull<T, TException>(this Tegl.Optional.Option<T?, TException> option, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.NotNull<T, TException>(this Tegl.Optional.Option<T?, TException> option, TException exception) -> Tegl.Optional.Option<T!, TException>
+static Tegl.Optional.OptionExtensions.NotNull<T, TException>(this Tegl.Optional.Option<T?, TException> option, TException exception) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.NotNull<T>(this Tegl.Optional.Option<T?> option) -> Tegl.Optional.Option<T!>
+static Tegl.Optional.OptionExtensions.NotNull<T>(this Tegl.Optional.Option<T?> option) -> Tegl.Optional.Option<T>
+static Tegl.Optional.OptionExtensions.Some<T, TException>(this T value) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.Some<T>(this T value) -> Tegl.Optional.Option<T>
+static Tegl.Optional.OptionExtensions.SomeNotNull<T, TException>(this T? value, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.SomeNotNull<T, TException>(this T? value, TException exception) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.SomeNotNull<T>(this T? value) -> Tegl.Optional.Option<T>
+static Tegl.Optional.OptionExtensions.SomeWhen<T, TException>(this T value, System.Func<T, bool>! predicate, System.Func<T, TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.SomeWhen<T, TException>(this T value, System.Func<T, bool>! predicate, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.SomeWhen<T, TException>(this T value, System.Func<T, bool>! predicate, TException exception) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.SomeWhen<T>(this T value, System.Func<T, bool>! predicate) -> Tegl.Optional.Option<T>
+static Tegl.Optional.OptionExtensions.ToOption<T, TException>(this T? value, System.Func<TException>! exceptionFactory) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.ToOption<T, TException>(this T? value, TException exception) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.OptionExtensions.ToOption<T>(this T? value) -> Tegl.Optional.Option<T>
+static Tegl.Optional.OptionExtensions.ValueOrException<T>(this Tegl.Optional.Option<T, T> option) -> T
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ToNullable<T, TException>(this Tegl.Optional.Option<T, TException> option) -> T?
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ToNullable<T>(this Tegl.Optional.Option<T> option) -> T?
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ValueOrDefault<T, TException>(this Tegl.Optional.Option<T, TException> option) -> T
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ValueOrDefault<T>(this Tegl.Optional.Option<T> option) -> T
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ValueOrFailure<T, TException>(this Tegl.Optional.Option<T, TException> option) -> T
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ValueOrFailure<T, TException>(this Tegl.Optional.Option<T, TException> option, System.Func<TException, string!>! errorMessageFactory) -> T
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ValueOrFailure<T, TException>(this Tegl.Optional.Option<T, TException> option, string! errorMessage) -> T
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ValueOrFailure<T>(this Tegl.Optional.Option<T> option) -> T
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ValueOrFailure<T>(this Tegl.Optional.Option<T> option, System.Func<string!>! errorMessageFactory) -> T
+static Tegl.Optional.Unsafe.OptionUnsafeExtensions.ValueOrFailure<T>(this Tegl.Optional.Option<T> option, string! errorMessage) -> T

@@ -3,6 +3,9 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Tegl.Optional.Unsafe
 {
+    /// <summary>
+    /// Unsafe accessors that retrieve the value of an optional directly; they may return default values or throw.
+    /// </summary>
     public static class OptionUnsafeExtensions
     {
         /// <summary>
@@ -125,7 +128,7 @@ namespace Tegl.Optional.Unsafe
         /// <exception cref="OptionValueMissingException">Thrown when a value is not present.</exception>
         public static T ValueOrFailure<T>(this Option<T> option, Func<string> errorMessageFactory)
         {
-            if (errorMessageFactory == null) throw new ArgumentNullException(nameof(errorMessageFactory));
+            ArgumentNullException.ThrowIfNull(errorMessageFactory);
 
             if (option.HasValue)
             {
@@ -161,7 +164,7 @@ namespace Tegl.Optional.Unsafe
         /// <exception cref="OptionValueMissingException">Thrown when a value is not present.</exception>
         public static T ValueOrFailure<T, TException>(this Option<T, TException> option, Func<TException, string> errorMessageFactory)
         {
-            if (errorMessageFactory == null) throw new ArgumentNullException(nameof(errorMessageFactory));
+            ArgumentNullException.ThrowIfNull(errorMessageFactory);
 
             if (option.HasValue)
             {

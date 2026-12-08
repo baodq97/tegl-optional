@@ -2,7 +2,7 @@
 
 namespace Tegl.Optional.Async.Tests
 {
-    public static class ValueGenerator
+    internal static class ValueGenerator
     {
         public static async Task<T> DelayedValue<T>(T value)
         {
