@@ -3,6 +3,7 @@ using Optional.Collections;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace Optional.Tests
@@ -221,8 +222,8 @@ namespace Optional.Tests
             Assert.IsFalse(full.FirstOrNone(x => x == -1).HasValue);
 
             Assert.AreEqual(full.FirstOrNone().ValueOr(-1), full.First());
-            Assert.AreEqual(full.FirstOrNone(x => x == 50).ValueOr(-1), 50);
-            Assert.AreEqual(full.FirstOrNone(x => x > 50).ValueOr(-1), 51);
+            Assert.AreEqual(50, full.FirstOrNone(x => x == 50).ValueOr(-1));
+            Assert.AreEqual(51, full.FirstOrNone(x => x > 50).ValueOr(-1));
             Assert.AreEqual(full.FirstOrNone(x => x < 50).ValueOr(-1), full.First());
 
             Assert.IsTrue(single.FirstOrNone().HasValue);
@@ -241,9 +242,9 @@ namespace Optional.Tests
             Assert.IsFalse(full.LastOrNone(x => x == -1).HasValue);
 
             Assert.AreEqual(full.LastOrNone().ValueOr(-1), full.Last());
-            Assert.AreEqual(full.LastOrNone(x => x == 50).ValueOr(-1), 50);
+            Assert.AreEqual(50, full.LastOrNone(x => x == 50).ValueOr(-1));
             Assert.AreEqual(full.LastOrNone(x => x > 50).ValueOr(-1), full.Last());
-            Assert.AreEqual(full.LastOrNone(x => x < 50).ValueOr(-1), 49);
+            Assert.AreEqual(49, full.LastOrNone(x => x < 50).ValueOr(-1));
 
             Assert.IsTrue(single.LastOrNone().HasValue);
             Assert.IsTrue(single.LastOrNone(x => x == 0).HasValue);
@@ -261,7 +262,7 @@ namespace Optional.Tests
             Assert.IsFalse(full.SingleOrNone(x => x == -1).HasValue);
             Assert.IsFalse(full.SingleOrNone(x => x > 50).HasValue);
             Assert.IsFalse(full.SingleOrNone(x => x < 50).HasValue);
-            Assert.AreEqual(full.SingleOrNone(x => x == 50).ValueOr(-1), 50);
+            Assert.AreEqual(50, full.SingleOrNone(x => x == 50).ValueOr(-1));
 
             Assert.IsTrue(single.SingleOrNone().HasValue);
             Assert.IsTrue(single.SingleOrNone(x => x == 0).HasValue);
@@ -321,7 +322,7 @@ namespace Optional.Tests
             public IEnumerable<TValue> Values => dictionary.Values;
             public bool ContainsKey(TKey key) => dictionary.ContainsKey(key);
             public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator() => dictionary.GetEnumerator();
-            public bool TryGetValue(TKey key, out TValue value) => dictionary.TryGetValue(key, out value);
+            public bool TryGetValue(TKey key, [MaybeNullWhen(false)] out TValue value) => dictionary.TryGetValue(key, out value);
             IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable)dictionary).GetEnumerator();
         }
 
@@ -371,7 +372,7 @@ namespace Optional.Tests
             public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator() => dictionary.GetEnumerator();
             public bool Remove(KeyValuePair<TKey, TValue> item) => Collection.Remove(item);
             public bool Remove(TKey key) => dictionary.Remove(key);
-            public bool TryGetValue(TKey key, out TValue value) => dictionary.TryGetValue(key, out value);
+            public bool TryGetValue(TKey key, [MaybeNullWhen(false)] out TValue value) => dictionary.TryGetValue(key, out value);
             IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable)dictionary).GetEnumerator();
         }
     }

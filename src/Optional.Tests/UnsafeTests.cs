@@ -52,7 +52,7 @@ namespace Optional.Tests
             }
             catch (OptionValueMissingException ex)
             {
-                Assert.AreEqual(ex.Message, "Error message");
+                Assert.AreEqual("Error message", ex.Message);
             }
 
             try
@@ -62,7 +62,7 @@ namespace Optional.Tests
             }
             catch (OptionValueMissingException ex)
             {
-                Assert.AreEqual(ex.Message, "Error message");
+                Assert.AreEqual("Error message", ex.Message);
             }
         }
 
@@ -111,7 +111,7 @@ namespace Optional.Tests
             }
             catch (OptionValueMissingException ex)
             {
-                Assert.AreEqual(ex.Message, "Error message");
+                Assert.AreEqual("Error message", ex.Message);
             }
 
             try
@@ -121,7 +121,7 @@ namespace Optional.Tests
             }
             catch (OptionValueMissingException ex)
             {
-                Assert.AreEqual(ex.Message, "Error messageex");
+                Assert.AreEqual("Error messageex", ex.Message);
             }
         }
     }

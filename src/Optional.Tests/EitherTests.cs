@@ -1,9 +1,7 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Runtime.Serialization.Formatters.Binary;
 
 namespace Optional.Tests
 {
@@ -88,22 +86,22 @@ namespace Optional.Tests
             Assert.AreEqual(Option.None<string, string?>(null), Option.None<string, string?>(null));
             Assert.AreNotEqual(Option.None<string, string?>("ex"), Option.None<string, string?>(null));
             Assert.AreNotEqual(Option.None<string, string?>(null), Option.None<string, string?>("ex"));
-            Assert.AreNotEqual(Option.None<string, string>("ex"), Option.None<string, string>("ex1"));
+            Assert.AreNotEqual<object>(Option.None<string, string>("ex"), Option.None<string, string>("ex1"));
 
             Assert.AreEqual(Option.Some<string, string>("val"), Option.Some<string, string>("val"));
             Assert.AreEqual(Option.Some<string?, string>(null), Option.Some<string?, string>(null));
             Assert.AreNotEqual(Option.Some<string?, string>("val"), Option.Some<string?, string>(null));
             Assert.AreNotEqual(Option.Some<string?, string>(null), Option.Some<string?, string>("val"));
-            Assert.AreNotEqual(Option.Some<string, string>("val"), Option.Some<string, string>("val1"));
+            Assert.AreNotEqual<object>(Option.Some<string, string>("val"), Option.Some<string, string>("val1"));
 
             // Must have same types
-            Assert.AreNotEqual(Option.None<string, string>("ex"), Option.None<string, object>("ex"));
-            Assert.AreNotEqual(Option.None<string, string>("ex"), Option.None<object, string>("ex"));
-            Assert.AreNotEqual(Option.Some<string, string>("val"), Option.Some<string, object>("val"));
-            Assert.AreNotEqual(Option.Some<string, string>("val"), Option.Some<object, string>("val"));
+            Assert.AreNotEqual<object>(Option.None<string, string>("ex"), Option.None<string, object>("ex"));
+            Assert.AreNotEqual<object>(Option.None<string, string>("ex"), Option.None<object, string>("ex"));
+            Assert.AreNotEqual<object>(Option.Some<string, string>("val"), Option.Some<string, object>("val"));
+            Assert.AreNotEqual<object>(Option.Some<string, string>("val"), Option.Some<object, string>("val"));
 
             // Some and None are different
-            Assert.AreNotEqual(Option.Some<string, string>("ex"), Option.None<string, string>("ex"));
+            Assert.AreNotEqual<object>(Option.Some<string, string>("ex"), Option.None<string, string>("ex"));
             Assert.AreNotEqual(Option.Some<string?, string?>(null), Option.None<string?, string?>(null));
 
             // Works for val. types, nullables and ref. types
@@ -112,14 +110,14 @@ namespace Optional.Tests
             Assert.AreEqual(Option.None<string, string>("1"), Option.None<string, string>("1"));
             Assert.AreNotEqual(Option.None<int, int>(1), Option.None<int, int>(-1));
             Assert.AreNotEqual(Option.None<int?, int?>(1), Option.None<int?, int?>(-1));
-            Assert.AreNotEqual(Option.None<string, string>("1"), Option.None<string, string>("-1"));
+            Assert.AreNotEqual<object>(Option.None<string, string>("1"), Option.None<string, string>("-1"));
 
             Assert.AreEqual(Option.Some<int, int>(1), Option.Some<int, int>(1));
             Assert.AreEqual(Option.Some<int?, int?>(1), Option.Some<int?, int?>(1));
             Assert.AreEqual(Option.Some<string, string>("1"), Option.Some<string, string>("1"));
             Assert.AreNotEqual(Option.Some<int, int>(1), Option.Some<int, int>(-1));
             Assert.AreNotEqual(Option.Some<int?, int?>(1), Option.Some<int?, int?>(-1));
-            Assert.AreNotEqual(Option.Some<string, string>("1"), Option.Some<string, string>("-1"));
+            Assert.AreNotEqual<object>(Option.Some<string, string>("1"), Option.Some<string, string>("-1"));
 
             // Works when when boxed
             Assert.AreEqual((object)Option.None<int, int>(1), (object)Option.None<int, int>(1));
@@ -218,10 +216,10 @@ namespace Optional.Tests
             var someNotComparable1 = Option.Some<Dictionary<string, string>?, Dictionary<string, string>?>(new Dictionary<string, string>());
             var someNotComparable2 = Option.Some<Dictionary<string, string>?, Dictionary<string, string>?>(new Dictionary<string, string>());
 
-            Assert.ThrowsException<ArgumentException>(() => someNotComparable1.CompareTo(someNotComparable2));
-            Assert.ThrowsException<ArgumentException>(() => someNotComparable2.CompareTo(someNotComparable1));
-            Assert.ThrowsException<ArgumentException>(() => noneNotComparable1.CompareTo(noneNotComparable2));
-            Assert.ThrowsException<ArgumentException>(() => noneNotComparable2.CompareTo(noneNotComparable1));
+            Assert.ThrowsExactly<ArgumentException>(() => someNotComparable1.CompareTo(someNotComparable2));
+            Assert.ThrowsExactly<ArgumentException>(() => someNotComparable2.CompareTo(someNotComparable1));
+            Assert.ThrowsExactly<ArgumentException>(() => noneNotComparable1.CompareTo(noneNotComparable2));
+            Assert.ThrowsExactly<ArgumentException>(() => noneNotComparable2.CompareTo(noneNotComparable1));
 
             LessThan(noneNotComparableNull, noneNotComparable1);
             LessThan(someNotComparableNull, someNotComparable1);
@@ -263,19 +261,19 @@ namespace Optional.Tests
         [TestMethod]
         public void Either_StringRepresentation()
         {
-            Assert.AreEqual(Option.None<int?, int?>(null).ToString(), "None(null)");
-            Assert.AreEqual(Option.None<string, string?>(null).ToString(), "None(null)");
+            Assert.AreEqual("None(null)", Option.None<int?, int?>(null).ToString());
+            Assert.AreEqual("None(null)", Option.None<string, string?>(null).ToString());
 
-            Assert.AreEqual(Option.None<int, int>(1).ToString(), "None(1)");
-            Assert.AreEqual(Option.None<int?, int?>(1).ToString(), "None(1)");
-            Assert.AreEqual(Option.None<string, string>("ex").ToString(), "None(ex)");
+            Assert.AreEqual("None(1)", Option.None<int, int>(1).ToString());
+            Assert.AreEqual("None(1)", Option.None<int?, int?>(1).ToString());
+            Assert.AreEqual("None(ex)", Option.None<string, string>("ex").ToString());
 
-            Assert.AreEqual(Option.Some<int?, string>(null).ToString(), "Some(null)");
-            Assert.AreEqual(Option.Some<string?, string>(null).ToString(), "Some(null)");
+            Assert.AreEqual("Some(null)", Option.Some<int?, string>(null).ToString());
+            Assert.AreEqual("Some(null)", Option.Some<string?, string>(null).ToString());
 
-            Assert.AreEqual(Option.Some<int, string>(1).ToString(), "Some(1)");
-            Assert.AreEqual(Option.Some<int?, string>(1).ToString(), "Some(1)");
-            Assert.AreEqual(Option.Some<string, string>("1").ToString(), "Some(1)");
+            Assert.AreEqual("Some(1)", Option.Some<int, string>(1).ToString());
+            Assert.AreEqual("Some(1)", Option.Some<int?, string>(1).ToString());
+            Assert.AreEqual("Some(1)", Option.Some<string, string>("1").ToString());
 
             var now = DateTime.Now;
             Assert.AreEqual(Option.Some<DateTime, DateTime>(now).ToString(), "Some(" + now.ToString() + ")");
@@ -289,9 +287,9 @@ namespace Optional.Tests
             var noneNullable = Option.None<int?, string>("ex");
             var noneClass = Option.None<string, string>("ex");
 
-            Assert.AreEqual(noneStruct.ValueOr(-1), -1);
-            Assert.AreEqual(noneNullable.ValueOr(-1), -1);
-            Assert.AreEqual(noneClass.ValueOr("-1"), "-1");
+            Assert.AreEqual(-1, noneStruct.ValueOr(-1));
+            Assert.AreEqual(-1, noneNullable.ValueOr(-1));
+            Assert.AreEqual("-1", noneClass.ValueOr("-1"));
 
             var someStruct = Option.Some<int, string>(1);
             var someNullable = Option.Some<int?, string>(1);
@@ -299,16 +297,16 @@ namespace Optional.Tests
             var someClass = Option.Some<string, string>("1");
             var someClassNull = Option.Some<string?, string?>(null);
 
-            Assert.AreEqual(someStruct.ValueOr(-1), 1);
-            Assert.AreEqual(someNullable.ValueOr(-1), 1);
-            Assert.AreEqual(someNullableEmpty.ValueOr(-1), null);
-            Assert.AreEqual(someClass.ValueOr("-1"), "1");
-            Assert.AreEqual(someClassNull.ValueOr("-1"), null);
+            Assert.AreEqual(1, someStruct.ValueOr(-1));
+            Assert.AreEqual(1, someNullable.ValueOr(-1));
+            Assert.AreEqual(null, someNullableEmpty.ValueOr(-1));
+            Assert.AreEqual("1", someClass.ValueOr("-1"));
+            Assert.AreEqual(null, someClassNull.ValueOr("-1"));
 
             // Value or exception
-            Assert.AreEqual(noneClass.ValueOrException(), "ex");
-            Assert.AreEqual(someClass.ValueOrException(), "1");
-            Assert.AreEqual(someClassNull.ValueOrException(), null);
+            Assert.AreEqual("ex", noneClass.ValueOrException());
+            Assert.AreEqual("1", someClass.ValueOrException());
+            Assert.AreEqual(null, someClassNull.ValueOrException());
         }
 
         [TestMethod]
@@ -318,13 +316,13 @@ namespace Optional.Tests
             var noneNullable = Option.None<int?, string>("ex");
             var noneClass = Option.None<string, string>("ex");
 
-            Assert.AreEqual(noneStruct.ValueOr(() => -1), -1);
-            Assert.AreEqual(noneNullable.ValueOr(() => -1), -1);
-            Assert.AreEqual(noneClass.ValueOr(() => "-1"), "-1");
+            Assert.AreEqual(-1, noneStruct.ValueOr(() => -1));
+            Assert.AreEqual(-1, noneNullable.ValueOr(() => -1));
+            Assert.AreEqual("-1", noneClass.ValueOr(() => "-1"));
 
             Assert.AreEqual(noneStruct.ValueOr(ex => ex.GetHashCode()), "ex".GetHashCode());
             Assert.AreEqual(noneNullable.ValueOr(ex => ex.GetHashCode()), "ex".GetHashCode());
-            Assert.AreEqual(noneClass.ValueOr(ex => ex), "ex");
+            Assert.AreEqual("ex", noneClass.ValueOr(ex => ex));
 
             var someStruct = Option.Some<int, string>(1);
             var someNullable = Option.Some<int?, string>(1);
@@ -332,29 +330,29 @@ namespace Optional.Tests
             var someClass = Option.Some<string, string>("1");
             var someClassNull = Option.Some<string?, string>(null);
 
-            Assert.AreEqual(someStruct.ValueOr(() => -1), 1);
-            Assert.AreEqual(someNullable.ValueOr(() => -1), 1);
-            Assert.AreEqual(someNullableEmpty.ValueOr(() => -1), null);
-            Assert.AreEqual(someClass.ValueOr(() => "-1"), "1");
-            Assert.AreEqual(someClassNull.ValueOr(() => "-1"), null);
+            Assert.AreEqual(1, someStruct.ValueOr(() => -1));
+            Assert.AreEqual(1, someNullable.ValueOr(() => -1));
+            Assert.AreEqual(null, someNullableEmpty.ValueOr(() => -1));
+            Assert.AreEqual("1", someClass.ValueOr(() => "-1"));
+            Assert.AreEqual(null, someClassNull.ValueOr(() => "-1"));
 
-            Assert.AreEqual(someStruct.ValueOr(ex => ex.GetHashCode()), 1);
-            Assert.AreEqual(someNullable.ValueOr(ex => ex.GetHashCode()), 1);
-            Assert.AreEqual(someNullableEmpty.ValueOr(ex => ex.GetHashCode()), null);
-            Assert.AreEqual(someClass.ValueOr(ex => ex), "1");
-            Assert.AreEqual(someClassNull.ValueOr(ex => ex), null);
+            Assert.AreEqual(1, someStruct.ValueOr(ex => ex.GetHashCode()));
+            Assert.AreEqual(1, someNullable.ValueOr(ex => ex.GetHashCode()));
+            Assert.AreEqual(null, someNullableEmpty.ValueOr(ex => ex.GetHashCode()));
+            Assert.AreEqual("1", someClass.ValueOr(ex => ex));
+            Assert.AreEqual(null, someClassNull.ValueOr(ex => ex));
 
-            Assert.AreEqual(someStruct.ValueOr(() => { Assert.Fail(); return -1; }), 1);
-            Assert.AreEqual(someNullable.ValueOr(() => { Assert.Fail(); return -1; }), 1);
-            Assert.AreEqual(someNullableEmpty.ValueOr(() => { Assert.Fail(); return -1; }), null);
-            Assert.AreEqual(someClass.ValueOr(() => { Assert.Fail(); return "-1"; }), "1");
-            Assert.AreEqual(someClassNull.ValueOr(() => { Assert.Fail(); return "-1"; }), null);
+            Assert.AreEqual(1, someStruct.ValueOr(() => { Assert.Fail(); return -1; }));
+            Assert.AreEqual(1, someNullable.ValueOr(() => { Assert.Fail(); return -1; }));
+            Assert.AreEqual(null, someNullableEmpty.ValueOr(() => { Assert.Fail(); return -1; }));
+            Assert.AreEqual("1", someClass.ValueOr(() => { Assert.Fail(); return "-1"; }));
+            Assert.AreEqual(null, someClassNull.ValueOr(() => { Assert.Fail(); return "-1"; }));
 
-            Assert.AreEqual(someStruct.ValueOr(ex => { Assert.Fail(); return -1; }), 1);
-            Assert.AreEqual(someNullable.ValueOr(ex => { Assert.Fail(); return -1; }), 1);
-            Assert.AreEqual(someNullableEmpty.ValueOr(ex => { Assert.Fail(); return -1; }), null);
-            Assert.AreEqual(someClass.ValueOr(ex => { Assert.Fail(); return "-1"; }), "1");
-            Assert.AreEqual(someClassNull.ValueOr(ex => { Assert.Fail(); return "-1"; }), null);
+            Assert.AreEqual(1, someStruct.ValueOr(ex => { Assert.Fail(); return -1; }));
+            Assert.AreEqual(1, someNullable.ValueOr(ex => { Assert.Fail(); return -1; }));
+            Assert.AreEqual(null, someNullableEmpty.ValueOr(ex => { Assert.Fail(); return -1; }));
+            Assert.AreEqual("1", someClass.ValueOr(ex => { Assert.Fail(); return "-1"; }));
+            Assert.AreEqual(null, someClassNull.ValueOr(ex => { Assert.Fail(); return "-1"; }));
         }
 
         [TestMethod]
@@ -376,9 +374,9 @@ namespace Optional.Tests
             Assert.IsTrue(someNullable.HasValue);
             Assert.IsTrue(someClass.HasValue);
 
-            Assert.AreEqual(someStruct.ValueOr(-1), 1);
-            Assert.AreEqual(someNullable.ValueOr(-1), 1);
-            Assert.AreEqual(someClass.ValueOr("-1"), "1");
+            Assert.AreEqual(1, someStruct.ValueOr(-1));
+            Assert.AreEqual(1, someNullable.ValueOr(-1));
+            Assert.AreEqual("1", someClass.ValueOr("-1"));
         }
 
         [TestMethod]
@@ -391,7 +389,7 @@ namespace Optional.Tests
             Assert.IsFalse(noneStruct.HasValue);
             Assert.IsFalse(noneNullable.HasValue);
             Assert.IsFalse(noneClass.HasValue);
-            Assert.AreEqual(noneClass.ValueOrException(), "ex");
+            Assert.AreEqual("ex", noneClass.ValueOrException());
 
             var noneStruct2 = noneStruct.Else(Option.None<int, string>("ex2"));
             var noneNullable2 = noneNullable.Else(Option.None<int?, string>("ex2"));
@@ -400,7 +398,7 @@ namespace Optional.Tests
             Assert.IsFalse(noneStruct2.HasValue);
             Assert.IsFalse(noneNullable2.HasValue);
             Assert.IsFalse(noneClass2.HasValue);
-            Assert.AreEqual(noneClass2.ValueOrException(), "ex2");
+            Assert.AreEqual("ex2", noneClass2.ValueOrException());
 
             var someStruct = noneStruct.Else(1.Some<int, string>());
             var someNullable = noneNullable.Else(Option.Some<int?, string>(1));
@@ -410,9 +408,9 @@ namespace Optional.Tests
             Assert.IsTrue(someNullable.HasValue);
             Assert.IsTrue(someClass.HasValue);
 
-            Assert.AreEqual(someStruct.ValueOr(-1), 1);
-            Assert.AreEqual(someNullable.ValueOr(-1), 1);
-            Assert.AreEqual(someClass.ValueOr("-1"), "1");
+            Assert.AreEqual(1, someStruct.ValueOr(-1));
+            Assert.AreEqual(1, someNullable.ValueOr(-1));
+            Assert.AreEqual("1", someClass.ValueOr("-1"));
         }
 
         [TestMethod]
@@ -434,9 +432,9 @@ namespace Optional.Tests
             Assert.IsTrue(someNullable.HasValue);
             Assert.IsTrue(someClass.HasValue);
 
-            Assert.AreEqual(someStruct.ValueOr(() => -1), 1);
-            Assert.AreEqual(someNullable.ValueOr(() => -1), 1);
-            Assert.AreEqual(someClass.ValueOr(() => "-1"), "1");
+            Assert.AreEqual(1, someStruct.ValueOr(() => -1));
+            Assert.AreEqual(1, someNullable.ValueOr(() => -1));
+            Assert.AreEqual("1", someClass.ValueOr(() => "-1"));
 
             someStruct.Or(() => { Assert.Fail(); return -1; });
             someNullable.Or(() => { Assert.Fail(); return -1; });
@@ -452,7 +450,7 @@ namespace Optional.Tests
 
             Assert.AreEqual(someStructEx.ValueOr(() => -1), "ex".GetHashCode());
             Assert.AreEqual(someNullableEx.ValueOr(() => -1), "ex".GetHashCode());
-            Assert.AreEqual(someClassEx.ValueOr(() => "-1"), "ex");
+            Assert.AreEqual("ex", someClassEx.ValueOr(() => "-1"));
 
             someStructEx.Or(() => { Assert.Fail(); return -1; });
             someNullableEx.Or(() => { Assert.Fail(); return -1; });
@@ -469,7 +467,7 @@ namespace Optional.Tests
             Assert.IsFalse(noneStruct.HasValue);
             Assert.IsFalse(noneNullable.HasValue);
             Assert.IsFalse(noneClass.HasValue);
-            Assert.AreEqual(noneClass.ValueOrException(), "ex");
+            Assert.AreEqual("ex", noneClass.ValueOrException());
 
             var noneStruct2 = noneStruct.Else(() => Option.None<int, string>("ex2"));
             var noneNullable2 = noneNullable.Else(() => Option.None<int?, string>("ex2"));
@@ -478,7 +476,7 @@ namespace Optional.Tests
             Assert.IsFalse(noneStruct2.HasValue);
             Assert.IsFalse(noneNullable2.HasValue);
             Assert.IsFalse(noneClass2.HasValue);
-            Assert.AreEqual(noneClass2.ValueOrException(), "ex2");
+            Assert.AreEqual("ex2", noneClass2.ValueOrException());
 
             var noneStruct3 = noneStruct.Else(ex => Option.None<int, string>(ex + "3"));
             var noneNullable3 = noneNullable.Else(ex => Option.None<int?, string>(ex + "3"));
@@ -487,9 +485,9 @@ namespace Optional.Tests
             Assert.IsFalse(noneStruct3.HasValue);
             Assert.IsFalse(noneNullable3.HasValue);
             Assert.IsFalse(noneClass3.HasValue);
-            Assert.AreEqual(noneClass3.Map(val => val.ToString()).ValueOrException(), "ex3");
-            Assert.AreEqual(noneClass3.Map(val => val.ToString()).ValueOrException(), "ex3");
-            Assert.AreEqual(noneClass3.ValueOrException(), "ex3");
+            Assert.AreEqual("ex3", noneClass3.Map(val => val.ToString()).ValueOrException());
+            Assert.AreEqual("ex3", noneClass3.Map(val => val.ToString()).ValueOrException());
+            Assert.AreEqual("ex3", noneClass3.ValueOrException());
 
             var someStruct = noneStruct.Else(() => 1.Some<int, string>());
             var someNullable = noneNullable.Else(() => Option.Some<int?, string>(1));
@@ -499,9 +497,9 @@ namespace Optional.Tests
             Assert.IsTrue(someNullable.HasValue);
             Assert.IsTrue(someClass.HasValue);
 
-            Assert.AreEqual(someStruct.ValueOr(() => -1), 1);
-            Assert.AreEqual(someNullable.ValueOr(() => -1), 1);
-            Assert.AreEqual(someClass.ValueOr(() => "-1"), "1");
+            Assert.AreEqual(1, someStruct.ValueOr(() => -1));
+            Assert.AreEqual(1, someNullable.ValueOr(() => -1));
+            Assert.AreEqual("1", someClass.ValueOr(() => "-1"));
 
             someStruct.Else(() => { Assert.Fail(); return (-1).Some<int, string>(); });
             someNullable.Else(() => { Assert.Fail(); return Option.Some<int?, string>(-1); });
@@ -517,7 +515,7 @@ namespace Optional.Tests
 
             Assert.AreEqual(someStructEx.ValueOr(() => -1), "ex".GetHashCode());
             Assert.AreEqual(someNullableEx.ValueOr(() => -1), "ex".GetHashCode());
-            Assert.AreEqual(someClassEx.ValueOr(() => "-1"), "ex");
+            Assert.AreEqual("ex", someClassEx.ValueOr(() => "-1"));
 
             someStructEx.Else(() => { Assert.Fail(); return (-1).Some<int, string>(); });
             someNullableEx.Else(() => { Assert.Fail(); return Option.Some<int?, string>(-1); });
@@ -530,42 +528,42 @@ namespace Optional.Tests
             var none = 1.None("ex");
             var some = 1.Some<int, string>();
 
-            Assert.AreEqual(none.ValueOr(-1), -1);
-            Assert.AreEqual(some.ValueOr(-1), 1);
+            Assert.AreEqual(-1, none.ValueOr(-1));
+            Assert.AreEqual(1, some.ValueOr(-1));
 
             var noneLargerThanTen = 1.SomeWhen<int, string>(x => x > 10, "ex");
             var someLargerThanTen = 20.SomeWhen<int, string>(x => x > 10, "ex");
 
-            Assert.AreEqual(noneLargerThanTen.ValueOr(-1), -1);
-            Assert.AreEqual(someLargerThanTen.ValueOr(-1), 20);
+            Assert.AreEqual(-1, noneLargerThanTen.ValueOr(-1));
+            Assert.AreEqual(20, someLargerThanTen.ValueOr(-1));
 
             var someNotLargerThanTen = 1.NoneWhen<int, string>(x => x > 10, "ex");
             var noneNotLargerThanTen = 20.NoneWhen<int, string>(x => x > 10, "ex");
 
-            Assert.AreEqual(someNotLargerThanTen.ValueOr(-1), 1);
-            Assert.AreEqual(noneNotLargerThanTen.ValueOr(-1), -1);
+            Assert.AreEqual(1, someNotLargerThanTen.ValueOr(-1));
+            Assert.AreEqual(-1, noneNotLargerThanTen.ValueOr(-1));
 
             var noneNotNull = ((string?)null).SomeNotNull<string, string>("ex");
             var someNotNull = "1".SomeNotNull<string, string>("ex");
 
-            Assert.AreEqual(noneNotNull.ValueOr("-1"), "-1");
-            Assert.AreEqual(someNotNull.ValueOr("-1"), "1");
+            Assert.AreEqual("-1", noneNotNull.ValueOr("-1"));
+            Assert.AreEqual("1", someNotNull.ValueOr("-1"));
 
             var noneNullableNotNull = ((int?)null).SomeNotNull<int?, string>("ex");
             var someNullableNotNull = ((int?)1).SomeNotNull<int?, string>("ex");
 
             Assert.IsInstanceOfType(noneNullableNotNull.ValueOr(-1), typeof(int?));
             Assert.IsInstanceOfType(someNullableNotNull.ValueOr(-1), typeof(int?));
-            Assert.AreEqual(noneNullableNotNull.ValueOr(-1), -1);
-            Assert.AreEqual(someNullableNotNull.ValueOr(-1), 1);
+            Assert.AreEqual(-1, noneNullableNotNull.ValueOr(-1));
+            Assert.AreEqual(1, someNullableNotNull.ValueOr(-1));
 
             var noneFromNullable = ((int?)null).ToOption<int, string>("ex");
             var someFromNullable = ((int?)1).ToOption<int, string>("ex");
 
             Assert.IsInstanceOfType(noneFromNullable.ValueOr(-1), typeof(int));
             Assert.IsInstanceOfType(someFromNullable.ValueOr(-1), typeof(int));
-            Assert.AreEqual(noneFromNullable.ValueOr(-1), -1);
-            Assert.AreEqual(someFromNullable.ValueOr(-1), 1);
+            Assert.AreEqual(-1, noneFromNullable.ValueOr(-1));
+            Assert.AreEqual(1, someFromNullable.ValueOr(-1));
         }
 
         [TestMethod]
@@ -574,46 +572,46 @@ namespace Optional.Tests
             var noneIsTen = "1".SomeWhen<string, string>(x => x == "10", () => "ex");
             var someIsTen = "10".SomeWhen<string, string>(x => x == "10", () => "ex");
 
-            Assert.AreEqual(noneIsTen.ValueOrException(), "ex");
-            Assert.AreEqual(someIsTen.ValueOrException(), "10");
+            Assert.AreEqual("ex", noneIsTen.ValueOrException());
+            Assert.AreEqual("10", someIsTen.ValueOrException());
 
             var noneIsTen2 = "1".SomeWhen<string, string>(x => x == "10", x => x + "ex");
             var someIsTen2 = "10".SomeWhen<string, string>(x => x == "10", x => x + "ex");
 
-            Assert.AreEqual(noneIsTen2.ValueOrException(), "1ex");
-            Assert.AreEqual(someIsTen2.ValueOrException(), "10");
+            Assert.AreEqual("1ex", noneIsTen2.ValueOrException());
+            Assert.AreEqual("10", someIsTen2.ValueOrException());
 
             var someIsNotTen = "1".NoneWhen<string, string>(x => x == "10", () => "ex");
             var noneIsNotTen = "10".NoneWhen<string, string>(x => x == "10", () => "ex");
 
-            Assert.AreEqual(someIsNotTen.ValueOrException(), "1");
-            Assert.AreEqual(noneIsNotTen.ValueOrException(), "ex");
+            Assert.AreEqual("1", someIsNotTen.ValueOrException());
+            Assert.AreEqual("ex", noneIsNotTen.ValueOrException());
 
             var someIsNotTen2 = "1".NoneWhen<string, string>(x => x == "10", x => x + "ex");
             var noneIsNotTen2 = "10".NoneWhen<string, string>(x => x == "10", x => x + "ex");
 
-            Assert.AreEqual(someIsNotTen2.ValueOrException(), "1");
-            Assert.AreEqual(noneIsNotTen2.ValueOrException(), "10ex");
+            Assert.AreEqual("1", someIsNotTen2.ValueOrException());
+            Assert.AreEqual("10ex", noneIsNotTen2.ValueOrException());
 
             var noneNotNull = ((string?)null).SomeNotNull<string, string>(() => "ex");
             var someNotNull = "1".SomeNotNull<string, string>(() => "ex");
 
-            Assert.AreEqual(noneNotNull.ValueOrException(), "ex");
-            Assert.AreEqual(someNotNull.ValueOrException(), "1");
+            Assert.AreEqual("ex", noneNotNull.ValueOrException());
+            Assert.AreEqual("1", someNotNull.ValueOrException());
 
             var noneFromNullable = ((int?)null).ToOption<int, int>(() => -1);
             var someFromNullable = ((int?)1).ToOption<int, int>(() => -1);
 
-            Assert.AreEqual(noneFromNullable.ValueOrException(), -1);
-            Assert.AreEqual(someFromNullable.ValueOrException(), 1);
+            Assert.AreEqual(-1, noneFromNullable.ValueOrException());
+            Assert.AreEqual(1, someFromNullable.ValueOrException());
 
             var some1 = "1".SomeWhen<string, string>(_ => true, () => { Assert.Fail(); return "ex"; });
             var some2 = "1".SomeNotNull<string, string>(() => { Assert.Fail(); return "ex"; });
             var some3 = ((int?)1).ToOption<int, int>(() => { Assert.Fail(); return -1; });
 
-            Assert.AreEqual(some1.ValueOr("-1"), "1");
-            Assert.AreEqual(some2.ValueOr("-1"), "1");
-            Assert.AreEqual(some3.ValueOr(-1), 1);
+            Assert.AreEqual("1", some1.ValueOr("-1"));
+            Assert.AreEqual("1", some2.ValueOr("-1"));
+            Assert.AreEqual(1, some3.ValueOr(-1));
         }
 
         [TestMethod]
@@ -632,8 +630,8 @@ namespace Optional.Tests
                 none: ex => ex
             );
 
-            Assert.AreEqual(failure, "ex");
-            Assert.AreEqual(success, "val");
+            Assert.AreEqual("ex", failure);
+            Assert.AreEqual("val", success);
 
             var hasMatched = false;
             none.Match(
@@ -677,10 +675,10 @@ namespace Optional.Tests
 
             Assert.IsFalse(noneUpper.HasValue);
             Assert.IsTrue(someUpper.HasValue);
-            Assert.AreEqual(noneUpper.ValueOr("ex"), "ex");
-            Assert.AreEqual(someUpper.ValueOr("ex"), "VAL");
-            Assert.AreEqual(noneExUpper.Match(val => val, ex => ex), "EX");
-            Assert.AreEqual(someExUpper.Match(val => val, ex => ex), "val");
+            Assert.AreEqual("ex", noneUpper.ValueOr("ex"));
+            Assert.AreEqual("VAL", someUpper.ValueOr("ex"));
+            Assert.AreEqual("EX", noneExUpper.Match(val => val, ex => ex));
+            Assert.AreEqual("val", someExUpper.Match(val => val, ex => ex));
 
             var noneNotNull = none.FlatMap(x => x.SomeNotNull<string, string>("ex1"));
             var someNotNull = some.FlatMap(x => x.SomeNotNull<string, string>("ex1"));
@@ -691,10 +689,10 @@ namespace Optional.Tests
             Assert.IsTrue(someNotNull.HasValue);
             Assert.IsFalse(noneNullNotNull.HasValue);
             Assert.IsFalse(someNullNotNull.HasValue);
-            Assert.AreEqual(noneNotNull.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someNotNull.Match(val => val, ex => ex), "val");
-            Assert.AreEqual(noneNullNotNull.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someNullNotNull.Match(val => val, ex => ex), "ex1");
+            Assert.AreEqual("ex", noneNotNull.Match(val => val, ex => ex));
+            Assert.AreEqual("val", someNotNull.Match(val => val, ex => ex));
+            Assert.AreEqual("ex", noneNullNotNull.Match(val => val, ex => ex));
+            Assert.AreEqual("ex1", someNullNotNull.Match(val => val, ex => ex));
         }
 
         [TestMethod]
@@ -706,15 +704,15 @@ namespace Optional.Tests
 
             Assert.IsFalse(noneNone.HasValue);
             Assert.IsFalse(noneNone.Flatten().HasValue);
-            Assert.AreEqual(noneNone.Flatten().ValueOr(i => i.ToString()), "1");
+            Assert.AreEqual("1", noneNone.Flatten().ValueOr(i => i.ToString()));
 
             Assert.IsTrue(someNone.HasValue);
             Assert.IsFalse(someNone.Flatten().HasValue);
-            Assert.AreEqual(someNone.Flatten().ValueOr(i => i.ToString()), "2");
+            Assert.AreEqual("2", someNone.Flatten().ValueOr(i => i.ToString()));
 
             Assert.IsTrue(someSome.HasValue);
             Assert.IsTrue(someSome.Flatten().HasValue);
-            Assert.AreEqual(someSome.Flatten().ValueOr("b"), "a");
+            Assert.AreEqual("a", someSome.Flatten().ValueOr("b"));
         }
 
         [TestMethod]
@@ -732,10 +730,10 @@ namespace Optional.Tests
             Assert.IsFalse(someNotVal.HasValue);
             Assert.IsFalse(noneVal.HasValue);
             Assert.IsTrue(someVal.HasValue);
-            Assert.AreEqual(noneNotVal.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someNotVal.Match(val => val, ex => ex), "ex1");
-            Assert.AreEqual(noneVal.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someVal.Match(val => val, ex => ex), "val");
+            Assert.AreEqual("ex", noneNotVal.Match(val => val, ex => ex));
+            Assert.AreEqual("ex1", someNotVal.Match(val => val, ex => ex));
+            Assert.AreEqual("ex", noneVal.Match(val => val, ex => ex));
+            Assert.AreEqual("val", someVal.Match(val => val, ex => ex));
 
             var noneFalse = none.Filter(false, "ex1");
             var someFalse = some.Filter(false, "ex1");
@@ -746,28 +744,28 @@ namespace Optional.Tests
             Assert.IsFalse(someFalse.HasValue);
             Assert.IsFalse(noneTrue.HasValue);
             Assert.IsTrue(someTrue.HasValue);
-            Assert.AreEqual(noneFalse.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someFalse.Match(val => val, ex => ex), "ex1");
-            Assert.AreEqual(noneTrue.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someTrue.Match(val => val, ex => ex), "val");
+            Assert.AreEqual("ex", noneFalse.Match(val => val, ex => ex));
+            Assert.AreEqual("ex1", someFalse.Match(val => val, ex => ex));
+            Assert.AreEqual("ex", noneTrue.Match(val => val, ex => ex));
+            Assert.AreEqual("val", someTrue.Match(val => val, ex => ex));
 
             var someNull = Option.Some<string?, string>(null);
             Assert.IsTrue(someNull.HasValue);
             Assert.IsFalse(someNull.NotNull("ex").HasValue);
-            Assert.AreEqual(someNull.NotNull("ex").ValueOrException(), "ex");
+            Assert.AreEqual("ex", someNull.NotNull("ex").ValueOrException());
 
             var someNullableNull = Option.Some<int?, int>(null);
             Assert.IsTrue(someNullableNull.HasValue);
             Assert.IsFalse(someNullableNull.NotNull(-1).HasValue);
-            Assert.AreEqual(someNullableNull.NotNull(-1).ValueOrException(), -1);
+            Assert.AreEqual(-1, someNullableNull.NotNull(-1).ValueOrException());
 
             Assert.IsTrue(some.HasValue);
             Assert.IsTrue(some.NotNull("ex").HasValue);
-            Assert.AreEqual(some.NotNull("ex").ValueOrException(), "val");
+            Assert.AreEqual("val", some.NotNull("ex").ValueOrException());
 
             Assert.IsFalse(none.HasValue);
             Assert.IsFalse(none.NotNull("ex1").HasValue);
-            Assert.AreEqual(none.NotNull("ex1").ValueOrException(), "ex");
+            Assert.AreEqual("ex", none.NotNull("ex1").ValueOrException());
         }
 
         [TestMethod]
@@ -785,10 +783,10 @@ namespace Optional.Tests
             Assert.IsFalse(someNotVal.HasValue);
             Assert.IsFalse(noneVal.HasValue);
             Assert.IsTrue(someVal.HasValue);
-            Assert.AreEqual(noneNotVal.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someNotVal.Match(val => val, ex => ex), "ex1");
-            Assert.AreEqual(noneVal.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someVal.Match(val => val, ex => ex), "val");
+            Assert.AreEqual("ex", noneNotVal.Match(val => val, ex => ex));
+            Assert.AreEqual("ex1", someNotVal.Match(val => val, ex => ex));
+            Assert.AreEqual("ex", noneVal.Match(val => val, ex => ex));
+            Assert.AreEqual("val", someVal.Match(val => val, ex => ex));
 
             var noneFalse = none.Filter(false, () => "ex1");
             var someFalse = some.Filter(false, () => "ex1");
@@ -799,28 +797,28 @@ namespace Optional.Tests
             Assert.IsFalse(someFalse.HasValue);
             Assert.IsFalse(noneTrue.HasValue);
             Assert.IsTrue(someTrue.HasValue);
-            Assert.AreEqual(noneFalse.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someFalse.Match(val => val, ex => ex), "ex1");
-            Assert.AreEqual(noneTrue.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(someTrue.Match(val => val, ex => ex), "val");
+            Assert.AreEqual("ex", noneFalse.Match(val => val, ex => ex));
+            Assert.AreEqual("ex1", someFalse.Match(val => val, ex => ex));
+            Assert.AreEqual("ex", noneTrue.Match(val => val, ex => ex));
+            Assert.AreEqual("val", someTrue.Match(val => val, ex => ex));
 
             var someNull = Option.Some<string?, string>(null);
             Assert.IsTrue(someNull.HasValue);
             Assert.IsFalse(someNull.NotNull(() => "ex").HasValue);
-            Assert.AreEqual(someNull.NotNull(() => "ex").ValueOrException(), "ex");
+            Assert.AreEqual("ex", someNull.NotNull(() => "ex").ValueOrException());
 
             var someNullableNull = Option.Some<int?, int>(null);
             Assert.IsTrue(someNullableNull.HasValue);
             Assert.IsFalse(someNullableNull.NotNull(() => -1).HasValue);
-            Assert.AreEqual(someNullableNull.NotNull(() => -1).ValueOrException(), -1);
+            Assert.AreEqual(-1, someNullableNull.NotNull(() => -1).ValueOrException());
 
             Assert.IsTrue(some.HasValue);
             Assert.IsTrue(some.NotNull(() => "ex").HasValue);
-            Assert.AreEqual(some.NotNull(() => "ex").ValueOrException(), "val");
+            Assert.AreEqual("val", some.NotNull(() => "ex").ValueOrException());
 
             Assert.IsFalse(none.HasValue);
             Assert.IsFalse(none.NotNull(() => "ex1").HasValue);
-            Assert.AreEqual(none.NotNull(() => "ex1").ValueOrException(), "ex");
+            Assert.AreEqual("ex", none.NotNull(() => "ex1").ValueOrException());
 
             var someNotNull = some.NotNull(() => { Assert.Fail(); return "ex1"; });
             Assert.IsTrue(someNotNull.HasValue);
@@ -835,28 +833,28 @@ namespace Optional.Tests
             var none = "val".None("ex");
             var some = "val".Some<string, string>();
 
-            Assert.AreEqual(none.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(some.Match(val => val, ex => ex), "val");
+            Assert.AreEqual("ex", none.Match(val => val, ex => ex));
+            Assert.AreEqual("val", some.Match(val => val, ex => ex));
 
             var none1a = none.Filter(val => false, "ex1");
             var some1a = some.Filter(val => false, "ex1");
             var none1b = none.Filter(false, "ex1");
             var some1b = some.Filter(false, "ex1");
 
-            Assert.AreEqual(none1a.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(some1a.Match(val => val, ex => ex), "ex1");
-            Assert.AreEqual(none1b.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(some1b.Match(val => val, ex => ex), "ex1");
+            Assert.AreEqual("ex", none1a.Match(val => val, ex => ex));
+            Assert.AreEqual("ex1", some1a.Match(val => val, ex => ex));
+            Assert.AreEqual("ex", none1b.Match(val => val, ex => ex));
+            Assert.AreEqual("ex1", some1b.Match(val => val, ex => ex));
 
             var none2a = none1a.Filter(val => false, "ex2");
             var some2a = some1a.Filter(val => false, "ex2");
             var none2b = none1b.Filter(false, "ex2");
             var some2b = some1b.Filter(false, "ex2");
 
-            Assert.AreEqual(none2a.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(some2a.Match(val => val, ex => ex), "ex1");
-            Assert.AreEqual(none2b.Match(val => val, ex => ex), "ex");
-            Assert.AreEqual(some2b.Match(val => val, ex => ex), "ex1");
+            Assert.AreEqual("ex", none2a.Match(val => val, ex => ex));
+            Assert.AreEqual("ex1", some2a.Match(val => val, ex => ex));
+            Assert.AreEqual("ex", none2b.Match(val => val, ex => ex));
+            Assert.AreEqual("ex1", some2b.Match(val => val, ex => ex));
         }
 
         [TestMethod]
@@ -876,20 +874,20 @@ namespace Optional.Tests
             int count = 0;
             foreach (var value in someAsEnumerable)
             {
-                Assert.AreEqual(value, "a");
+                Assert.AreEqual("a", value);
                 count += 1;
             }
-            Assert.AreEqual(count, 1);
+            Assert.AreEqual(1, count);
 
             foreach (var value in someAsEnumerable)
             {
-                Assert.AreEqual(value, "a");
+                Assert.AreEqual("a", value);
                 count += 1;
             }
-            Assert.AreEqual(count, 2);
+            Assert.AreEqual(2, count);
 
-            Assert.AreEqual(noneAsEnumerable.Count(), 0);
-            Assert.AreEqual(someAsEnumerable.Count(), 1);
+            Assert.AreEqual(0, noneAsEnumerable.Count());
+            Assert.AreEqual(1, someAsEnumerable.Count());
         }
 
         [TestMethod]
@@ -906,17 +904,17 @@ namespace Optional.Tests
             int count = 0;
             foreach (var value in some)
             {
-                Assert.AreEqual(value, "a");
+                Assert.AreEqual("a", value);
                 count += 1;
             }
-            Assert.AreEqual(count, 1);
+            Assert.AreEqual(1, count);
 
             foreach (var value in some)
             {
-                Assert.AreEqual(value, "a");
+                Assert.AreEqual("a", value);
                 count += 1;
             }
-            Assert.AreEqual(count, 2);
+            Assert.AreEqual(2, count);
         }
 
         [TestMethod]
@@ -930,50 +928,25 @@ namespace Optional.Tests
             Assert.IsFalse(none2.HasValue);
             Assert.IsFalse(none3.HasValue);
 
-            Assert.AreEqual(none1.ValueOrException(), default(int));
+            Assert.AreEqual(default(int), none1.ValueOrException());
             Assert.AreEqual(none2.ValueOrException(), default(int?));
-            Assert.AreEqual(none3.ValueOrException(), default(string));
+            Assert.AreEqual(default(string), none3.ValueOrException());
 
             var noneWithEx1 = none1.MapException(x => -1);
             var noneWithEx2 = none2.MapException(x => (int?)-1);
             var noneWithEx3 = none3.MapException(x => "-1");
 
-            Assert.AreEqual(noneWithEx1.ValueOrException(), -1);
-            Assert.AreEqual(noneWithEx2.ValueOrException(), -1);
-            Assert.AreEqual(noneWithEx3.ValueOrException(), "-1");
+            Assert.AreEqual(-1, noneWithEx1.ValueOrException());
+            Assert.AreEqual(-1, noneWithEx2.ValueOrException());
+            Assert.AreEqual("-1", noneWithEx3.ValueOrException());
 
             var some1 = none1.Or(1);
             var some2 = none2.Or(1);
             var some3 = none3.Or("1");
 
-            Assert.AreEqual(some1.ValueOr(-1), 1);
-            Assert.AreEqual(some2.ValueOr(-1), 1);
-            Assert.AreEqual(some3.ValueOr("-1"), "1");
-        }
-
-        [TestMethod]
-        public void Either_Serialization()
-        {
-            var some = Option.Some<string, string>("1");
-            var none = Option.None<string, string>("-1");
-
-            var formatter = new BinaryFormatter();
-
-            using (var stream = new MemoryStream())
-            {
-                formatter.Serialize(stream, some);
-                stream.Position = 0;
-                var someDeserialized = (Option<string, string>)formatter.Deserialize(stream);
-                Assert.AreEqual(some, someDeserialized);
-            }
-
-            using (var stream = new MemoryStream())
-            {
-                formatter.Serialize(stream, none);
-                stream.Position = 0;
-                var noneDeserialized = (Option<string, string>)formatter.Deserialize(stream);
-                Assert.AreEqual(none, noneDeserialized);
-            }
+            Assert.AreEqual(1, some1.ValueOr(-1));
+            Assert.AreEqual(1, some2.ValueOr(-1));
+            Assert.AreEqual("1", some3.ValueOr("-1"));
         }
     }
 }

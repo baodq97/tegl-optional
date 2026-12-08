@@ -31,8 +31,8 @@ namespace Optional.Tests
             var noneMaybe = Option.None<string>();
             var someMaybe = Option.Some<string>("val");
 
-            Assert.AreEqual(noneMaybe.WithException(() => "ex").ValueOrException(), "ex");
-            Assert.AreEqual(someMaybe.WithException(() => { Assert.Fail(); return "ex"; }).ValueOrException(), "val");
+            Assert.AreEqual("ex", noneMaybe.WithException(() => "ex").ValueOrException());
+            Assert.AreEqual("val", someMaybe.WithException(() => { Assert.Fail(); return "ex"; }).ValueOrException());
         }
 
         [TestMethod]
@@ -48,13 +48,13 @@ namespace Optional.Tests
             Assert.AreEqual(noneMaybe.FlatMap(val => Option.Some<string, string>("val")), noneMaybe);
             Assert.AreEqual(someMaybe.FlatMap(val => Option.None<string, string>("ex")), noneMaybe);
             Assert.AreEqual(someMaybe.FlatMap(val => Option.Some<string, string>("val")), someMaybe);
-            Assert.AreEqual(someMaybe.FlatMap(val => Option.Some<string, string>("val1")).ValueOr("ex"), "val1");
+            Assert.AreEqual("val1", someMaybe.FlatMap(val => Option.Some<string, string>("val1")).ValueOr("ex"));
 
             Assert.AreEqual(noneEither.FlatMap(val => Option.None<string>(), "ex1"), noneEither);
             Assert.AreEqual(noneEither.FlatMap(val => Option.Some<string>("val"), "ex1"), noneEither);
             Assert.AreEqual(someEither.FlatMap(val => Option.None<string>(), "ex"), noneEither);
             Assert.AreEqual(someEither.FlatMap(val => Option.Some<string>("val"), "ex"), someEither);
-            Assert.AreEqual(someEither.FlatMap(val => Option.Some<string>("val1"), "ex").ValueOr("ex"), "val1");
+            Assert.AreEqual("val1", someEither.FlatMap(val => Option.Some<string>("val1"), "ex").ValueOr("ex"));
         }
 
         [TestMethod]
@@ -70,7 +70,7 @@ namespace Optional.Tests
             Assert.AreEqual(noneEither.FlatMap(val => Option.Some<string>("val"), () => "ex1"), noneEither);
             Assert.AreEqual(someEither.FlatMap(val => Option.None<string>(), () => "ex"), noneEither);
             Assert.AreEqual(someEither.FlatMap(val => Option.Some<string>("val"), () => { Assert.Fail(); return "ex"; }), someEither);
-            Assert.AreEqual(someEither.FlatMap(val => Option.Some<string>("val1"), () => { Assert.Fail(); return "ex"; }).ValueOr("ex"), "val1");
+            Assert.AreEqual("val1", someEither.FlatMap(val => Option.Some<string>("val1"), () => { Assert.Fail(); return "ex"; }).ValueOr("ex"));
         }
     }
 }

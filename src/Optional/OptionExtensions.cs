@@ -165,7 +165,7 @@ namespace Optional
         /// </summary>
         /// <param name="value">The value to wrap.</param>
         /// <returns>An optional containing the specified value.</returns>
-        public static Option<T> SomeNotNull<T>([AllowNull] this T value) => value.SomeWhen(val => val != null);
+        public static Option<T> SomeNotNull<T>(this T? value) => value != null ? Option.Some(value) : Option.None<T>();
 
         /// <summary>
         /// Creates an Option&lt;T&gt; instance from a specified value. 
@@ -175,8 +175,8 @@ namespace Optional
         /// <param name="value">The value to wrap.</param>
         /// <param name="exception">The exceptional value.</param>
         /// <returns>An optional containing the specified value.</returns>
-        public static Option<T, TException> SomeNotNull<T, TException>([AllowNull] this T value, TException exception) =>
-            value.SomeWhen(val => val != null, exception);
+        public static Option<T, TException> SomeNotNull<T, TException>(this T? value, TException exception) =>
+            value != null ? Option.Some<T, TException>(value) : Option.None<T, TException>(exception);
 
         /// <summary>
         /// Creates an Option&lt;T&gt; instance from a specified value. 
@@ -186,10 +186,10 @@ namespace Optional
         /// <param name="value">The value to wrap.</param>
         /// <param name="exceptionFactory">A factory function to create an exceptional value.</param>
         /// <returns>An optional containing the specified value.</returns>
-        public static Option<T, TException> SomeNotNull<T, TException>([AllowNull] this T value, Func<TException> exceptionFactory)
+        public static Option<T, TException> SomeNotNull<T, TException>(this T? value, Func<TException> exceptionFactory)
         {
             if (exceptionFactory == null) throw new ArgumentNullException(nameof(exceptionFactory));
-            return value.SomeWhen(val => val != null, exceptionFactory);
+            return value != null ? Option.Some<T, TException>(value) : Option.None<T, TException>(exceptionFactory());
         }
 
         /// <summary>

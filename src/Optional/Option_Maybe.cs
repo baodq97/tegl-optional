@@ -14,14 +14,13 @@ namespace Optional
     public readonly struct Option<T> : IEquatable<Option<T>>, IComparable<Option<T>>
     {
         private readonly bool hasValue;
-        private readonly T value;
+        [AllowNull] private readonly T value; // default(T) when no value is present
 
         /// <summary>
         /// Checks if a value is present.
         /// </summary>
         public bool HasValue => hasValue;
 
-        [MaybeNull]
         internal T Value => value;
 
         internal Option([AllowNull] T value, bool hasValue)
@@ -54,7 +53,7 @@ namespace Optional
         /// </summary>
         /// <param name="obj">The optional to compare with the current one.</param>
         /// <returns>A boolean indicating whether or not the optionals are equal.</returns>
-        public override bool Equals(object obj) => obj is Option<T> ? Equals((Option<T>)obj) : false;
+        public override bool Equals(object? obj) => obj is Option<T> ? Equals((Option<T>)obj) : false;
 
         /// <summary>
         /// Determines whether two optionals are equal.

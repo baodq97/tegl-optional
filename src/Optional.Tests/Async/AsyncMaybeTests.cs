@@ -1,5 +1,4 @@
-﻿using FluentAssertions;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Optional.Unsafe;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,12 +22,12 @@ namespace Optional.Async.Tests
             var resultOption2 = await optionTask.MapAsync(Mapping).ConfigureAwait(false);
             var resultOption3 = await optionTask.MapAsync(AsyncMapping).ConfigureAwait(false);
 
-            resultOption1.HasValue.Should().BeTrue();
-            resultOption1.ValueOrFailure().Should().Be(Mapping(value));
-            resultOption2.HasValue.Should().BeTrue();
-            resultOption2.ValueOrFailure().Should().Be(Mapping(value));
-            resultOption3.HasValue.Should().BeTrue();
-            resultOption3.ValueOrFailure().Should().Be(Mapping(value));
+            Assert.IsTrue(resultOption1.HasValue);
+            Assert.AreEqual(Mapping(value), resultOption1.ValueOrFailure());
+            Assert.IsTrue(resultOption2.HasValue);
+            Assert.AreEqual(Mapping(value), resultOption2.ValueOrFailure());
+            Assert.IsTrue(resultOption3.HasValue);
+            Assert.AreEqual(Mapping(value), resultOption3.ValueOrFailure());
         }
 
         [TestMethod]
@@ -43,7 +42,7 @@ namespace Optional.Async.Tests
                 .MapAsync(v => v, executeOnCapturedContext: true)
                 .ConfigureAwait(false);
 
-            ctx.Called.Should().Be(3);
+            Assert.AreEqual(3, ctx.Called);
         }
 
         [TestMethod]
@@ -58,7 +57,7 @@ namespace Optional.Async.Tests
                 .MapAsync(v => v, executeOnCapturedContext: false)
                 .ConfigureAwait(false);
 
-            ctx.Called.Should().Be(0);
+            Assert.AreEqual(0, ctx.Called);
         }
 
         [TestMethod]
@@ -73,7 +72,7 @@ namespace Optional.Async.Tests
                 .MapAsync(v => v, executeOnCapturedContext: false)
                 .ConfigureAwait(false);
 
-            ctx.Called.Should().Be(1);
+            Assert.AreEqual(1, ctx.Called);
         }
 
         [TestMethod]

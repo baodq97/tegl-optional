@@ -15,18 +15,16 @@ namespace Optional
     public readonly struct Option<T, TException> : IEquatable<Option<T, TException>>, IComparable<Option<T, TException>>
     {
         private readonly bool hasValue;
-        private readonly T value;
-        private readonly TException exception;
+        [AllowNull] private readonly T value; // default(T) when no value is present
+        [AllowNull] private readonly TException exception; // default(TException) when a value is present
 
         /// <summary>
         /// Checks if a value is present.
         /// </summary>
         public bool HasValue => hasValue;
 
-        [MaybeNull]
         internal T Value => value;
 
-        [MaybeNull]
         internal TException Exception => exception;
 
         internal Option([AllowNull] T value, [AllowNull] TException exception, bool hasValue)
@@ -60,7 +58,7 @@ namespace Optional
         /// </summary>
         /// <param name="obj">The optional to compare with the current one.</param>
         /// <returns>A boolean indicating whether or not the optionals are equal.</returns>
-        public override bool Equals(object obj) => obj is Option<T, TException> ? Equals((Option<T, TException>)obj) : false;
+        public override bool Equals(object? obj) => obj is Option<T, TException> ? Equals((Option<T, TException>)obj) : false;
 
         /// <summary>
         /// Determines whether two optionals are equal.

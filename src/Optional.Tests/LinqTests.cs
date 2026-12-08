@@ -26,8 +26,8 @@ namespace Optional.Tests
 
             Assert.IsFalse(noneUpper.HasValue);
             Assert.IsTrue(someUpper.HasValue);
-            Assert.AreEqual(noneUpper.ValueOr("b"), "b");
-            Assert.AreEqual(someUpper.ValueOr("b"), "A");
+            Assert.AreEqual("b", noneUpper.ValueOr("b"));
+            Assert.AreEqual("A", someUpper.ValueOr("b"));
 
             var noneNotNull =
                 from x in none
@@ -99,8 +99,8 @@ namespace Optional.Tests
 
             Assert.IsFalse(noneUpper.HasValue);
             Assert.IsTrue(someUpper.HasValue);
-            Assert.AreEqual(noneUpper.ValueOr("b"), "b");
-            Assert.AreEqual(someUpper.ValueOr("b"), "A");
+            Assert.AreEqual("b", noneUpper.ValueOr("b"));
+            Assert.AreEqual("A", someUpper.ValueOr("b"));
 
             var noneNotNull =
                 from x in none

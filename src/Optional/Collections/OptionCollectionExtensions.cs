@@ -80,11 +80,11 @@ namespace Optional.Collections
 
             if (source is IDictionary<TKey, TValue> dictionary)
             {
-                return dictionary.TryGetValue(key, out var value) ? value.Some() : value.None();
+                return dictionary.TryGetValue(key, out var value) ? Option.Some(value) : Option.None<TValue>();
             }
             else if (source is IReadOnlyDictionary<TKey, TValue> readOnlyDictionary)
             {
-                return readOnlyDictionary.TryGetValue(key, out var value) ? value.Some() : value.None();
+                return readOnlyDictionary.TryGetValue(key, out var value) ? Option.Some(value) : Option.None<TValue>();
             }
 
             return source
