@@ -6,4 +6,15 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 
+  <!-- Package metadata shared by all packages in this repository -->
+  <PropertyGroup>
+    <Authors>Bao Do; Nils Lück</Authors>
+    <Copyright>Copyright (c) 2014 Nils Lück; Copyright (c) 2026 Bao Do</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/baodq97/tegl-optional</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/baodq97/tegl-optional</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
 </Project>
