@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compares Tegl.Optional with the original Optional 4.0.0; see docs/benchmarks.md -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+    <!-- The original library under the alias `legacy`, so both can be used side by side -->
+    <PackageReference Include="Optional" Aliases="legacy" />
+    <ProjectReference Include="..\..\src\Tegl.Optional\Tegl.Optional.csproj" />
+  </ItemGroup>
+
+</Project>
