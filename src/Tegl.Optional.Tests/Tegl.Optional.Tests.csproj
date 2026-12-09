@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <TestingExtensionsProfile>None</TestingExtensionsProfile>
+    <!-- Code coverage: pass the coverage options after a separator, see CONTRIBUTING.md -->
+    <EnableMicrosoftTestingExtensionsCodeCoverage>true</EnableMicrosoftTestingExtensionsCodeCoverage>
   </PropertyGroup>
 
   <ItemGroup>

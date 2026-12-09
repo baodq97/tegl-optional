@@ -485,6 +485,7 @@ namespace Tegl.Optional
         }
     }
 
+    [ExcludeFromCodeCoverage(Justification = "Only used by the debugger.")]
     internal sealed class OptionDebugView<T>
     {
         private readonly Option<T> option;

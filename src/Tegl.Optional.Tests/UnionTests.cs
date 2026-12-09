@@ -116,6 +116,16 @@ namespace Tegl.Optional.Tests
         }
 
         [TestMethod]
+        public void UnionMembers_Value()
+        {
+            // The boxing fallback the compiler uses when TryGetValue does not apply.
+            Assert.AreEqual(1, ((Option<int>.IUnionMembers)Option.Some(1)).Value);
+            Assert.AreEqual(default(None), ((Option<int>.IUnionMembers)Option.None<int>()).Value);
+            Assert.AreEqual(1, ((Option<int, string>.IUnionMembers)Option.Some<int, string>(1)).Value);
+            Assert.AreEqual("ex", ((Option<int, string>.IUnionMembers)Option.None<int, string>("ex")).Value);
+        }
+
+        [TestMethod]
         public void Union_SwitchDoesNotAllocate()
         {
             static long Run()
