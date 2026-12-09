@@ -1,36 +1,61 @@
-![Optional](https://raw.githubusercontent.com/nlkl/Optional/master/icon/Logo.png)
+# Tegl.Optional
 
-Optional is a robust option/maybe type for C#.
+[![NuGet](https://img.shields.io/nuget/vpre/Tegl.Optional.svg)](https://www.nuget.org/packages/Tegl.Optional)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Version: 4.0.0
+A robust option/maybe type for C#: `Option<T>` and `Option<T, TException>`, with sync and async combinators
+and C# pattern matching.
+
+Tegl.Optional continues [Optional](https://github.com/nlkl/Optional) by Nils Lück, which has not been updated
+since 2018, for modern .NET. The API is the same library, updated for .NET 11 and C# 15:
+
+* `Option<T>` and `Option<T, TException>` are C# unions: match them with `switch` and let the compiler check
+  that every case is handled
+* Async combinators on `Task` (`MapAsync`, `FlatMapAsync`, `FilterAsync`, …) are included
+* The core combinators and `foreach` do not allocate
+* Nullable reference type annotations, Native AOT compatible, no dependencies
+
+Coming from Optional 4.x? See the [migration guide](docs/MIGRATION.md) and the [changelog](CHANGELOG.md).
 
 ## What and Why?
 
 Optional is a strongly typed alternative to null values that lets you:
 
 * Avoid those pesky null-reference exceptions
-* Signal intent and model your data more explictly
+* Signal intent and model your data more explicitly
 * Cut down on manual null checks and focus on your domain
-
-## Features
-
-* Robust and well tested
-* Self contained with no dependencies
-* Easily installed through NuGet
-* Supports **.NET 3.5+** and **.NET Core** (.NET Standard 1.0+)
-* Focused but full-featured API
 
 ## Installation
 
-Simply reference Optional.dll and you are good to go!
-
-Optional is also available via NuGet:
-
 ```
-PM> Install-Package Optional 
+dotnet add package Tegl.Optional --prerelease
 ```
 
-Or visit: [https://www.nuget.org/packages/Optional/](https://www.nuget.org/packages/Optional/)
+Requires .NET 11.
+
+## Quick start
+
+```csharp
+using Tegl.Optional;
+
+Option<int> ParseAge(string text) =>
+    int.TryParse(text, out var age) ? Option.Some(age) : Option.None<int>();
+
+var message = ParseAge(input).Filter(age => age >= 18) switch
+{
+    int age => $"Welcome ({age})",
+    None => "Adults only",   // omit this case and the compiler warns (CS8509)
+};
+
+Option<int, string> Divide(int x, int y) =>
+    y == 0 ? "division by zero" : x / y;   // a string converts to the error case, an int to the value case
+
+var text = Divide(10, 2) switch
+{
+    int quotient => $"{quotient}",
+    string error => error,
+};
+```
 
 ## Core concepts
 
@@ -55,14 +80,17 @@ Finally, Optional offers several utility methods that make it easy and convenien
 To use Optional simply import the following namespace:
 
 ```csharp
-using Optional;
+using Tegl.Optional;
 ```
 
 A few auxiliary namespaces are provided:
 
 ```csharp
-using Optional.Linq; // Linq query syntax support
-using Optional.Unsafe; // Unsafe value retrieval
+using Tegl.Optional.Async;       // MapAsync, FlatMapAsync, ... on Task<Option<T>>
+using Tegl.Optional.Async.Linq;  // LINQ query syntax on Task<Option<T>>
+using Tegl.Optional.Collections; // FirstOrNone, GetValueOrNone, Values, ...
+using Tegl.Optional.Linq;        // LINQ query syntax support
+using Tegl.Optional.Unsafe;      // Unsafe value retrieval
 ```
 
 ### Creating optional values
@@ -186,7 +214,7 @@ In some cases you might be absolutely sure that a value is present. Alternativel
 In such scenarios, Optional allows you to drive without a seatbelt. However, to stress the lack safety, another namespace needs to be imported:
 
 ```csharp
-using Optional.Unsafe;
+using Tegl.Optional.Unsafe;
 ```
 
 When imported, values can be retrieved unsafely as:
@@ -328,7 +356,7 @@ Optional supports LINQ query syntax, to make the above transformations somewhat 
 To use LINQ query syntax you must import the following namespace:
 
 ```csharp
-using Optional.Linq;
+using Tegl.Optional.Linq;
 ```
 
 This allows you to do fancy stuff such as:
@@ -423,7 +451,7 @@ option.MatchSome(value => Console.WriteLine(value));
 option.MatchNone(exception => Console.WriteLine(exception));
 ```
 
-And again, when `Optional.Unsafe` is imported, it is possible to retrieve the value without safety:
+And again, when `Tegl.Optional.Unsafe` is imported, it is possible to retrieve the value without safety:
 
 ```csharp
 var value = option.ValueOrFailure();
@@ -535,7 +563,11 @@ var none = some.FlatMap(x => Option.None<string>(), () => SlowOperation()); // L
 
 ### Working with collections
 
-Optional provides a few convenience methods to ease interoperability with common .NET collections, and improve null safety a bit in the process.
+Optional provides a few convenience methods to ease interoperability with common .NET collections, and improve null safety a bit in the process. They live in the `Tegl.Optional.Collections` namespace:
+
+```csharp
+using Tegl.Optional.Collections;
+```
 
 LINQ provides a lot of useful methods when working with enumerables, but methods such as `FirstOrDefault`, `LastOrDefault`, `SingleOrDefault`, and `ElementAtOrDefault`, all return null (more precisely `default(T)`) to indicate that no value was found (e.g. if the enumerable was empty). Optional provides a safer alternative to all these methods, returning an option to indicate success/failure instead of nulls. As an added benefit, these methods work unambiguously for non-nullable/structs types as well, unlike their LINQ counterparts. 
 
@@ -573,3 +605,8 @@ var options = GetOptions(); // IEnumerable<Option<int, string>> { Some(1), None(
 var values = options.Values(); // IEnumerable<int> { 1, 2 }
 var exceptions = options.Exceptions(); // IEnumerable<string> { "error" }
 ```
+
+## License and credits
+
+MIT, see [LICENSE](LICENSE). Tegl.Optional is based on [Optional](https://github.com/nlkl/Optional),
+copyright (c) 2014 Nils Lück, and keeps its API and design.
