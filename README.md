@@ -472,6 +472,8 @@ option.MatchSome(value => Console.WriteLine(value));
 option.MatchNone(exception => Console.WriteLine(exception));
 ```
 
+A `switch` works too (`int value => ..., ErrorCode error => ...`), except when the value and the exceptional value have the same type, as in `Option<string, string>`. C# unions match on types, so `string s` cannot tell the two cases apart: the `switch` compiles without a warning but throws `SwitchExpressionException` on the exceptional case. Use `Match` or `TryGetException` there, or a dedicated error type.
+
 And again, when `Tegl.Optional.Unsafe` is imported, it is possible to retrieve the value without safety:
 
 ```csharp
@@ -648,6 +650,38 @@ When working with a sequence of `Option<T, TException>` a similar method is prov
 var options = GetOptions(); // IEnumerable<Option<int, string>> { Some(1), None("error"), Some(2) }
 var values = options.Values(); // IEnumerable<int> { 1, 2 }
 var exceptions = options.Exceptions(); // IEnumerable<string> { "error" }
+```
+
+To keep the values only if *every* option has one, use `Sequence`, or `Traverse` to map and combine in one step. They stop at the first empty or exceptional option, without enumerating the rest, and return it:
+
+```csharp
+Option<IReadOnlyList<int>, string> all = options.Sequence();             // None("error")
+Option<IReadOnlyList<Copy>, Refusal> copies = recipients.Traverse(MakeCopy);
+Option<IReadOnlyList<Copy>, Refusal> saved = await recipients.TraverseAsync(r => MakeCopyAsync(r, ct)); // one at a time
+```
+
+### Side effects and lookups in a pipeline
+
+`Tap` runs an action on the value and returns the option unchanged, so a chain does not have to be broken for logging or saving; `TapNone` (`TapException` for `Option<T, TException>`) does the same on the other side. Asynchronous actions go to `TapAsync`, in `Tegl.Optional.Async`; passing an `async` lambda to `Tap` is a compile error rather than a task nobody awaits:
+
+```csharp
+var order = await LoadOrderAsync(id)                  // Task<Option<Order, Refusal>>
+    .FlatMapAsync(o => lifecycle.AdvanceAsync(o, step))
+    .TapAsync(_ => db.SaveChangesAsync())
+    .TapExceptionAsync(refusal => log.LogWarning("Refused: {Refusal}", refusal));
+```
+
+`SomeNotNullAsync` (reference types) and `ToOptionAsync` (nullable value types) turn an awaited lookup into an option, for `Task` and `ValueTask`:
+
+```csharp
+var user = await db.Users.FindAsync(id).SomeNotNullAsync(Refuse.Missing());   // Option<User, Refusal>
+var age = await GetAgeAsync(id).ToOptionAsync();                              // Option<int>
+```
+
+`TryGetValue` and `TryGetException` read an option the `Try` way:
+
+```csharp
+if (result.TryGetException(out var refusal)) return Problem(refusal);
 ```
 
 ## License and credits

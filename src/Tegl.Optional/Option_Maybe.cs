@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 
@@ -415,6 +416,74 @@ namespace Tegl.Optional
                 none();
             }
         }
+
+        /// <summary>
+        /// Gets the value if one is present.
+        /// </summary>
+        /// <remarks>
+        /// Returns <see langword="true"/> for an optional containing <see langword="null"/>. Pattern matching
+        /// (<c>option is T value</c>) does not match a <see langword="null"/> value, like any type pattern.
+        /// </remarks>
+        /// <param name="value">The value if present; otherwise, the default value of <typeparamref name="T"/>.</param>
+        /// <returns><see langword="true"/> if a value is present; otherwise, <see langword="false"/>.</returns>
+        public bool TryGetValue([MaybeNullWhen(false)] out T value)
+        {
+            value = this.value;
+            return hasValue;
+        }
+
+        /// <summary>
+        /// Executes a specified action on the value, if present, and returns the optional unchanged.
+        /// Use it for side effects (logging, metrics, saving) in the middle of a chain.
+        /// </summary>
+        /// <param name="some">The action to execute if the value is present.</param>
+        /// <returns>This optional.</returns>
+        public Option<T> Tap(Action<T> some)
+        {
+            ArgumentNullException.ThrowIfNull(some);
+
+            if (hasValue)
+            {
+                some(value);
+            }
+
+            return this;
+        }
+
+        /// <summary>
+        /// Not supported: the action returns a task, which <c>Tap</c> would not await. Use <c>TapAsync</c>.
+        /// </summary>
+        /// <param name="some">The asynchronous action.</param>
+        /// <returns>Never returns.</returns>
+        [Obsolete("The action returns a task, which Tap would not await. Use TapAsync (namespace Tegl.Optional.Async).", error: true)]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public Option<T> Tap(Func<T, Task> some) => throw new NotSupportedException("Use TapAsync.");
+
+        /// <summary>
+        /// Executes a specified action if no value is present, and returns the optional unchanged.
+        /// </summary>
+        /// <param name="none">The action to execute if the value is missing.</param>
+        /// <returns>This optional.</returns>
+        public Option<T> TapNone(Action none)
+        {
+            ArgumentNullException.ThrowIfNull(none);
+
+            if (!hasValue)
+            {
+                none();
+            }
+
+            return this;
+        }
+
+        /// <summary>
+        /// Not supported: the action returns a task, which <c>TapNone</c> would not await. Use <c>TapNoneAsync</c>.
+        /// </summary>
+        /// <param name="none">The asynchronous action.</param>
+        /// <returns>Never returns.</returns>
+        [Obsolete("The action returns a task, which TapNone would not await. Use TapNoneAsync (namespace Tegl.Optional.Async).", error: true)]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public Option<T> TapNone(Func<Task> none) => throw new NotSupportedException("Use TapNoneAsync.");
 
         /// <summary>
         /// Transforms the inner value in an optional.

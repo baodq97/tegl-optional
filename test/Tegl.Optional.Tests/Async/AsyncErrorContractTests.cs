@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using Tegl.Optional.Async.Linq;
+using Tegl.Optional.Collections;
 
 namespace Tegl.Optional.Async.Tests
 {
@@ -12,7 +13,7 @@ namespace Tegl.Optional.Async.Tests
     [TestClass]
     public class AsyncErrorContractTests
     {
-        private const int OptionTaskExtensionsMethodCount = 65;
+        private const int OptionTaskExtensionsMethodCount = 85;
         private const int OptionTaskLinqExtensionsMethodCount = 7;
 
         [TestMethod]
@@ -287,6 +288,41 @@ namespace Tegl.Optional.Async.Tests
             yield return ("Either Task.MatchAsync(task) some", "some", () => eSomeTask.MatchAsync((Func<int, Task>)null!, eDoNoneAsync));
             yield return ("Either Task.MatchAsync(task) none", "none", () => eSomeTask.MatchAsync(doSomeAsync, (Func<string, Task>)null!));
 
+            // TapAsync / TapNoneAsync / TapExceptionAsync
+            yield return ("Maybe Option.TapAsync", "some", () => some.TapAsync((Func<int, Task>)null!));
+            yield return ("Maybe Option.TapNoneAsync", "none", () => some.TapNoneAsync(null!));
+            yield return ("Maybe Task.TapAsync(action) receiver", "optionTask", () => NullTask<Option<int>>().TapAsync(doSome));
+            yield return ("Maybe Task.TapAsync(action) some", "some", () => someTask.TapAsync((Action<int>)null!));
+            yield return ("Maybe Task.TapAsync(task) receiver", "optionTask", () => NullTask<Option<int>>().TapAsync(doSomeAsync));
+            yield return ("Maybe Task.TapAsync(task) some", "some", () => someTask.TapAsync((Func<int, Task>)null!));
+            yield return ("Maybe Task.TapNoneAsync(action) receiver", "optionTask", () => NullTask<Option<int>>().TapNoneAsync(doNone));
+            yield return ("Maybe Task.TapNoneAsync(action) none", "none", () => someTask.TapNoneAsync((Action)null!));
+            yield return ("Maybe Task.TapNoneAsync(task) receiver", "optionTask", () => NullTask<Option<int>>().TapNoneAsync(doNoneAsync));
+            yield return ("Maybe Task.TapNoneAsync(task) none", "none", () => someTask.TapNoneAsync((Func<Task>)null!));
+            yield return ("Either Option.TapAsync", "some", () => eSome.TapAsync((Func<int, Task>)null!));
+            yield return ("Either Option.TapExceptionAsync", "none", () => eSome.TapExceptionAsync(null!));
+            yield return ("Either Task.TapAsync(action) receiver", "optionTask", () => NullTask<Option<int, string>>().TapAsync(doSome));
+            yield return ("Either Task.TapAsync(action) some", "some", () => eSomeTask.TapAsync((Action<int>)null!));
+            yield return ("Either Task.TapAsync(task) receiver", "optionTask", () => NullTask<Option<int, string>>().TapAsync(doSomeAsync));
+            yield return ("Either Task.TapAsync(task) some", "some", () => eSomeTask.TapAsync((Func<int, Task>)null!));
+            yield return ("Either Task.TapExceptionAsync(action) receiver", "optionTask", () => NullTask<Option<int, string>>().TapExceptionAsync(eDoNone));
+            yield return ("Either Task.TapExceptionAsync(action) none", "none", () => eSomeTask.TapExceptionAsync((Action<string>)null!));
+            yield return ("Either Task.TapExceptionAsync(task) receiver", "optionTask", () => NullTask<Option<int, string>>().TapExceptionAsync(eDoNoneAsync));
+            yield return ("Either Task.TapExceptionAsync(task) none", "none", () => eSomeTask.TapExceptionAsync((Func<string, Task>)null!));
+
+            // SomeNotNullAsync / ToOptionAsync (ValueTask receivers cannot be null)
+            yield return ("Task.SomeNotNullAsync", "task", () => NullTask<string?>().SomeNotNullAsync());
+            yield return ("Task.SomeNotNullAsync(exception)", "task", () => NullTask<string?>().SomeNotNullAsync("missing"));
+            yield return ("Task.ToOptionAsync", "task", () => NullTask<int?>().ToOptionAsync());
+            yield return ("Task.ToOptionAsync(exception)", "task", () => NullTask<int?>().ToOptionAsync("missing"));
+
+            // TraverseAsync (Tegl.Optional.Collections)
+            int[] source = [1, 2];
+            yield return ("Maybe TraverseAsync source", "source", () => ((int[])null!).TraverseAsync(flatMapAsync));
+            yield return ("Maybe TraverseAsync selector", "selector", () => source.TraverseAsync((Func<int, Task<Option<int>>>)null!));
+            yield return ("Either TraverseAsync source", "source", () => ((int[])null!).TraverseAsync(flatMapEitherAsync));
+            yield return ("Either TraverseAsync selector", "selector", () => source.TraverseAsync((Func<int, Task<Option<int, string>>>)null!));
+
             // Query syntax on Task<Option<T>> and Task<Option<T, TException>>
             yield return ("Maybe Linq.Select source", "source", () => NullTask<Option<int>>().Select(map));
             yield return ("Maybe Linq.Select selector", "selector", () => someTask.Select((Func<int, int>)null!));
@@ -434,6 +470,23 @@ namespace Tegl.Optional.Async.Tests
                 yield return ($"Either Task.MatchAsync(task) {e}", () => ET().MatchAsync(doSomeAsync, eDoNoneAsync));
             }
 
+            yield return ("Maybe Option.TapAsync", () => some.TapAsync(doSomeAsync));
+            yield return ("Maybe Option.TapNoneAsync", () => none.TapNoneAsync(doNoneAsync));
+            yield return ("Maybe Task.TapAsync(action)", () => SomeTask().TapAsync(doSome));
+            yield return ("Maybe Task.TapAsync(task)", () => SomeTask().TapAsync(doSomeAsync));
+            yield return ("Maybe Task.TapNoneAsync(action)", () => NoneTask().TapNoneAsync(doNone));
+            yield return ("Maybe Task.TapNoneAsync(task)", () => NoneTask().TapNoneAsync(doNoneAsync));
+            yield return ("Either Option.TapAsync", () => eSome.TapAsync(doSomeAsync));
+            yield return ("Either Option.TapExceptionAsync", () => eNone.TapExceptionAsync(eDoNoneAsync));
+            yield return ("Either Task.TapAsync(action)", () => ESomeTask().TapAsync(doSome));
+            yield return ("Either Task.TapAsync(task)", () => ESomeTask().TapAsync(doSomeAsync));
+            yield return ("Either Task.TapExceptionAsync(action)", () => ENoneTask().TapExceptionAsync(eDoNone));
+            yield return ("Either Task.TapExceptionAsync(task)", () => ENoneTask().TapExceptionAsync(eDoNoneAsync));
+
+            int[] source = [1, 2];
+            yield return ("Maybe TraverseAsync", () => source.TraverseAsync(flatMapAsync));
+            yield return ("Either TraverseAsync", () => source.TraverseAsync(flatMapEitherAsync));
+
             yield return ("Maybe Linq.Select", () => SomeTask().Select(map));
             yield return ("Maybe Linq.SelectMany", () => SomeTask().SelectMany(flatMapAsync));
             yield return ("Maybe Linq.SelectMany(result) collectionSelector", () => SomeTask().SelectMany(flatMapAsync, (x, y) => x + y));
@@ -521,6 +574,18 @@ namespace Tegl.Optional.Async.Tests
                 yield return ($"Either Task.MatchAsync(task) {e}", () => ET().MatchAsync(doSomeAsync, eDoNoneAsync));
             }
 
+            yield return ("Maybe Option.TapAsync", () => some.TapAsync(doSomeAsync));
+            yield return ("Maybe Option.TapNoneAsync", () => none.TapNoneAsync(doNoneAsync));
+            yield return ("Maybe Task.TapAsync(task)", () => SomeTask().TapAsync(doSomeAsync));
+            yield return ("Maybe Task.TapNoneAsync(task)", () => NoneTask().TapNoneAsync(doNoneAsync));
+            yield return ("Either Option.TapAsync", () => eSome.TapAsync(doSomeAsync));
+            yield return ("Either Option.TapExceptionAsync", () => eNone.TapExceptionAsync(eDoNoneAsync));
+            yield return ("Either Task.TapAsync(task)", () => ESomeTask().TapAsync(doSomeAsync));
+            yield return ("Either Task.TapExceptionAsync(task)", () => ENoneTask().TapExceptionAsync(eDoNoneAsync));
+            int[] source = [1, 2];
+            yield return ("Maybe TraverseAsync", () => source.TraverseAsync(flatMapAsync));
+            yield return ("Either TraverseAsync", () => source.TraverseAsync(flatMapEitherAsync));
+
             yield return ("Maybe Linq.SelectMany", () => SomeTask().SelectMany(flatMapAsync));
             yield return ("Maybe Linq.SelectMany(result)", () => SomeTask().SelectMany(flatMapAsync, (x, y) => x + y));
             yield return ("Either Linq.SelectMany", () => ESomeTask().SelectMany(flatMapEitherAsync));
@@ -593,6 +658,24 @@ namespace Tegl.Optional.Async.Tests
             yield return ("Either Task.MatchAsync(async value)", () => Either().MatchAsync(x => Task.FromResult(x), e => Task.FromResult(e.Length)));
             yield return ("Either Task.MatchAsync(action)", () => Either().MatchAsync(_ => { }, _ => { }));
             yield return ("Either Task.MatchAsync(task)", () => Either().MatchAsync(_ => Task.CompletedTask, _ => Task.CompletedTask));
+
+            yield return ("Maybe Task.TapAsync(action)", () => Maybe().TapAsync(_ => { }));
+            yield return ("Maybe Task.TapAsync(task)", () => Maybe().TapAsync(_ => Task.CompletedTask));
+            yield return ("Maybe Task.TapNoneAsync(action)", () => Maybe().TapNoneAsync(() => { }));
+            yield return ("Maybe Task.TapNoneAsync(task)", () => Maybe().TapNoneAsync(() => Task.CompletedTask));
+            yield return ("Either Task.TapAsync(action)", () => Either().TapAsync(_ => { }));
+            yield return ("Either Task.TapAsync(task)", () => Either().TapAsync(_ => Task.CompletedTask));
+            yield return ("Either Task.TapExceptionAsync(action)", () => Either().TapExceptionAsync(_ => { }));
+            yield return ("Either Task.TapExceptionAsync(task)", () => Either().TapExceptionAsync(_ => Task.CompletedTask));
+
+            yield return ("Task.SomeNotNullAsync", () => tasks.Failed<string?>(fault).SomeNotNullAsync());
+            yield return ("Task.SomeNotNullAsync(exception)", () => tasks.Failed<string?>(fault).SomeNotNullAsync("missing"));
+            yield return ("ValueTask.SomeNotNullAsync", () => new ValueTask<string?>(tasks.Failed<string?>(fault)).SomeNotNullAsync());
+            yield return ("ValueTask.SomeNotNullAsync(exception)", () => new ValueTask<string?>(tasks.Failed<string?>(fault)).SomeNotNullAsync("missing"));
+            yield return ("Task.ToOptionAsync", () => tasks.Failed<int?>(fault).ToOptionAsync());
+            yield return ("Task.ToOptionAsync(exception)", () => tasks.Failed<int?>(fault).ToOptionAsync("missing"));
+            yield return ("ValueTask.ToOptionAsync", () => new ValueTask<int?>(tasks.Failed<int?>(fault)).ToOptionAsync());
+            yield return ("ValueTask.ToOptionAsync(exception)", () => new ValueTask<int?>(tasks.Failed<int?>(fault)).ToOptionAsync("missing"));
 
             yield return ("Maybe Linq.Select", () => Maybe().Select(map));
             yield return ("Maybe Linq.SelectMany", () => Maybe().SelectMany(flatMapAsync));

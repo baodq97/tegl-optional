@@ -60,6 +60,38 @@ namespace Tegl.Optional.Async
             }
         }
 
+        [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = CatchJustification)]
+        public static bool TryInvoke<T>(Action<T> action, T arg, [NotNullWhen(false)] out Exception? exception)
+        {
+            try
+            {
+                action(arg);
+                exception = null;
+                return true;
+            }
+            catch (Exception e)
+            {
+                exception = e;
+                return false;
+            }
+        }
+
+        [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = CatchJustification)]
+        public static bool TryInvoke(Action action, [NotNullWhen(false)] out Exception? exception)
+        {
+            try
+            {
+                action();
+                exception = null;
+                return true;
+            }
+            catch (Exception e)
+            {
+                exception = e;
+                return false;
+            }
+        }
+
         // Like TryInvoke, and a null task counts as a failure (InvalidOperationException).
         public static bool TryInvokeTask<T, TTask>(Func<T, TTask> func, T arg, string delegateName, [NotNullWhen(true)] out TTask? task, [NotNullWhen(false)] out Exception? exception)
             where TTask : Task
