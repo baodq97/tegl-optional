@@ -23,6 +23,11 @@ namespace Tegl.Optional.Tests
         private static readonly Func<int> Zero = () => 0;
         private static readonly Func<Option<int>> NoneFactory = Option.None<int>;
         private static readonly Func<string> OddFactory = () => "odd";
+        private static readonly Func<Task<int>> ZeroAsync = () => CompletedOne;
+        private static readonly Action<int> Ignore = _ => { };
+        private static readonly Action Nothing = () => { };
+        private static readonly Func<int, Task> IgnoreAsync = _ => Task.CompletedTask;
+        private static readonly Func<Task> NothingAsync = () => Task.CompletedTask;
 
         [TestMethod]
         public void Maybe_Combinators_DoNotAllocate()
@@ -85,6 +90,11 @@ namespace Tegl.Optional.Tests
                 ("Task.ElseAsync Some", () => someTask.ElseAsync(NoneFactory)),
                 ("Either Task.FilterAsync kept", () => eSomeTask.FilterAsync(Even, OddFactory)),
                 ("Either Task.OrAsync Some", () => eSomeTask.OrAsync(Zero)),
+                ("Option.MatchAsync Some", () => Option.Some(4).MatchAsync(TwiceAsync, ZeroAsync)),
+                ("Option.MatchAsync None", () => none.MatchAsync(TwiceAsync, ZeroAsync)),
+                ("Task.MatchAsync(async) Some", () => someTask.MatchAsync(TwiceAsync, ZeroAsync)),
+                ("Task.MatchAsync(action) Some", () => someTask.MatchAsync(Ignore, Nothing)),
+                ("Task.MatchAsync(task) None", () => noneTask.MatchAsync(IgnoreAsync, NothingAsync)),
             ];
             foreach (var (name, call) in cases)
             {

@@ -93,6 +93,21 @@ namespace Tegl.Optional.Async
             }
         }
 
+        // Run for a synchronous combinator without a result.
+        [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = CatchJustification)]
+        public static Task RunAction<TState>(Action<TState> action, TState state)
+        {
+            try
+            {
+                action(state);
+                return Task.CompletedTask;
+            }
+            catch (Exception e)
+            {
+                return FromException(e);
+            }
+        }
+
         // Run for Option<T> results: None comes from the cache.
         [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = CatchJustification)]
         public static Task<Option<T>> RunMaybe<TState, T>(Func<TState, Option<T>> func, TState state)
@@ -115,6 +130,8 @@ namespace Tegl.Optional.Async
             ExceptionDispatchInfo.Throw(exception);
             return default!;
         }
+
+        public static Task FromException(Exception exception) => FromException<bool>(exception);
 
         private static InvalidOperationException NullTask(string delegateName) =>
             new InvalidOperationException($"{delegateName} must not return a null task.");
