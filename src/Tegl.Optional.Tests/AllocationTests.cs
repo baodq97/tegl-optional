@@ -29,7 +29,7 @@ namespace Tegl.Optional.Tests
                         sum += value;
                     }
                 }
-                GC.KeepAlive(sum);
+                return sum;
             }));
         }
 
@@ -50,7 +50,7 @@ namespace Tegl.Optional.Tests
                         sum += value;
                     }
                 }
-                GC.KeepAlive(sum);
+                return sum;
             }));
         }
 
@@ -66,7 +66,7 @@ namespace Tegl.Optional.Tests
                     sum += option.SelectMany(Half, Add).ValueOr(0);
                     sum += option.WithException("error").SelectMany(CheckedSome, Add).ValueOr(0);
                 }
-                GC.KeepAlive(sum);
+                return sum;
             }));
         }
     }

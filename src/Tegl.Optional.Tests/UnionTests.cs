@@ -149,7 +149,7 @@
                 return sum;
             }
 
-            Assert.AreEqual(0L, Allocations.AllocatedBytes(() => GC.KeepAlive(Run())));
+            Assert.AreEqual(0L, Allocations.AllocatedBytes(Run));
         }
     }
 }
