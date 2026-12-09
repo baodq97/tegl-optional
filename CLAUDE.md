@@ -31,7 +31,8 @@ eng/apicompat.sh                                      # binary compat vs Optiona
 - Every commit builds with 0 warnings, passes tests, and passes `dotnet format --verify-no-changes`.
 - Bug fixes get their own commit, with a regression test shown to fail without the fix.
 - Reference upstream issues as `nlkl/Optional#N`.
-- First push: `git push -u origin main` (local `main` tracks `origin/develop`).
+- `main` is protected (ruleset): work on a branch and open a PR with `gh pr create --repo baodq97/tegl-optional` (a fork defaults to upstream); CI on x64 and Arm64 must pass.
+- Releases: push a `v*` tag; `release.yml` publishes to nuget.org and creates the GitHub Release.
 - Ask before pushing, publishing, or commenting upstream.
 
 ## Gotchas
