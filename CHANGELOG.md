@@ -26,6 +26,16 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
 
 ### Added
 
+- A Claude Code skill, `tegl-optional`, that teaches coding agents the Tegl.Optional 5 idioms:
+  - namespaces and union conversions;
+  - `Catch` at I/O boundaries;
+  - `Combine`;
+  - the async error rules;
+  - migration from Optional 4.0.
+
+  It ships two ways. This repository is a plugin marketplace (`claude plugin marketplace add baodq97/tegl-optional`),
+  and the NuGet package contains it at `skills/tegl-optional/SKILL.md`. `SkillSampleTests` compiles the skill's code.
+  See [plugins/tegl-optional](plugins/tegl-optional/README.md).
 - `MatchAsync` in `Tegl.Optional.Async`, for `Option<T>`, `Option<T, TException>` and tasks of them: asynchronous
   handlers (with or without a result) on an option, and synchronous or asynchronous handlers (functions or actions)
   on a task, with `executeOnCapturedContext`. It follows the async error contract and completes synchronously

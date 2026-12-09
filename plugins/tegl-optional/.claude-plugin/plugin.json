@@ -1,0 +1,13 @@
+{
+  "name": "tegl-optional",
+  "description": "Write, refactor and migrate C# that uses Tegl.Optional (Option<T>, Option<T, TException>): union conversions, composition, Catch at I/O boundaries, Combine, and migration from Optional 4.0.",
+  "version": "5.0.0-preview.2",
+  "author": {
+    "name": "Bao Do",
+    "url": "https://github.com/baodq97"
+  },
+  "homepage": "https://github.com/baodq97/tegl-optional/tree/main/plugins/tegl-optional",
+  "repository": "https://github.com/baodq97/tegl-optional",
+  "license": "MIT",
+  "keywords": ["csharp", "dotnet", "option", "result", "railway", "tegl-optional"]
+}

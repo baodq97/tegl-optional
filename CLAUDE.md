@@ -26,6 +26,8 @@ dotnet run -c Release --project bench/Tegl.Optional.Benchmarks -- --filter '*'  
 - Fix analyzer findings; if unavoidable, `[SuppressMessage(..., Justification = ...)]` at the narrowest scope. No `NoWarn`.
 - Public members need XML docs; formatting is culture-explicit (`CultureInfo`, `StringComparison`, `ToUpperInvariant`).
 - MSTest 4: `Assert.ThrowsExactly[Async]`, `AreEqual(expected, actual)`, `.ConfigureAwait(false)`. No FluentAssertions (commercial), no `Assert.Inconclusive`.
+- The agent skill `plugins/tegl-optional/skills/tegl-optional/SKILL.md` describes the public API, and `SkillSampleTests` compiles its code. A public API change updates both in the same PR, then `claude plugin validate plugins/tegl-optional`. The plugin's evals (`plugins/tegl-optional/README.md`) are billed: run them only when the skill changes, after asking the owner.
+- `plugins/tegl-optional/.claude-plugin/plugin.json` `version` equals the release version; the release PR bumps it, and `release.yml` fails on a mismatch.
 
 ## Commits
 
