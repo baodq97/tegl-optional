@@ -10,9 +10,10 @@ using Tegl.Optional.Collections;
 using Tegl.Optional.Linq;
 using Tegl.Optional.Unsafe;
 
-namespace Tegl.Optional.AotSmoke
+namespace Tegl.Optional.NativeAot
 {
-    // Exercises every namespace of the library in a Native AOT binary. Exits with 1 if a check fails.
+    // Uses every namespace of the library in an app published with Native AOT.
+    // CI publishes and runs it; it exits with 1 if a result is not the expected one.
     internal static class Program
     {
         private static readonly int[] Numbers = [1, 2, 3];

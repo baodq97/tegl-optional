@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Published with Native AOT in CI: proves the library is trim- and AOT-safe in a real app, beyond IsAotCompatible's analyzers -->
+  <!-- Sample: Tegl.Optional in a Native AOT app. CI publishes and runs it, which proves the library is trim- and AOT-safe beyond IsAotCompatible's analyzers. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
