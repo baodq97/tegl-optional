@@ -11,6 +11,14 @@
     <PackageTags>option;maybe;either;result;null;monad;functional;railway</PackageTags>
   </PropertyGroup>
 
+  <!-- Global usings for namespaces most files need; anything else is imported per file -->
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Threading.Tasks" />
+  </ItemGroup>
+
   <ItemGroup>
     <AssemblyAttribute Include="System.CLSCompliantAttribute">
       <_Parameter1>true</_Parameter1>

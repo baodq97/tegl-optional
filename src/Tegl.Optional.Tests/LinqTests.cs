@@ -1,5 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Tegl.Optional.Linq;
+﻿using Tegl.Optional.Linq;
 
 namespace Tegl.Optional.Tests
 {

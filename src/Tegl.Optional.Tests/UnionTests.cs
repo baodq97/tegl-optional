@@ -1,8 +1,4 @@
-﻿using System;
-using System.Globalization;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-namespace Tegl.Optional.Tests
+﻿namespace Tegl.Optional.Tests
 {
     [TestClass]
     public class UnionTests

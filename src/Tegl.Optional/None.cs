@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Tegl.Optional
+﻿namespace Tegl.Optional
 {
     /// <summary>
     /// The empty case of <see cref="Option{T}"/>. Converts implicitly to any <see cref="Option{T}"/>

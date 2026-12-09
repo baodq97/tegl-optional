@@ -1,7 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-
-namespace Tegl.Optional.Async
+﻿namespace Tegl.Optional.Async
 {
     /// <summary>
     /// Validates the tasks returned by user delegates, so every async combinator reports a null task the same way.

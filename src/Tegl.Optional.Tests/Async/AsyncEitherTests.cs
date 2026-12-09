@@ -1,6 +1,4 @@
-﻿using System.Threading.Tasks;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Tegl.Optional.Async.Linq;
+﻿using Tegl.Optional.Async.Linq;
 
 namespace Tegl.Optional.Async.Tests
 {

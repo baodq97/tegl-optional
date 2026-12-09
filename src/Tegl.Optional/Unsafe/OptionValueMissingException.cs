@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Tegl.Optional.Unsafe
+﻿namespace Tegl.Optional.Unsafe
 {
     /// <summary>
     /// Indicates a failed retrieval of a value from an empty optional.

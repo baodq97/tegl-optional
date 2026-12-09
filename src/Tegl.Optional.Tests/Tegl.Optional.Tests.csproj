@@ -10,6 +10,17 @@
     <EnableMicrosoftTestingExtensionsCodeCoverage>true</EnableMicrosoftTestingExtensionsCodeCoverage>
   </PropertyGroup>
 
+  <!-- Global usings for namespaces most test files need. The Tegl.Optional.* namespaces stay per file, as users import them. -->
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Threading.Tasks" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Tegl.Optional\Tegl.Optional.csproj" />
   </ItemGroup>

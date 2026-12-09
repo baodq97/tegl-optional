@@ -1,7 +1,4 @@
-﻿using System.Globalization;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using System.Threading;
 using Tegl.Optional.Async.Linq;
 using Tegl.Optional.Unsafe;
 

@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Tegl.Optional
+﻿namespace Tegl.Optional
 {
     /// <summary>
     /// Extension methods for creating and transforming optionals.

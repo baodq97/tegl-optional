@@ -1,7 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-
-namespace Tegl.Optional.Async.Linq
+﻿namespace Tegl.Optional.Async.Linq
 {
     /// <summary>
     /// LINQ query syntax support for tasks producing optionals.

@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Tegl.Optional.Linq
+﻿namespace Tegl.Optional.Linq
 {
     /// <summary>
     /// LINQ query syntax support for optionals (<c>from</c>, <c>where</c>, <c>select</c>).

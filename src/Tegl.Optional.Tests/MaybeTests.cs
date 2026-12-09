@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-using System.Linq;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-namespace Tegl.Optional.Tests
+﻿namespace Tegl.Optional.Tests
 {
     [TestClass]
     public class MaybeTests

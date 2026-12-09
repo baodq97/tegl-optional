@@ -1,5 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Tegl.Optional.Unsafe;
+﻿using Tegl.Optional.Unsafe;
 
 namespace Tegl.Optional.Tests
 {

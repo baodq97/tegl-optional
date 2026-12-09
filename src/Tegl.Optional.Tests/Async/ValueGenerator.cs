@@ -1,6 +1,4 @@
-﻿using System.Threading.Tasks;
-
-namespace Tegl.Optional.Async.Tests
+﻿namespace Tegl.Optional.Async.Tests
 {
     internal static class ValueGenerator
     {

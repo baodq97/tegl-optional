@@ -1,7 +1,4 @@
-﻿using System;
-using System.Diagnostics.CodeAnalysis;
-
-namespace Tegl.Optional.Unsafe
+﻿namespace Tegl.Optional.Unsafe
 {
     /// <summary>
     /// Unsafe accessors that retrieve the value of an optional directly; they may return default values or throw.
