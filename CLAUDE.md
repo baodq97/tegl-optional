@@ -41,6 +41,6 @@ dotnet run -c Release --project bench/Tegl.Optional.Benchmarks -- --filter '*'  
 - The SDK is pinned exactly (`global.json`, `rollForward: disable`) because it adds implicit packages (ILLink) to `packages.lock.json`. To bump it: edit `global.json`, `dotnetup install`, `dotnet restore Tegl.Optional.slnx --force-evaluate`, commit both.
 - Allocation tests: never pass a value type to `GC.KeepAlive(object)` (it boxes); local runs can hide this because the JIT stack-allocates the box. Reproduce CI with `DOTNET_JitObjectStackAllocation=0`.
 - Don't shorten `ValueGenerator`'s 100 ms delay: context-capture tests need the whole continuation chain built before the value arrives (flaky on CI otherwise).
-- `PublishAot` projects restore an ILCompiler package per RID: keep `RuntimeIdentifiers` listing every CI RID, or the locked restore fails on the other architecture (NU1004).
+- `PublishAot` projects restore an ILCompiler package per RID: keep `RuntimeIdentifiers` listing every CI RID, or the locked restore fails on the other architecture (NU1004). Publishing the sample locally with `--use-current-runtime` adds `"net11.0/linux-x64": {}` to `src/Tegl.Optional/packages.lock.json`; restore that file (`git checkout -- src/Tegl.Optional/packages.lock.json`) before committing, or CI fails with NU1004.
 - `--` inside an XML comment breaks a `.csproj` (MSB4025).
 - CS0411 with method groups across overloads that differ only by delegate return type: pass a lambda instead.

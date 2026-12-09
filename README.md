@@ -532,6 +532,29 @@ optionalDocument.Match(
 );
 ```
 
+### Error handling
+
+Options model *expected* outcomes: a missing value, or a known failure carried as an exceptional value.
+Exceptions stay exceptions. No combinator catches them and turns them into `None` or an exceptional value,
+following Scott Wlaschin's advice in
+[Against Railway-Oriented Programming](https://fsharpforfunandprofit.com/posts/against-railway-oriented-programming/):
+use results "only for *expected* control-flow, not for unexpected situations".
+
+Async combinators in `Tegl.Optional.Async` follow the
+[Task-based Asynchronous Pattern](https://learn.microsoft.com/dotnet/standard/asynchronous-programming-patterns/task-based-asynchronous-pattern-tap#exceptions):
+a null argument throws `ArgumentNullException` from the call; anything else (a throwing delegate, a delegate
+returning a null task, a faulted or canceled source task) is reported through the returned task, so it
+surfaces when you await it.
+
+```csharp
+try
+{
+    var document = await user.GetFileAsync()
+        .FlatMapAsync(file => FetchFromServiceAsync(file.DocumentId)); // may throw HttpRequestException
+}
+catch (HttpRequestException) { /* unexpected: handle or let it propagate */ }
+```
+
 ### Interop between `Option<T>` and `Option<T, TException>`
 
 To make interop between `Option<T>` and `Option<T, TException>` more convenient, several utility methods are provided for this purpose.

@@ -11,6 +11,19 @@ upstream `develop` branch (published as `5.0.0-alpha`) are marked *(upstream)*. 
 
 ## [Unreleased]
 
+### Breaking
+
+Async combinators follow one error contract, the Task-based Asynchronous Pattern: a null argument throws
+from the call, and every other error is reported through the returned task. Exceptions never become `None`
+or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
+
+- A null argument to a `Task<Option<…>>` receiver method, or to `OrAsync`/`ElseAsync` on an option, now throws
+  `ArgumentNullException` from the call instead of returning a faulted task.
+- A delegate that throws inside `MapAsync`, `MapExceptionAsync` or a `FlatMapAsync` on an option now faults the
+  returned task instead of throwing from the call. An `OperationCanceledException` cancels the task.
+- A delegate returning a null task to `FlatMapAsync` on an option now faults the returned task with
+  `InvalidOperationException` instead of throwing from the call.
+
 ## [5.0.0-preview.1] - 2026-12-09
 
 ### Breaking
