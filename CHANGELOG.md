@@ -9,7 +9,9 @@ compared with **Optional 4.0.0**, the last stable upstream release; changes that
 upstream `develop` branch (published as `5.0.0-alpha`) are marked *(upstream)*. See
 [MIGRATION.md](docs/MIGRATION.md) for upgrade steps.
 
-## [Unreleased] - 5.0.0-preview.1
+## [Unreleased]
+
+## [5.0.0-preview.1] - 2026-12-09
 
 ### Breaking
 
@@ -54,3 +56,6 @@ upstream `develop` branch (published as `5.0.0-alpha`) are marked *(upstream)*. 
 - `FlatMapAsync(mapping, exceptionFactory)` on `Option<T, TException>` called `exceptionFactory` even when
   the mapping returned a value. It now runs only when the mapping returns no value, like `FlatMap`.
   *(upstream bug since the async Either support)*
+
+[Unreleased]: https://github.com/baodq97/tegl-optional/compare/v5.0.0-preview.1...HEAD
+[5.0.0-preview.1]: https://github.com/baodq97/tegl-optional/releases/tag/v5.0.0-preview.1

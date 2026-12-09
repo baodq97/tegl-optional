@@ -1,6 +1,8 @@
 # Tegl.Optional
 
+[![CI](https://github.com/baodq97/tegl-optional/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/baodq97/tegl-optional/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/Tegl.Optional.svg)](https://www.nuget.org/packages/Tegl.Optional)
+[![Downloads](https://img.shields.io/nuget/dt/Tegl.Optional.svg)](https://www.nuget.org/packages/Tegl.Optional)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A robust option/maybe type for C#: `Option<T>` and `Option<T, TException>`, with sync and async combinators
@@ -31,7 +33,8 @@ Optional is a strongly typed alternative to null values that lets you:
 dotnet add package Tegl.Optional --prerelease
 ```
 
-Requires .NET 11.
+Requires .NET 11. Releases (NuGet package and a zip of the DLL, XML docs and symbols) are listed on
+[GitHub Releases](https://github.com/baodq97/tegl-optional/releases).
 
 ## Quick start
 
