@@ -9,11 +9,12 @@ Fork of nlkl/Optional (`upstream`), branched from upstream `develop`, modernized
 ```bash
 dotnet build Tegl.Optional.slnx -c Release            # warnings are errors
 dotnet test --solution Tegl.Optional.slnx -c Release  # MTP: --solution/--project required
-dotnet test --project src/Tegl.Optional.Tests -c Release --filter "Name=Maybe_Switch"
+dotnet test --project test/Tegl.Optional.Tests -c Release --filter "Name=Maybe_Switch"
 dotnet test --solution Tegl.Optional.slnx -c Release -- --coverage --coverage-output-format cobertura
 dotnet format Tegl.Optional.slnx                      # also adds the UTF-8 BOM .cs files require
 python3 -I eng/update-public-api.py                   # after any public API change (else RS0016/RS0017)
 eng/apicompat.sh                                      # binary compat vs Optional 4.0.0 (CI gate); --update-suppressions to accept a documented break
+dotnet run -c Release --project bench/Tegl.Optional.Benchmarks -- --filter '*'   # vs Optional 4.0.0; results in docs/benchmarks.md
 ```
 
 ## Rules that are not obvious from the code
@@ -31,7 +32,7 @@ eng/apicompat.sh                                      # binary compat vs Optiona
 - Every commit builds with 0 warnings, passes tests, and passes `dotnet format --verify-no-changes`.
 - Bug fixes get their own commit, with a regression test shown to fail without the fix.
 - Reference upstream issues as `nlkl/Optional#N`.
-- `main` is protected (ruleset): work on a branch and open a PR with `gh pr create --repo baodq97/tegl-optional` (a fork defaults to upstream); CI on x64 and Arm64 must pass.
+- `main` is protected (ruleset): work on a branch and open a PR with `gh pr create --repo baodq97/tegl-optional` (a fork defaults to upstream); CI on x64 and Arm64 must pass. Merge with squash only (`gh pr merge N --squash`); merge stacked PRs bottom-up without `--delete-branch` on the base, which would close the PR above it.
 - Releases: push a `v*` tag; `release.yml` publishes to nuget.org and creates the GitHub Release.
 - Ask before pushing, publishing, or commenting upstream.
 
@@ -40,5 +41,6 @@ eng/apicompat.sh                                      # binary compat vs Optiona
 - The SDK is pinned exactly (`global.json`, `rollForward: disable`) because it adds implicit packages (ILLink) to `packages.lock.json`. To bump it: edit `global.json`, `dotnetup install`, `dotnet restore Tegl.Optional.slnx --force-evaluate`, commit both.
 - Allocation tests: never pass a value type to `GC.KeepAlive(object)` (it boxes); local runs can hide this because the JIT stack-allocates the box. Reproduce CI with `DOTNET_JitObjectStackAllocation=0`.
 - Don't shorten `ValueGenerator`'s 100 ms delay: context-capture tests need the whole continuation chain built before the value arrives (flaky on CI otherwise).
+- `PublishAot` projects restore an ILCompiler package per RID: keep `RuntimeIdentifiers` listing every CI RID, or the locked restore fails on the other architecture (NU1004).
 - `--` inside an XML comment breaks a `.csproj` (MSB4025).
 - CS0411 with method groups across overloads that differ only by delegate return type: pass a lambda instead.

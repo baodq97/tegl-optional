@@ -1,13 +1,21 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Tegl.Optional/Tegl.Optional.csproj" />
-    <Project Path="src/Tegl.Optional.Tests/Tegl.Optional.Tests.csproj" />
+  </Folder>
+  <Folder Name="/bench/">
+    <Project Path="bench/Tegl.Optional.Benchmarks/Tegl.Optional.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Tegl.Optional.NativeAot/Tegl.Optional.NativeAot.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Tegl.Optional.Tests/Tegl.Optional.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
     <File Path="nuget.config" />
-    <File Path="dotnet-tools.json" />
+    <File Path=".config/dotnet-tools.json" />
     <File Path="CHANGELOG.md" />
     <File Path="LICENSE" />
     <File Path="global.json" />

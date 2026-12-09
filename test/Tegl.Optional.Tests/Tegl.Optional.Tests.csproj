@@ -3,8 +3,6 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <IsPackable>false</IsPackable>
-    <!-- Needed for IDE0005 (unnecessary usings) to run on build, see dotnet/roslyn#41640 -->
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TestingExtensionsProfile>None</TestingExtensionsProfile>
     <!-- Code coverage: pass the coverage options after a separator, see CONTRIBUTING.md -->
     <EnableMicrosoftTestingExtensionsCodeCoverage>true</EnableMicrosoftTestingExtensionsCodeCoverage>
@@ -23,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Tegl.Optional\Tegl.Optional.csproj" />
+    <ProjectReference Include="..\..\src\Tegl.Optional\Tegl.Optional.csproj" />
   </ItemGroup>
 
 </Project>
