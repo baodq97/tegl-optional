@@ -6,7 +6,7 @@ namespace Tegl.Optional.Async.Tests
     {
         public static async Task<T> DelayedValue<T>(T value)
         {
-            await Task.Delay(100).ConfigureAwait(false);
+            await Task.Delay(1).ConfigureAwait(false);
             return value;
         }
 

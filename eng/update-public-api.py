@@ -7,7 +7,7 @@ public API change.
 
 Usage: python3 -I eng/update-public-api.py
 """
-import pathlib, re, subprocess, sys
+import pathlib, re, subprocess
 
 root = pathlib.Path(__file__).resolve().parent.parent
 for unshipped in sorted(root.glob("src/*/PublicAPI.Unshipped.txt")):
@@ -17,9 +17,8 @@ for unshipped in sorted(root.glob("src/*/PublicAPI.Unshipped.txt")):
         capture_output=True, text=True).stdout
     added = set(re.findall(r"RS0016: Symbol '(.+?)' is not part of the declared public API", log))
     removed = set(re.findall(r"RS0017: Symbol '(.+?)' is part of the declared API, but is either not public or could not be found", log))
-    lines = [l for l in unshipped.read_text().splitlines() if l.strip()]
+    lines = unshipped.read_text().splitlines()
     header = [l for l in lines if l.startswith("#")]
-    body = sorted((set(l for l in lines if not l.startswith("#")) - removed) | added)
+    body = sorted(({l for l in lines if l.strip() and not l.startswith("#")} - removed) | added)
     unshipped.write_text("\n".join(header + body) + "\n")
     print(f"{unshipped.relative_to(root)}: +{len(added)} -{len(removed)}")
-sys.exit(0)
