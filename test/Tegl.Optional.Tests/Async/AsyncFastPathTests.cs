@@ -1,4 +1,5 @@
-﻿using Tegl.Optional.Async.Linq;
+﻿using System.Collections.Concurrent;
+using Tegl.Optional.Async.Linq;
 
 namespace Tegl.Optional.Async.Tests
 {
@@ -75,22 +76,22 @@ namespace Tegl.Optional.Async.Tests
         {
             var option = Option.Some(4);
             var task = Task.FromResult(option);
-            var log = new List<string>();
+            var log = new ConcurrentQueue<string>(); // the Task.Yield continuations may run in parallel
 
             var asyncValue = Is<Task<int>>(option.MatchAsync(async v => v + 1, async () => 0));
-            var asyncStatement = Is<Task>(option.MatchAsync(async v => { await Task.Yield(); log.Add("option task"); }, async () => await Task.Yield()));
+            var asyncStatement = Is<Task>(option.MatchAsync(async v => { await Task.Yield(); log.Enqueue("option task"); }, async () => await Task.Yield()));
             var methodGroups = Is<Task<int>>(task.MatchAsync(Increment, Zero));
             var syncValue = Is<Task<int>>(task.MatchAsync(v => v + 1, () => 0));
             var taskAsyncValue = Is<Task<int>>(task.MatchAsync(async v => v + 1, async () => 0));
-            var actions = Is<Task>(task.MatchAsync(v => log.Add("action"), () => log.Add("none")));
-            var asyncStatements = Is<Task>(task.MatchAsync(async v => { await Task.Yield(); log.Add("task task"); }, async () => await Task.Yield()));
+            var actions = Is<Task>(task.MatchAsync(v => log.Enqueue("action"), () => log.Enqueue("none")));
+            var asyncStatements = Is<Task>(task.MatchAsync(async v => { await Task.Yield(); log.Enqueue("task task"); }, async () => await Task.Yield()));
 
             Assert.AreEqual(5, await asyncValue.ConfigureAwait(false));
             Assert.AreEqual(5, await methodGroups.ConfigureAwait(false));
             Assert.AreEqual(5, await syncValue.ConfigureAwait(false));
             Assert.AreEqual(5, await taskAsyncValue.ConfigureAwait(false));
             await Task.WhenAll(asyncStatement, actions, asyncStatements).ConfigureAwait(false);
-            CollectionAssert.AreEquivalent(ExpectedHandlers, log);
+            CollectionAssert.AreEquivalent(ExpectedHandlers, log.ToArray());
 
             static Task<int> Increment(int v) => Task.FromResult(v + 1);
             static Task<int> Zero() => Task.FromResult(0);

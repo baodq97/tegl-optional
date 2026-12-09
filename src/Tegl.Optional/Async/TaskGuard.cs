@@ -131,7 +131,11 @@ namespace Tegl.Optional.Async
             return default!;
         }
 
-        public static Task FromException(Exception exception) => FromException<bool>(exception);
+        public static async Task FromException(Exception exception)
+        {
+            await Task.CompletedTask.ConfigureAwait(false);
+            ExceptionDispatchInfo.Throw(exception);
+        }
 
         private static InvalidOperationException NullTask(string delegateName) =>
             new InvalidOperationException($"{delegateName} must not return a null task.");
