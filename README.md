@@ -684,6 +684,35 @@ var age = await GetAgeAsync(id).ToOptionAsync();                              //
 if (result.TryGetException(out var refusal)) return Problem(refusal);
 ```
 
+### EF Core lookups
+
+Entity Framework Core needs no extra package. Project each row into `Some` and let `FirstOrDefaultAsync` do the rest: `default(Option<T>)` is `None`, so no row gives `None`, and a row gives `Some`, even when its value is `null` or `0`:
+
+```csharp
+Option<Order> order = await db.Orders.Where(o => o.Id == id).Select(o => Option.Some(o)).FirstOrDefaultAsync(ct);
+Option<int> count = await db.Items.Where(i => i.Id == id).Select(i => Option.Some(i.Count)).FirstOrDefaultAsync(ct); // Some(0) for a row with 0
+```
+
+EF Core sends the same SQL as for a plain `FirstOrDefaultAsync` (one command, `LIMIT 1`), with `Include`, `OrderBy` and `AsNoTracking` as usual. Two shortcuts look the same but are not:
+
+- `(await query.FirstOrDefaultAsync()).SomeNotNull()` turns a row whose value is `null` (or `0`, for `int?` projections) into `None`.
+- `query.Take(1)` and reading the first row yourself works, but EF Core logs `RowLimitingOperationWithoutOrderByWarning` for every query without `OrderBy`.
+
+To use it in many places, add a small extension to your application (it must live where EF Core is referenced):
+
+```csharp
+public static class OptionQueryableExtensions
+{
+    public static Task<Option<T>> FirstOrNoneAsync<T>(this IQueryable<T> source, CancellationToken ct = default)
+        => source.Select(x => Option.Some(x)).FirstOrDefaultAsync(ct);
+
+    public static Task<Option<T>> FirstOrNoneAsync<T>(this IQueryable<T> source, Expression<Func<T, bool>> predicate, CancellationToken ct = default)
+        => source.Where(predicate).Select(x => Option.Some(x)).FirstOrDefaultAsync(ct);
+}
+```
+
+Primary-key lookups use `await db.Orders.FindAsync(id).SomeNotNullAsync()`. Checked with EF Core 11 and SQLite. A query that ends inside a helper method such as the one above is not precompiled, so it does not run under EF Core's experimental NativeAOT support.
+
 ## License and credits
 
 MIT, see [LICENSE](LICENSE). Tegl.Optional is based on [Optional](https://github.com/nlkl/Optional),

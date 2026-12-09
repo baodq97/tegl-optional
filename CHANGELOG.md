@@ -47,6 +47,8 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
 
 - A union `switch` cannot tell the cases of `Option<T, TException>` apart when `T` and `TException` are the
   same type: it throws `SwitchExpressionException` on the exceptional case. Use `Match` or `TryGetException`.
+- EF Core lookups that return an option, without a package: `Select(x => Option.Some(x)).FirstOrDefaultAsync()`
+  tells "no row" apart from a row whose value is `null` or `0`, with the same SQL as `FirstOrDefaultAsync`.
 
 ### Changed
 
