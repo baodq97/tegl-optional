@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Tegl.Optional\Tegl.Optional.csproj" />
+    <ProjectReference Include="..\..\src\Tegl.Optional\Tegl.Optional.csproj" />
   </ItemGroup>
 
 </Project>

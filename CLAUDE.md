@@ -9,7 +9,7 @@ Fork of nlkl/Optional (`upstream`), branched from upstream `develop`, modernized
 ```bash
 dotnet build Tegl.Optional.slnx -c Release            # warnings are errors
 dotnet test --solution Tegl.Optional.slnx -c Release  # MTP: --solution/--project required
-dotnet test --project src/Tegl.Optional.Tests -c Release --filter "Name=Maybe_Switch"
+dotnet test --project test/Tegl.Optional.Tests -c Release --filter "Name=Maybe_Switch"
 dotnet test --solution Tegl.Optional.slnx -c Release -- --coverage --coverage-output-format cobertura
 dotnet format Tegl.Optional.slnx                      # also adds the UTF-8 BOM .cs files require
 python3 -I eng/update-public-api.py                   # after any public API change (else RS0016/RS0017)
