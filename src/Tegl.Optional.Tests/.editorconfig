@@ -5,3 +5,5 @@ dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1515.severity = none
 # Namespaces contain the library name "Optional", which is a VB keyword (see GlobalSuppressions.cs in src/Tegl.Optional).
 dotnet_diagnostic.CA1716.severity = none
+# Tests are not public API: XML docs are generated only so that IDE0005 runs on build.
+dotnet_diagnostic.CS1591.severity = none

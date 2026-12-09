@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Tegl.Optional.Collections;
 using Tegl.Optional.Linq;
 
 namespace Tegl.Optional.Tests

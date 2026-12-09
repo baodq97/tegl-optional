@@ -13,20 +13,20 @@ indent_size = 4
 
 # Usings outside the (block-scoped) namespace, System first
 dotnet_sort_system_directives_first = true
-csharp_using_directive_placement = outside_namespace:suggestion
-csharp_style_namespace_declarations = block_scoped:suggestion
+csharp_using_directive_placement = outside_namespace:warning
+csharp_style_namespace_declarations = block_scoped:warning
 
 # `var` everywhere, no `this.` qualification (except to disambiguate in constructors)
-csharp_style_var_for_built_in_types = true:suggestion
-csharp_style_var_when_type_is_apparent = true:suggestion
-csharp_style_var_elsewhere = true:suggestion
-dotnet_style_qualification_for_field = false:suggestion
-dotnet_style_qualification_for_property = false:suggestion
-dotnet_style_qualification_for_method = false:suggestion
-dotnet_style_qualification_for_event = false:suggestion
+csharp_style_var_for_built_in_types = true:warning
+csharp_style_var_when_type_is_apparent = true:warning
+csharp_style_var_elsewhere = true:warning
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
 
 # Single-line guard clauses without braces (`if (x == null) throw ...;`); braces for multi-line bodies
-csharp_prefer_braces = when_multiline:suggestion
+csharp_prefer_braces = when_multiline:warning
 
 # Expression bodies for one-liners
 csharp_style_expression_bodied_methods = when_on_single_line:suggestion
@@ -39,13 +39,47 @@ csharp_new_line_before_else = true
 csharp_new_line_before_catch = true
 csharp_new_line_before_finally = true
 
+# Naming: private static readonly fields and constants are PascalCase (Inputs, Twice)
+dotnet_naming_rule.private_static_readonly_pascal_case.symbols = private_static_readonly_fields
+dotnet_naming_rule.private_static_readonly_pascal_case.style = pascal_case
+dotnet_naming_rule.private_static_readonly_pascal_case.severity = warning
+dotnet_naming_symbols.private_static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.private_static_readonly_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_static_readonly_fields.required_modifiers = static, readonly
+dotnet_naming_rule.private_constants_pascal_case.symbols = private_constants
+dotnet_naming_rule.private_constants_pascal_case.style = pascal_case
+dotnet_naming_rule.private_constants_pascal_case.severity = warning
+dotnet_naming_symbols.private_constants.applicable_kinds = field
+dotnet_naming_symbols.private_constants.applicable_accessibilities = private
+dotnet_naming_symbols.private_constants.required_modifiers = const
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
 # Naming: private fields are camelCase without prefix (hasValue, value)
 dotnet_naming_rule.private_fields_camel_case.symbols = private_fields
 dotnet_naming_rule.private_fields_camel_case.style = camel_case
-dotnet_naming_rule.private_fields_camel_case.severity = suggestion
+dotnet_naming_rule.private_fields_camel_case.severity = warning
 dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 dotnet_naming_style.camel_case.capitalization = camel_case
+
+# Build-time severities. A severity written after an option (`= true:warning`) only applies in the IDE;
+# the build needs dotnet_diagnostic entries.
+dotnet_diagnostic.IDE0003.severity = warning   # no `this.` (checked by `dotnet format`, not by the build)
+dotnet_diagnostic.IDE0005.severity = warning   # unnecessary usings
+dotnet_diagnostic.IDE0007.severity = warning   # use `var`
+dotnet_diagnostic.IDE0011.severity = warning   # braces for multi-line bodies
+dotnet_diagnostic.IDE0055.severity = warning   # formatting
+dotnet_diagnostic.IDE0065.severity = warning   # usings outside the namespace
+dotnet_diagnostic.IDE0160.severity = warning   # block-scoped namespaces
+dotnet_diagnostic.IDE1006.severity = warning   # naming
+
+# Newer C# features: suggested in the IDE, not required (older code is not rewritten wholesale)
+dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_prefer_null_check_over_type_check = true:suggestion
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+dotnet_style_coalesce_expression = true:suggestion
+dotnet_style_null_propagation = true:suggestion
 
 [*.{csproj,props,targets,slnx,xml,config,json,yml,yaml}]
 indent_size = 2

@@ -41,7 +41,7 @@ namespace Tegl.Optional.Tests
         [TestMethod]
         public void NotNull_NarrowsNullableReferenceTypes()
         {
-            Option<string> some = Option.Some<string?>("a").NotNull();
+            var some = Option.Some<string?>("a").NotNull();
             Assert.AreEqual(Option.Some("a"), some);
             Assert.AreEqual(Option.None<string>(), Option.Some<string?>(null).NotNull());
 
