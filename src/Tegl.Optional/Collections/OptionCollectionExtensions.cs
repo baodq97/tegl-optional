@@ -1,5 +1,7 @@
 ﻿// Note: Several of the below implementations are closely inspired by the corefx source code for FirstOrDefault, etc.
 
+using System.Runtime.InteropServices;
+
 namespace Tegl.Optional.Collections
 {
     /// <summary>
@@ -7,6 +9,24 @@ namespace Tegl.Optional.Collections
     /// </summary>
     public static class OptionCollectionExtensions
     {
+        // Arrays and lists are scanned as spans, without an enumerator, like the BCL's TryGetSpan in
+        // FirstOrDefault(predicate) and SingleOrDefault(predicate). As there, a predicate that modifies the list
+        // is not detected.
+        private static bool TryGetSpan<TSource>(IEnumerable<TSource> source, out ReadOnlySpan<TSource> span)
+        {
+            switch (source)
+            {
+                case TSource[] array:
+                    span = array;
+                    return true;
+                case List<TSource> list:
+                    span = CollectionsMarshal.AsSpan(list);
+                    return true;
+                default:
+                    span = default;
+                    return false;
+            }
+        }
 
         /// <summary>
         /// Flattens a sequence of optionals into a sequence containing all inner values.
@@ -145,6 +165,19 @@ namespace Tegl.Optional.Collections
         {
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(predicate);
+
+            if (TryGetSpan(source, out var span))
+            {
+                foreach (var element in span)
+                {
+                    if (predicate(element))
+                    {
+                        return element.Some();
+                    }
+                }
+
+                return Option.None<TSource>();
+            }
 
             foreach (var element in source)
             {
@@ -321,6 +354,27 @@ namespace Tegl.Optional.Collections
         {
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(predicate);
+
+            if (TryGetSpan(source, out var span))
+            {
+                for (var i = 0; i < span.Length; i++)
+                {
+                    if (predicate(span[i]))
+                    {
+                        for (var j = i + 1; j < span.Length; j++)
+                        {
+                            if (predicate(span[j]))
+                            {
+                                return Option.None<TSource>();
+                            }
+                        }
+
+                        return span[i].Some();
+                    }
+                }
+
+                return Option.None<TSource>();
+            }
 
             using (var enumerator = source.GetEnumerator())
             {

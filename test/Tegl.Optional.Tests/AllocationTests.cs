@@ -1,4 +1,6 @@
-﻿using Tegl.Optional.Linq;
+﻿using Tegl.Optional.Async;
+using Tegl.Optional.Collections;
+using Tegl.Optional.Linq;
 
 namespace Tegl.Optional.Tests
 {
@@ -12,6 +14,15 @@ namespace Tegl.Optional.Tests
         private static readonly Func<int, int, int> Add = (x, y) => x + y;
         private static readonly Func<int, Option<int, string>> CheckedSome = x => Option.Some<int, string>(x);
         private static readonly Func<string, int> ErrorLength = x => x.Length; // must not allocate itself
+        private static readonly Task<int> CompletedOne = Task.FromResult(1);
+        private static readonly Task<bool> CompletedTrue = Task.FromResult(true);
+        private static readonly Task<Option<int>> CompletedSomeTwo = Task.FromResult(Option.Some(2));
+        private static readonly Func<int, Task<int>> TwiceAsync = _ => CompletedOne;
+        private static readonly Func<int, Task<bool>> EvenAsync = _ => CompletedTrue;
+        private static readonly Func<int, Task<Option<int>>> HalfAsync = _ => CompletedSomeTwo;
+        private static readonly Func<int> Zero = () => 0;
+        private static readonly Func<Option<int>> NoneFactory = Option.None<int>;
+        private static readonly Func<string> OddFactory = () => "odd";
 
         [TestMethod]
         public void Maybe_Combinators_DoNotAllocate()
@@ -49,6 +60,50 @@ namespace Tegl.Optional.Tests
                     {
                         sum += value;
                     }
+                }
+                return sum;
+            }));
+        }
+
+        [TestMethod]
+        public void Async_CompletedFastPaths_DoNotAllocate()
+        {
+            var none = Option.None<int>();
+            var someTask = Task.FromResult(Option.Some(4));
+            var noneTask = Task.FromResult(none);
+            var eSomeTask = Task.FromResult(Option.Some<int, string>(4));
+            (string Name, Func<Task> Call)[] cases =
+            [
+                ("Option.MapAsync None", () => none.MapAsync(TwiceAsync)),
+                ("Option.FlatMapAsync None", () => none.FlatMapAsync(HalfAsync)),
+                ("Option.FilterAsync None", () => none.FilterAsync(EvenAsync)),
+                ("Option.FlatMapAsync Some", () => Option.Some(4).FlatMapAsync(HalfAsync)),
+                ("Task.MapAsync None", () => noneTask.MapAsync(Twice)),
+                ("Task.FlatMapAsync None", () => noneTask.FlatMapAsync(Half)),
+                ("Task.FilterAsync kept", () => someTask.FilterAsync(Even)),
+                ("Task.OrAsync Some", () => someTask.OrAsync(Zero)),
+                ("Task.ElseAsync Some", () => someTask.ElseAsync(NoneFactory)),
+                ("Either Task.FilterAsync kept", () => eSomeTask.FilterAsync(Even, OddFactory)),
+                ("Either Task.OrAsync Some", () => eSomeTask.OrAsync(Zero)),
+            ];
+            foreach (var (name, call) in cases)
+            {
+                Assert.AreEqual(0L, Allocations.AllocatedBytes(() => call().IsCompletedSuccessfully ? 1 : 0), name);
+            }
+        }
+
+        [TestMethod]
+        public void Collections_PredicateHelpers_DoNotAllocate()
+        {
+            int[] array = [1, 3, 4, 5];
+            List<int> list = [1, 3, 4, 5];
+            Assert.AreEqual(0L, Allocations.AllocatedBytes(() =>
+            {
+                long sum = 0;
+                for (var i = 0; i < 1000; i++)
+                {
+                    sum += array.FirstOrNone(Even).ValueOr(0) + list.FirstOrNone(Even).ValueOr(0);
+                    sum += array.SingleOrNone(Even).ValueOr(0) + list.SingleOrNone(Even).ValueOr(0);
                 }
                 return sum;
             }));

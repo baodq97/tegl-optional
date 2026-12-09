@@ -24,6 +24,18 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
 - A delegate returning a null task to `FlatMapAsync` on an option now faults the returned task with
   `InvalidOperationException` instead of throwing from the call.
 
+### Changed
+
+- Async combinators complete synchronously when they can: on an empty option, on a receiver task that has
+  already completed, and on a delegate task that has already completed. No state machine is created on these
+  paths, an empty `Option<T>` result comes from a cached task, and an unchanged option returns the receiver
+  task itself (for example `FilterAsync` that keeps the value, or `OrAsync` on a value), so these paths allocate
+  nothing. `FlatMapAsync` and `ElseAsync` on an option return the delegate's task as is. Results and the error
+  contract are unchanged; pending tasks take the same path as before.
+- `FirstOrNone(predicate)` and `SingleOrNone(predicate)` scan arrays and `List<T>` as spans and no longer
+  allocate an enumerator, like the BCL's `FirstOrDefault(predicate)`. As in the BCL, a predicate that modifies
+  the list is no longer detected (`InvalidOperationException: Collection was modified`).
+
 ## [5.0.0-preview.1] - 2026-12-09
 
 ### Breaking

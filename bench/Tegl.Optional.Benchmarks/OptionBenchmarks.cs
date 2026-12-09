@@ -1,11 +1,16 @@
 ﻿extern alias legacy;
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
+using Tegl.Optional.Async;
+using Tegl.Optional.Collections;
 using Tegl.Optional.Linq;
 using Legacy = legacy::Optional;
+using LegacyCollections = legacy::Optional.Collections;
 using LegacyLinq = legacy::Optional.Linq;
 
 namespace Tegl.Optional.Benchmarks
@@ -33,9 +38,15 @@ namespace Tegl.Optional.Benchmarks
         private static readonly Func<string, long> NegativeLength = e => -e.Length;
         private static readonly Func<int, int, int> Add = (x, y) => x + y;
 
+        private static readonly Func<int, bool> AtLeast900 = x => x >= 900;
+        private static readonly Task<Option<int>> CompletedSome = Task.FromResult(Option.Some(21));
+        private static readonly Func<int, Task<Option<int>>> HalfAsync = _ => CompletedSome;
+
         private int[] data = [];
+        private List<int> list = [];
         private Legacy.Option<int>[] legacyOptions = [];
         private Option<int>[] options = [];
+        private Task<Option<int>>[] optionTasks = [];
 
         private static bool HasValue(int i) => i % 3 != 0;
 
@@ -43,8 +54,10 @@ namespace Tegl.Optional.Benchmarks
         public void Setup()
         {
             data = Enumerable.Range(0, Count).Select(i => i * 7 % 1000).ToArray();
+            list = [.. data];
             legacyOptions = data.Select((x, i) => HasValue(i) ? Legacy.Option.Some(x) : Legacy.Option.None<int>()).ToArray();
             options = data.Select((x, i) => HasValue(i) ? Option.Some(x) : Option.None<int>()).ToArray();
+            optionTasks = options.Select(Task.FromResult).ToArray();
         }
 
         [Benchmark(Baseline = true), BenchmarkCategory("Match")]
@@ -170,6 +183,106 @@ namespace Tegl.Optional.Benchmarks
             foreach (var option in options)
             {
                 sum += option.SelectMany(Half, Add).ValueOr(0);
+            }
+            return sum;
+        }
+
+        // Async: Optional 4.0.0 has no async API, so the baseline is the same step written by hand with async/await.
+        // Receiver tasks and delegate tasks are completed and cached, so allocations come from the code under test.
+
+        [Benchmark(Baseline = true), BenchmarkCategory("AsyncMap")]
+        public async Task<long> AsyncMapHandWritten()
+        {
+            long sum = 0;
+            foreach (var optionTask in optionTasks)
+            {
+                sum += (await MapByHand(optionTask).ConfigureAwait(false)).ValueOr(0);
+            }
+            return sum;
+
+            static async Task<Option<int>> MapByHand(Task<Option<int>> optionTask) => (await optionTask.ConfigureAwait(false)).Map(Twice);
+        }
+
+        [Benchmark, BenchmarkCategory("AsyncMap")]
+        public async Task<long> AsyncMap()
+        {
+            long sum = 0;
+            foreach (var optionTask in optionTasks)
+            {
+                sum += (await optionTask.MapAsync(Twice).ConfigureAwait(false)).ValueOr(0);
+            }
+            return sum;
+        }
+
+        [Benchmark(Baseline = true), BenchmarkCategory("AsyncFilter")]
+        public async Task<long> AsyncFilterHandWritten()
+        {
+            long sum = 0;
+            foreach (var optionTask in optionTasks)
+            {
+                sum += (await FilterByHand(optionTask).ConfigureAwait(false)).ValueOr(0);
+            }
+            return sum;
+
+            static async Task<Option<int>> FilterByHand(Task<Option<int>> optionTask) => (await optionTask.ConfigureAwait(false)).Filter(DivisibleBy4);
+        }
+
+        [Benchmark, BenchmarkCategory("AsyncFilter")]
+        public async Task<long> AsyncFilter()
+        {
+            long sum = 0;
+            foreach (var optionTask in optionTasks)
+            {
+                sum += (await optionTask.FilterAsync(DivisibleBy4).ConfigureAwait(false)).ValueOr(0);
+            }
+            return sum;
+        }
+
+        [Benchmark(Baseline = true), BenchmarkCategory("AsyncFlatMap")]
+        public async Task<long> AsyncFlatMapHandWritten()
+        {
+            long sum = 0;
+            foreach (var option in options)
+            {
+                sum += (await FlatMapByHand(option).ConfigureAwait(false)).ValueOr(0);
+            }
+            return sum;
+
+            static async Task<Option<int>> FlatMapByHand(Option<int> option) =>
+                option.HasValue ? await HalfAsync(option.ValueOr(0)).ConfigureAwait(false) : Option.None<int>();
+        }
+
+        [Benchmark, BenchmarkCategory("AsyncFlatMap")]
+        public async Task<long> AsyncFlatMap()
+        {
+            long sum = 0;
+            foreach (var option in options)
+            {
+                sum += (await option.FlatMapAsync(HalfAsync).ConfigureAwait(false)).ValueOr(0);
+            }
+            return sum;
+        }
+
+        [Benchmark(Baseline = true), BenchmarkCategory("FirstOrNone")]
+        public long FirstOrNoneLegacy()
+        {
+            long sum = 0;
+            for (var i = 0; i < 64; i++)
+            {
+                sum += LegacyCollections.OptionCollectionExtensions.FirstOrNone(data, AtLeast900).ValueOr(0);
+                sum += LegacyCollections.OptionCollectionExtensions.FirstOrNone(list, AtLeast900).ValueOr(0);
+            }
+            return sum;
+        }
+
+        [Benchmark, BenchmarkCategory("FirstOrNone")]
+        public long FirstOrNone()
+        {
+            long sum = 0;
+            for (var i = 0; i < 64; i++)
+            {
+                sum += data.FirstOrNone(AtLeast900).ValueOr(0);
+                sum += list.FirstOrNone(AtLeast900).ValueOr(0);
             }
             return sum;
         }
