@@ -7,7 +7,9 @@ namespace Tegl.Optional.Collections
     {
         // Sequence / Traverse: many options into one. The first empty or exceptional option wins and the rest of the
         // source is not enumerated (like Rust's collect::<Result<Vec<_>, _>>()). The values come back as an
-        // IReadOnlyList<T>: an exact-size array for arrays and lists, a presized list otherwise.
+        // IReadOnlyList<T>: an exact-size array for arrays and lists, a presized list otherwise; it is a fresh copy
+        // (an empty source shares Array.Empty). Arrays and lists are read as spans (see TryGetSpan): a selector that
+        // modifies the source list is not detected.
 
         /// <summary>
         /// Combines a sequence of optionals into one optional containing all the values, or an empty optional if any of them is empty.

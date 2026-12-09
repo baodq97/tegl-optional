@@ -26,7 +26,6 @@ namespace Tegl.Optional.Tests
         private static readonly Func<Task<int>> ZeroAsync = () => CompletedOne;
         private static readonly Action<int> Ignore = _ => { };
         private static readonly Action Nothing = () => { };
-        private static readonly Action<int> IgnoreLength = _ => { };
         private static readonly Func<int, Task> IgnoreAsync = _ => Task.CompletedTask;
         private static readonly Func<Task> NothingAsync = () => Task.CompletedTask;
         private static readonly Task<string?> CompletedNullString = Task.FromResult<string?>(null);
@@ -64,7 +63,7 @@ namespace Tegl.Optional.Tests
                     var option = i % 3 == 0 ? Option.None<int>() : Option.Some(i);
                     var either = option.WithException("error").Map(Twice).FlatMap(CheckedHalf).MapException(ErrorLength);
                     sum += either.ValueOr(0) + either.WithoutException().ValueOr(0);
-                    sum += either.Tap(Ignore).TapException(IgnoreLength).TryGetValue(out var tapped) ? tapped : 0;
+                    sum += either.Tap(Ignore).TapException(Ignore).TryGetValue(out var tapped) ? tapped : 0;
                     sum += either.TryGetException(out var error) ? error : 0;
                     sum += i.NoneWhen(Even, "even").ValueOr(0);
                     foreach (var value in either)

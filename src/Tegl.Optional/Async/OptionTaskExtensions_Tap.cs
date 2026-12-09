@@ -5,8 +5,9 @@
         // TapAsync / TapNoneAsync / TapExceptionAsync: side effects that return the option unchanged. The synchronous
         // Tap on an option has an [Obsolete(error: true)] overload for Task-returning actions, so an async lambda passed to
         // Tap is a compile error instead of a dropped task. On a task, both kinds of action share the TapAsync name.
-        // Fast paths as elsewhere: an option whose side does not match returns at once, a completed receiver runs the
-        // action synchronously and returns the receiver task itself, a completed action task needs no state machine.
+        // Fast paths as elsewhere: an option whose side does not match returns a completed task without calling the action
+        // (the cached None task for an empty Option<T>, a new task otherwise); a completed receiver runs the action
+        // synchronously and returns the receiver task itself; a completed action task needs no state machine.
 
         /// <summary>
         /// Executes a specified asynchronous action on the value, if present, and returns the optional unchanged.
