@@ -35,5 +35,6 @@ python3 -I eng/update-public-api.py                   # after any public API cha
 
 ## Gotchas
 
+- The SDK is pinned exactly (`global.json`, `rollForward: disable`) because it adds implicit packages (ILLink) to `packages.lock.json`. To bump it: edit `global.json`, `dotnetup install`, `dotnet restore Tegl.Optional.slnx --force-evaluate`, commit both.
 - `--` inside an XML comment breaks a `.csproj` (MSB4025).
 - CS0411 with method groups across overloads that differ only by delegate return type: pass a lambda instead.
