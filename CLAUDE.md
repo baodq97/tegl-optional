@@ -32,7 +32,7 @@ dotnet run -c Release --project bench/Tegl.Optional.Benchmarks -- --filter '*'  
 - Every commit builds with 0 warnings, passes tests, and passes `dotnet format --verify-no-changes`.
 - Bug fixes get their own commit, with a regression test shown to fail without the fix.
 - Reference upstream issues as `nlkl/Optional#N`.
-- `main` is protected (ruleset): work on a branch and open a PR with `gh pr create --repo baodq97/tegl-optional` (a fork defaults to upstream); CI on x64 and Arm64 must pass.
+- `main` is protected (ruleset): work on a branch and open a PR with `gh pr create --repo baodq97/tegl-optional` (a fork defaults to upstream); CI on x64 and Arm64 must pass. Merge with squash only (`gh pr merge N --squash`); merge stacked PRs bottom-up without `--delete-branch` on the base, which would close the PR above it.
 - Releases: push a `v*` tag; `release.yml` publishes to nuget.org and creates the GitHub Release.
 - Ask before pushing, publishing, or commenting upstream.
 
