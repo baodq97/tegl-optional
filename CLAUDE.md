@@ -13,6 +13,7 @@ dotnet test --project src/Tegl.Optional.Tests -c Release --filter "Name=Maybe_Sw
 dotnet test --solution Tegl.Optional.slnx -c Release -- --coverage --coverage-output-format cobertura
 dotnet format Tegl.Optional.slnx                      # also adds the UTF-8 BOM .cs files require
 python3 -I eng/update-public-api.py                   # after any public API change (else RS0016/RS0017)
+eng/apicompat.sh                                      # binary compat vs Optional 4.0.0 (CI gate); --update-suppressions to accept a documented break
 ```
 
 ## Rules that are not obvious from the code

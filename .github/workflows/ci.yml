@@ -50,6 +50,12 @@ jobs:
       - name: Build
         run: dotnet build Tegl.Optional.slnx -c Release --no-restore
 
+      - name: Check API compatibility with Optional 4.0.0
+        if: matrix.primary
+        run: |
+          dotnet tool restore
+          eng/apicompat.sh
+
       - name: Test with coverage
         run: >
           dotnet test --solution Tegl.Optional.slnx -c Release --no-build --
