@@ -190,10 +190,17 @@ namespace Tegl.Optional.Tests
             var (values, exceptions) = options.Partition();
             var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
 
-            // Two exact-size arrays on 64-bit: int[75] is 328 B and string[25] is 224 B; no enumerator, no growing list.
+            // Exactly two exact-size arrays: no enumerator, no growing list. (On 64-bit: 328 B + 224 B.)
             Assert.AreEqual(75, values.Count);
             Assert.AreEqual(25, exceptions.Count);
-            Assert.AreEqual(552L, bytes);
+            Assert.AreEqual(ArrayBytes(75, sizeof(int)) + ArrayBytes(25, IntPtr.Size), bytes);
+        }
+
+        // Size of an array on the heap: object header, method table and length (one pointer each), then the elements, aligned.
+        private static long ArrayBytes(int length, int elementSize)
+        {
+            var size = (3L * IntPtr.Size) + ((long)length * elementSize);
+            return (size + IntPtr.Size - 1) / IntPtr.Size * IntPtr.Size;
         }
     }
 }
