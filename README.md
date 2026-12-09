@@ -210,6 +210,24 @@ option.MatchNone(() =>
 });
 ```
 
+`MatchAsync` (in `Tegl.Optional.Async`) does the same with asynchronous handlers, and on a `Task<Option<T>>`, so an
+async pipeline can end in a match without an extra `await (...)`:
+
+```csharp
+var text = await option.MatchAsync(
+    some: async x => await RenderAsync(x),
+    none: async () => "Not found");
+
+var name = await FindUserAsync(id).MatchAsync(user => user.Name, () => "guest");
+
+await FindUserAsync(id).MatchAsync(
+    some: async user => await SendMailAsync(user),
+    none: () => Task.CompletedTask);
+```
+
+Both handlers are synchronous or both asynchronous; mixing `async x => ...` with `() => 10` does not compile, so
+write `async () => 10` instead.
+
 ### Retrieving values without safety
 
 In some cases you might be absolutely sure that a value is present. Alternatively, the lack of a value might be fatal to your program, in which case you just want to indicate such a failure.

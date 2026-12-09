@@ -12,7 +12,7 @@ namespace Tegl.Optional.Async.Tests
     [TestClass]
     public class AsyncErrorContractTests
     {
-        private const int OptionTaskExtensionsMethodCount = 53;
+        private const int OptionTaskExtensionsMethodCount = 65;
         private const int OptionTaskLinqExtensionsMethodCount = 7;
 
         [TestMethod]
@@ -240,6 +240,53 @@ namespace Tegl.Optional.Async.Tests
             yield return ("Either Task.WithoutExceptionAsync receiver", "optionTask", () => NullTask<Option<int, string>>().WithoutExceptionAsync());
             yield return ("Either Task.FlattenAsync receiver", "optionTask", () => NullTask<Option<Option<int, string>, string>>().FlattenAsync());
 
+            // MatchAsync
+            Func<int, int> matchSome = x => x;
+            Func<int> matchNone = () => 0;
+            Func<int, Task<int>> matchSomeAsync = Task.FromResult;
+            Func<Task<int>> matchNoneAsync = () => Task.FromResult(0);
+            Action<int> doSome = _ => { };
+            Action doNone = () => { };
+            Func<int, Task> doSomeAsync = _ => Task.CompletedTask;
+            Func<Task> doNoneAsync = () => Task.CompletedTask;
+            Func<string, int> eMatchNone = e => e.Length;
+            Func<string, Task<int>> eMatchNoneAsync = e => Task.FromResult(e.Length);
+            Action<string> eDoNone = _ => { };
+            Func<string, Task> eDoNoneAsync = _ => Task.CompletedTask;
+
+            yield return ("Maybe Option.MatchAsync(value) some", "some", () => some.MatchAsync((Func<int, Task<int>>)null!, matchNoneAsync));
+            yield return ("Maybe Option.MatchAsync(value) none", "none", () => some.MatchAsync(matchSomeAsync, (Func<Task<int>>)null!));
+            yield return ("Maybe Option.MatchAsync(task) some", "some", () => some.MatchAsync((Func<int, Task>)null!, doNoneAsync));
+            yield return ("Maybe Option.MatchAsync(task) none", "none", () => some.MatchAsync(doSomeAsync, (Func<Task>)null!));
+            yield return ("Maybe Task.MatchAsync(sync value) receiver", "optionTask", () => NullTask<Option<int>>().MatchAsync(matchSome, matchNone));
+            yield return ("Maybe Task.MatchAsync(sync value) some", "some", () => someTask.MatchAsync((Func<int, int>)null!, matchNone));
+            yield return ("Maybe Task.MatchAsync(sync value) none", "none", () => someTask.MatchAsync(matchSome, (Func<int>)null!));
+            yield return ("Maybe Task.MatchAsync(async value) receiver", "optionTask", () => NullTask<Option<int>>().MatchAsync(matchSomeAsync, matchNoneAsync));
+            yield return ("Maybe Task.MatchAsync(async value) some", "some", () => someTask.MatchAsync((Func<int, Task<int>>)null!, matchNoneAsync));
+            yield return ("Maybe Task.MatchAsync(async value) none", "none", () => someTask.MatchAsync(matchSomeAsync, (Func<Task<int>>)null!));
+            yield return ("Maybe Task.MatchAsync(action) receiver", "optionTask", () => NullTask<Option<int>>().MatchAsync(doSome, doNone));
+            yield return ("Maybe Task.MatchAsync(action) some", "some", () => someTask.MatchAsync((Action<int>)null!, doNone));
+            yield return ("Maybe Task.MatchAsync(action) none", "none", () => someTask.MatchAsync(doSome, (Action)null!));
+            yield return ("Maybe Task.MatchAsync(task) receiver", "optionTask", () => NullTask<Option<int>>().MatchAsync(doSomeAsync, doNoneAsync));
+            yield return ("Maybe Task.MatchAsync(task) some", "some", () => someTask.MatchAsync((Func<int, Task>)null!, doNoneAsync));
+            yield return ("Maybe Task.MatchAsync(task) none", "none", () => someTask.MatchAsync(doSomeAsync, (Func<Task>)null!));
+            yield return ("Either Option.MatchAsync(value) some", "some", () => eSome.MatchAsync((Func<int, Task<int>>)null!, eMatchNoneAsync));
+            yield return ("Either Option.MatchAsync(value) none", "none", () => eSome.MatchAsync(matchSomeAsync, (Func<string, Task<int>>)null!));
+            yield return ("Either Option.MatchAsync(task) some", "some", () => eSome.MatchAsync((Func<int, Task>)null!, eDoNoneAsync));
+            yield return ("Either Option.MatchAsync(task) none", "none", () => eSome.MatchAsync(doSomeAsync, (Func<string, Task>)null!));
+            yield return ("Either Task.MatchAsync(sync value) receiver", "optionTask", () => NullTask<Option<int, string>>().MatchAsync(matchSome, eMatchNone));
+            yield return ("Either Task.MatchAsync(sync value) some", "some", () => eSomeTask.MatchAsync((Func<int, int>)null!, eMatchNone));
+            yield return ("Either Task.MatchAsync(sync value) none", "none", () => eSomeTask.MatchAsync(matchSome, (Func<string, int>)null!));
+            yield return ("Either Task.MatchAsync(async value) receiver", "optionTask", () => NullTask<Option<int, string>>().MatchAsync(matchSomeAsync, eMatchNoneAsync));
+            yield return ("Either Task.MatchAsync(async value) some", "some", () => eSomeTask.MatchAsync((Func<int, Task<int>>)null!, eMatchNoneAsync));
+            yield return ("Either Task.MatchAsync(async value) none", "none", () => eSomeTask.MatchAsync(matchSomeAsync, (Func<string, Task<int>>)null!));
+            yield return ("Either Task.MatchAsync(action) receiver", "optionTask", () => NullTask<Option<int, string>>().MatchAsync(doSome, eDoNone));
+            yield return ("Either Task.MatchAsync(action) some", "some", () => eSomeTask.MatchAsync((Action<int>)null!, eDoNone));
+            yield return ("Either Task.MatchAsync(action) none", "none", () => eSomeTask.MatchAsync(doSome, (Action<string>)null!));
+            yield return ("Either Task.MatchAsync(task) receiver", "optionTask", () => NullTask<Option<int, string>>().MatchAsync(doSomeAsync, eDoNoneAsync));
+            yield return ("Either Task.MatchAsync(task) some", "some", () => eSomeTask.MatchAsync((Func<int, Task>)null!, eDoNoneAsync));
+            yield return ("Either Task.MatchAsync(task) none", "none", () => eSomeTask.MatchAsync(doSomeAsync, (Func<string, Task>)null!));
+
             // Query syntax on Task<Option<T>> and Task<Option<T, TException>>
             yield return ("Maybe Linq.Select source", "source", () => NullTask<Option<int>>().Select(map));
             yield return ("Maybe Linq.Select selector", "selector", () => someTask.Select((Func<int, int>)null!));
@@ -354,6 +401,39 @@ namespace Tegl.Optional.Async.Tests
             yield return ("Either Task.ElseAsync(sync)", () => ENoneTask().ElseAsync(eAlternativeOption));
             yield return ("Either Task.ElseAsync(async)", () => ENoneTask().ElseAsync(eAlternativeOptionAsync));
 
+            // MatchAsync: both handlers throw; each method runs once with a value and once without.
+            Func<int, int> matchSome = _ => throw fault;
+            Func<int> matchNone = () => throw fault;
+            Func<int, Task<int>> matchSomeAsync = _ => throw fault;
+            Func<Task<int>> matchNoneAsync = () => throw fault;
+            Action<int> doSome = _ => throw fault;
+            Action doNone = () => throw fault;
+            Func<int, Task> doSomeAsync = _ => throw fault;
+            Func<Task> doNoneAsync = () => throw fault;
+            Func<string, int> eMatchNone = _ => throw fault;
+            Func<string, Task<int>> eMatchNoneAsync = _ => throw fault;
+            Action<string> eDoNone = _ => throw fault;
+            Func<string, Task> eDoNoneAsync = _ => throw fault;
+            foreach (var hasValue in new[] { true, false })
+            {
+                var o = hasValue ? some : none;
+                var e = hasValue ? eSome : eNone;
+                Task<Option<int>> T() => tasks.Of(o);
+                Task<Option<int, string>> ET() => tasks.Of(e);
+                yield return ($"Maybe Option.MatchAsync(value) {o}", () => o.MatchAsync(matchSomeAsync, matchNoneAsync));
+                yield return ($"Maybe Option.MatchAsync(task) {o}", () => o.MatchAsync(doSomeAsync, doNoneAsync));
+                yield return ($"Maybe Task.MatchAsync(sync value) {o}", () => T().MatchAsync(matchSome, matchNone));
+                yield return ($"Maybe Task.MatchAsync(async value) {o}", () => T().MatchAsync(matchSomeAsync, matchNoneAsync));
+                yield return ($"Maybe Task.MatchAsync(action) {o}", () => T().MatchAsync(doSome, doNone));
+                yield return ($"Maybe Task.MatchAsync(task) {o}", () => T().MatchAsync(doSomeAsync, doNoneAsync));
+                yield return ($"Either Option.MatchAsync(value) {e}", () => e.MatchAsync(matchSomeAsync, eMatchNoneAsync));
+                yield return ($"Either Option.MatchAsync(task) {e}", () => e.MatchAsync(doSomeAsync, eDoNoneAsync));
+                yield return ($"Either Task.MatchAsync(sync value) {e}", () => ET().MatchAsync(matchSome, eMatchNone));
+                yield return ($"Either Task.MatchAsync(async value) {e}", () => ET().MatchAsync(matchSomeAsync, eMatchNoneAsync));
+                yield return ($"Either Task.MatchAsync(action) {e}", () => ET().MatchAsync(doSome, eDoNone));
+                yield return ($"Either Task.MatchAsync(task) {e}", () => ET().MatchAsync(doSomeAsync, eDoNoneAsync));
+            }
+
             yield return ("Maybe Linq.Select", () => SomeTask().Select(map));
             yield return ("Maybe Linq.SelectMany", () => SomeTask().SelectMany(flatMapAsync));
             yield return ("Maybe Linq.SelectMany(result) collectionSelector", () => SomeTask().SelectMany(flatMapAsync, (x, y) => x + y));
@@ -418,6 +498,29 @@ namespace Tegl.Optional.Async.Tests
             yield return ("Either Option.ElseAsync", () => eNone.ElseAsync(eAlternativeOptionAsync));
             yield return ("Either Task.ElseAsync(async)", () => ENoneTask().ElseAsync(eAlternativeOptionAsync));
 
+            // MatchAsync: each async handler returns null, with and without a value.
+            Func<int, Task<int>> matchSomeAsync = _ => null!;
+            Func<Task<int>> matchNoneAsync = () => null!;
+            Func<int, Task> doSomeAsync = _ => null!;
+            Func<Task> doNoneAsync = () => null!;
+            Func<string, Task<int>> eMatchNoneAsync = _ => null!;
+            Func<string, Task> eDoNoneAsync = _ => null!;
+            foreach (var hasValue in new[] { true, false })
+            {
+                var o = hasValue ? some : none;
+                var e = hasValue ? eSome : eNone;
+                Task<Option<int>> T() => tasks.Of(o);
+                Task<Option<int, string>> ET() => tasks.Of(e);
+                yield return ($"Maybe Option.MatchAsync(value) {o}", () => o.MatchAsync(matchSomeAsync, matchNoneAsync));
+                yield return ($"Maybe Option.MatchAsync(task) {o}", () => o.MatchAsync(doSomeAsync, doNoneAsync));
+                yield return ($"Maybe Task.MatchAsync(async value) {o}", () => T().MatchAsync(matchSomeAsync, matchNoneAsync));
+                yield return ($"Maybe Task.MatchAsync(task) {o}", () => T().MatchAsync(doSomeAsync, doNoneAsync));
+                yield return ($"Either Option.MatchAsync(value) {e}", () => e.MatchAsync(matchSomeAsync, eMatchNoneAsync));
+                yield return ($"Either Option.MatchAsync(task) {e}", () => e.MatchAsync(doSomeAsync, eDoNoneAsync));
+                yield return ($"Either Task.MatchAsync(async value) {e}", () => ET().MatchAsync(matchSomeAsync, eMatchNoneAsync));
+                yield return ($"Either Task.MatchAsync(task) {e}", () => ET().MatchAsync(doSomeAsync, eDoNoneAsync));
+            }
+
             yield return ("Maybe Linq.SelectMany", () => SomeTask().SelectMany(flatMapAsync));
             yield return ("Maybe Linq.SelectMany(result)", () => SomeTask().SelectMany(flatMapAsync, (x, y) => x + y));
             yield return ("Either Linq.SelectMany", () => ESomeTask().SelectMany(flatMapEitherAsync));
@@ -481,6 +584,15 @@ namespace Tegl.Optional.Async.Tests
             yield return ("Either Task.ElseAsync(async)", () => Either().ElseAsync(() => Task.FromResult(Option.None<int, string>("e"))));
             yield return ("Either Task.WithoutExceptionAsync", () => Either().WithoutExceptionAsync());
             yield return ("Either Task.FlattenAsync", () => tasks.Failed<Option<Option<int, string>, string>>(fault).FlattenAsync());
+
+            yield return ("Maybe Task.MatchAsync(sync value)", () => Maybe().MatchAsync(x => x, () => 0));
+            yield return ("Maybe Task.MatchAsync(async value)", () => Maybe().MatchAsync(x => Task.FromResult(x), () => Task.FromResult(0)));
+            yield return ("Maybe Task.MatchAsync(action)", () => Maybe().MatchAsync(_ => { }, () => { }));
+            yield return ("Maybe Task.MatchAsync(task)", () => Maybe().MatchAsync(_ => Task.CompletedTask, () => Task.CompletedTask));
+            yield return ("Either Task.MatchAsync(sync value)", () => Either().MatchAsync(x => x, e => e.Length));
+            yield return ("Either Task.MatchAsync(async value)", () => Either().MatchAsync(x => Task.FromResult(x), e => Task.FromResult(e.Length)));
+            yield return ("Either Task.MatchAsync(action)", () => Either().MatchAsync(_ => { }, _ => { }));
+            yield return ("Either Task.MatchAsync(task)", () => Either().MatchAsync(_ => Task.CompletedTask, _ => Task.CompletedTask));
 
             yield return ("Maybe Linq.Select", () => Maybe().Select(map));
             yield return ("Maybe Linq.SelectMany", () => Maybe().SelectMany(flatMapAsync));

@@ -1,4 +1,5 @@
-﻿using Tegl.Optional.Async.Linq;
+﻿using System.Collections.Concurrent;
+using Tegl.Optional.Async.Linq;
 
 namespace Tegl.Optional.Async.Tests
 {
@@ -57,7 +58,47 @@ namespace Tegl.Optional.Async.Tests
             Assert.AreSame(maybe, Option.None<int>().ElseAsync(() => maybe));
             Assert.AreSame(either, Option.Some<int, string>(4).FlatMapAsync(_ => either));
             Assert.AreSame(either, Option.None<int, string>("e").ElseAsync(() => either));
+
+            var value = Task.FromResult(1);
+            var done = new TaskCompletionSource().Task;
+            Assert.AreSame(value, Option.Some(4).MatchAsync(_ => value, () => Task.FromResult(0)));
+            Assert.AreSame(value, Option.None<int>().MatchAsync(_ => Task.FromResult(0), () => value));
+            Assert.AreSame(done, Option.Some(4).MatchAsync(_ => done, () => Task.CompletedTask));
+            Assert.AreSame(value, Option.None<int, string>("e").MatchAsync(_ => Task.FromResult(0), _ => value));
+            Assert.AreSame(value, Task.FromResult(Option.Some(4)).MatchAsync(_ => value, () => Task.FromResult(0)));
         }
+
+        private static readonly string[] ExpectedHandlers = ["option task", "action", "task task"];
+
+        // The call shapes of spike S9: each must keep binding to the overload named here.
+        [TestMethod]
+        public async Task MatchAsync_CallShapes_BindToTheIntendedOverload()
+        {
+            var option = Option.Some(4);
+            var task = Task.FromResult(option);
+            var log = new ConcurrentQueue<string>(); // the Task.Yield continuations may run in parallel
+
+            var asyncValue = Is<Task<int>>(option.MatchAsync(async v => v + 1, async () => 0));
+            var asyncStatement = Is<Task>(option.MatchAsync(async v => { await Task.Yield(); log.Enqueue("option task"); }, async () => await Task.Yield()));
+            var methodGroups = Is<Task<int>>(task.MatchAsync(Increment, Zero));
+            var syncValue = Is<Task<int>>(task.MatchAsync(v => v + 1, () => 0));
+            var taskAsyncValue = Is<Task<int>>(task.MatchAsync(async v => v + 1, async () => 0));
+            var actions = Is<Task>(task.MatchAsync(v => log.Enqueue("action"), () => log.Enqueue("none")));
+            var asyncStatements = Is<Task>(task.MatchAsync(async v => { await Task.Yield(); log.Enqueue("task task"); }, async () => await Task.Yield()));
+
+            Assert.AreEqual(5, await asyncValue.ConfigureAwait(false));
+            Assert.AreEqual(5, await methodGroups.ConfigureAwait(false));
+            Assert.AreEqual(5, await syncValue.ConfigureAwait(false));
+            Assert.AreEqual(5, await taskAsyncValue.ConfigureAwait(false));
+            await Task.WhenAll(asyncStatement, actions, asyncStatements).ConfigureAwait(false);
+            CollectionAssert.AreEquivalent(ExpectedHandlers, log.ToArray());
+
+            static Task<int> Increment(int v) => Task.FromResult(v + 1);
+            static Task<int> Zero() => Task.FromResult(0);
+        }
+
+        // Pins the static type of a call's result; `var` would accept any type.
+        private static T Is<T>(T value) => value;
 
         [TestMethod]
         public void NoneResults_UseOneCachedTask()
@@ -120,6 +161,12 @@ namespace Tegl.Optional.Async.Tests
                 yield return ($"Maybe Linq.SelectMany {o}", () => T().SelectMany(halfAsync));
                 yield return ($"Maybe Linq.SelectMany(result) {o}", () => T().SelectMany(halfAsync, (x, y) => x + y));
                 yield return ($"Maybe Linq.Where {o}", () => T().Where(Even));
+                yield return ($"Maybe Option.MatchAsync(value) {o}", () => o.MatchAsync(twiceAsync, () => tasks.Of(-1)));
+                yield return ($"Maybe Option.MatchAsync(task) {o}", () => Recorded(log => o.MatchAsync(x => log($"some {x}", tasks), () => log("none", tasks))));
+                yield return ($"Maybe Task.MatchAsync(sync value) {o}", () => T().MatchAsync(Twice, () => -1));
+                yield return ($"Maybe Task.MatchAsync(async value) {o}", () => T().MatchAsync(twiceAsync, () => tasks.Of(-1)));
+                yield return ($"Maybe Task.MatchAsync(action) {o}", () => Recorded(log => T().MatchAsync(x => { log($"some {x}", null); }, () => { log("none", null); })));
+                yield return ($"Maybe Task.MatchAsync(task) {o}", () => Recorded(log => T().MatchAsync(x => log($"some {x}", tasks), () => log("none", tasks))));
             }
 
             Option<int, string>[] eithers = [Option.Some<int, string>(4), Option.Some<int, string>(3), Option.None<int, string>("e")];
@@ -160,7 +207,28 @@ namespace Tegl.Optional.Async.Tests
                 yield return ($"Either Linq.Select {e}", () => T().Select(Twice));
                 yield return ($"Either Linq.SelectMany {e}", () => T().SelectMany(eHalfAsync));
                 yield return ($"Either Linq.SelectMany(result) {e}", () => T().SelectMany(eHalfAsync, (x, y) => x + y));
+                yield return ($"Either Option.MatchAsync(value) {e}", () => e.MatchAsync(twiceAsync, s => tasks.Of(-s.Length)));
+                yield return ($"Either Option.MatchAsync(task) {e}", () => Recorded(log => e.MatchAsync(x => log($"some {x}", tasks), s => log($"none {s}", tasks))));
+                yield return ($"Either Task.MatchAsync(sync value) {e}", () => T().MatchAsync(Twice, s => -s.Length));
+                yield return ($"Either Task.MatchAsync(async value) {e}", () => T().MatchAsync(twiceAsync, s => tasks.Of(-s.Length)));
+                yield return ($"Either Task.MatchAsync(action) {e}", () => Recorded(log => T().MatchAsync(x => { log($"some {x}", null); }, s => { log($"none {s}", null); })));
+                yield return ($"Either Task.MatchAsync(task) {e}", () => Recorded(log => T().MatchAsync(x => log($"some {x}", tasks), s => log($"none {s}", tasks))));
             }
+        }
+
+        // For MatchAsync overloads without a result: records which handler ran. The handler's task (if any) comes from
+        // the TaskSource, so it is pending in the pending run.
+        private delegate Task Log(string entry, TaskSource? tasks);
+
+        private static async Task<string?> Recorded(Func<Log, Task> call)
+        {
+            string? entry = null;
+            await call((e, tasks) =>
+            {
+                entry = e;
+                return tasks?.Of(0) ?? Task.CompletedTask;
+            }).ConfigureAwait(false);
+            return entry;
         }
     }
 }

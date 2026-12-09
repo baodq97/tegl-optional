@@ -24,6 +24,13 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
 - A delegate returning a null task to `FlatMapAsync` on an option now faults the returned task with
   `InvalidOperationException` instead of throwing from the call.
 
+### Added
+
+- `MatchAsync` in `Tegl.Optional.Async`, for `Option<T>`, `Option<T, TException>` and tasks of them: asynchronous
+  handlers (with or without a result) on an option, and synchronous or asynchronous handlers (functions or actions)
+  on a task, with `executeOnCapturedContext`. It follows the async error contract and completes synchronously
+  when the task and the handler's task already have.
+
 ### Changed
 
 - Async combinators complete synchronously when they can: on an empty option, on a receiver task that has
