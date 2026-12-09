@@ -1,0 +1,56 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Tegl.Optional continues [nlkl/Optional](https://github.com/nlkl/Optional). Its first release is
+compared with **Optional 4.0.0**, the last stable upstream release; changes that were already on the
+upstream `develop` branch (published as `5.0.0-alpha`) are marked *(upstream)*. See
+[MIGRATION.md](docs/MIGRATION.md) for upgrade steps.
+
+## [Unreleased] - 5.0.0-preview.1
+
+### Breaking
+
+- The package is `Tegl.Optional` and the root namespace is `Tegl.Optional` (was `Optional`).
+- Targets .NET 11 only. .NET Framework, .NET Standard and earlier .NET versions are no longer supported.
+- `Option<T>` and `Option<T, TException>` are C# unions, which changes how some existing code compiles:
+  - A value converts implicitly to an option: `option.Equals(5)` now compares with `Some(5)` and can return
+    true (it used to call `Equals(object)` and return false), and `option == 5` now compiles.
+  - Type patterns test the contents: `option is Option<int>` no longer compiles (CS8121) when `option`
+    is already an `Option<int>`.
+- `GetEnumerator()` returns the `OptionEnumerator<T>` struct instead of `IEnumerator<T>`. Source compatible,
+  but assemblies compiled against Optional must be rebuilt.
+- `NotNull()` moved from the option structs to extension methods in `Tegl.Optional`, adding overloads that
+  narrow `Option<T?>` to `Option<T>`. Source compatible; rebuild required. *(upstream)*
+- The `Optional.Utilities` package (`Parse`, `Safe`) is no longer provided. *(upstream)*
+- The `[Serializable]` round-trip tests are gone because .NET 11 no longer ships `BinaryFormatter`.
+  The types are still marked `[Serializable]`.
+
+### Added
+
+- Pattern matching on options: `option switch { int value => ..., None => ... }`, checked for
+  exhaustiveness by the compiler, and conversions such as `Option<int> x = 5;`, `Option<int> y = new None();`,
+  `Option<int, string> z = "error";`. New `None` type.
+- Async combinators (`MapAsync`, `FlatMapAsync`, `FilterAsync`, `OrAsync`, `ElseAsync`, `FlattenAsync`,
+  `NotNullAsync`, `WithExceptionAsync`, `WithoutExceptionAsync`, `MapExceptionAsync`) and async LINQ query
+  syntax, for both option types, in `Tegl.Optional.Async`; previously the separate `Optional.Async`
+  package. *(upstream)*
+- `SomeWhen`/`NoneWhen` overloads whose exception factory receives the value. *(upstream)*
+- Debugger display for options. *(upstream)*
+- Nullable reference type annotations on the whole API, and Native AOT compatibility.
+
+### Changed
+
+- `Option<T>` and `Option<T, TException>` are `readonly struct`s. *(upstream)*
+- `Map`, `FlatMap`, `WithException`, `WithoutException`, `MapException`, `NoneWhen` and `foreach` over an
+  option no longer allocate.
+- `SomeNotNull` accepts a nullable argument and returns a non-nullable option
+  (`string?` → `Option<string>`).
+
+### Fixed
+
+- `FlatMapAsync(mapping, exceptionFactory)` on `Option<T, TException>` called `exceptionFactory` even when
+  the mapping returned a value. It now runs only when the mapping returns no value, like `FlatMap`.
+  *(upstream bug since the async Either support)*

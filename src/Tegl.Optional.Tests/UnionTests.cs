@@ -116,6 +116,19 @@ namespace Tegl.Optional.Tests
         }
 
         [TestMethod]
+        public void Maybe_EqualityWithPlainValue()
+        {
+            // Documented in docs/MIGRATION.md: a value converts to Some(value), but not through object.
+            var some = Option.Some(5);
+            Assert.IsTrue(some.Equals(5));
+            Assert.IsFalse(some.Equals(6));
+            Assert.IsFalse(some.Equals((object)5));
+            Assert.IsTrue(some == 5);
+            Assert.IsFalse(Option.None<int>() == 0);
+            Assert.IsTrue(some.Contains(5));
+        }
+
+        [TestMethod]
         public void UnionMembers_Value()
         {
             // The boxing fallback the compiler uses when TryGetValue does not apply.
