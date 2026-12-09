@@ -6,6 +6,8 @@
     <Deterministic>true</Deterministic>
     <AnalysisLevel>latest-all</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Required for IDE0005 (unnecessary usings) to run on build, see dotnet/roslyn#41640 -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Reproducible restores: packages.lock.json is committed; CI restores with RestoreLockedMode=true. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
