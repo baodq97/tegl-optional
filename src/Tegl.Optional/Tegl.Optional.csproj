@@ -18,7 +18,7 @@
     <Using Include="System.Threading.Tasks" />
   </ItemGroup>
 
-  <!-- Version from the latest git tag (v5.0.0-preview.1 -> 5.0.0-preview.1); untagged commits get 5.0.0-preview.0.<height> -->
+  <!-- Version from the latest git tag (v5.0.0 -> 5.0.0); untagged commits after it get 5.0.1-preview.0.<height> -->
   <PropertyGroup>
     <MinVerTagPrefix>v</MinVerTagPrefix>
     <MinVerMinimumMajorMinor>5.0</MinVerMinimumMajorMinor>

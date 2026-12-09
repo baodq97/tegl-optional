@@ -16,7 +16,7 @@ on Optional 4.x.
 <PackageReference Include="Optional" Version="4.0.0" />
 <PackageReference Include="Optional.Async" Version="..." />
 <!-- after (Optional.Async is included) -->
-<PackageReference Include="Tegl.Optional" Version="5.0.0-preview.1" />
+<PackageReference Include="Tegl.Optional" Version="5.0.0" />
 ```
 
 Replace the namespace prefix everywhere:

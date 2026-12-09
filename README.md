@@ -30,7 +30,7 @@ Optional is a strongly typed alternative to null values that lets you:
 ## Installation
 
 ```
-dotnet add package Tegl.Optional --prerelease
+dotnet add package Tegl.Optional
 ```
 
 Requires .NET 11. Releases (NuGet package and a zip of the DLL, XML docs and symbols) are listed on
