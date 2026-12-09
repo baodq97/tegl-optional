@@ -65,11 +65,11 @@ jobs:
           --report-trx --report-trx-filename tests.trx
           --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
 
-      # Trim/AOT warnings fail the publish (TreatWarningsAsErrors); the binary checks every namespace.
-      - name: Native AOT smoke test
+      # Trim/AOT warnings fail the publish (TreatWarningsAsErrors); the sample exits with 1 if a check fails.
+      - name: Native AOT sample
         run: |
-          dotnet publish test/Tegl.Optional.AotSmoke -c Release --use-current-runtime -o artifacts/aot
-          artifacts/aot/Tegl.Optional.AotSmoke
+          dotnet publish samples/Tegl.Optional.NativeAot -c Release --use-current-runtime -o artifacts/native-aot
+          artifacts/native-aot/Tegl.Optional.NativeAot
 
       # Results go to the run's Summary page, so nothing has to be downloaded to read them.
       - name: Test report
