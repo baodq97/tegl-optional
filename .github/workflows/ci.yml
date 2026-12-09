@@ -68,7 +68,7 @@ jobs:
       # Trim/AOT warnings fail the publish (TreatWarningsAsErrors); the binary checks every namespace.
       - name: Native AOT smoke test
         run: |
-          dotnet publish src/Tegl.Optional.AotSmoke -c Release --use-current-runtime -o artifacts/aot
+          dotnet publish test/Tegl.Optional.AotSmoke -c Release --use-current-runtime -o artifacts/aot
           artifacts/aot/Tegl.Optional.AotSmoke
 
       # Results go to the run's Summary page, so nothing has to be downloaded to read them.

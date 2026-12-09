@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Tegl.Optional/Tegl.Optional.csproj" />
-    <Project Path="src/Tegl.Optional.Tests/Tegl.Optional.Tests.csproj" />
-    <Project Path="src/Tegl.Optional.AotSmoke/Tegl.Optional.AotSmoke.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Tegl.Optional.AotSmoke/Tegl.Optional.AotSmoke.csproj" />
+    <Project Path="test/Tegl.Optional.Tests/Tegl.Optional.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
