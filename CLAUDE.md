@@ -37,5 +37,7 @@ eng/apicompat.sh                                      # binary compat vs Optiona
 ## Gotchas
 
 - The SDK is pinned exactly (`global.json`, `rollForward: disable`) because it adds implicit packages (ILLink) to `packages.lock.json`. To bump it: edit `global.json`, `dotnetup install`, `dotnet restore Tegl.Optional.slnx --force-evaluate`, commit both.
+- Allocation tests: never pass a value type to `GC.KeepAlive(object)` (it boxes); local runs can hide this because the JIT stack-allocates the box. Reproduce CI with `DOTNET_JitObjectStackAllocation=0`.
+- Don't shorten `ValueGenerator`'s 100 ms delay: context-capture tests need the whole continuation chain built before the value arrives (flaky on CI otherwise).
 - `--` inside an XML comment breaks a `.csproj` (MSB4025).
 - CS0411 with method groups across overloads that differ only by delegate return type: pass a lambda instead.
