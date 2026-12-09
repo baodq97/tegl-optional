@@ -42,6 +42,12 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
   `ValueTask<T?>`, with or without an exceptional value: an awaited lookup straight into an option.
 - `TryGetValue` on both option types and `TryGetException` on `Option<T, TException>`. They report the case
   (`Some(null)` has a value), unlike type patterns, which never match `null`.
+- `Option.Catch` and `Option.CatchAsync`: run an operation and turn the exceptions of a named type into an
+  exceptional value through a mapper, `(HttpRequestException ex) => error`. `CatchWhen` and `CatchWhenAsync` take
+  a classifier for several types: it returns the exceptional value, or `None` to rethrow. Other exceptions
+  propagate unchanged, an `OperationCanceledException` is never caught (unless wrapped, as in an
+  `AggregateException` from `Task.Result`), and the async versions take a
+  `CancellationToken` that they pass to the operation (an already canceled token skips it).
 
 ### Documented
 

@@ -1,4 +1,5 @@
-﻿using Tegl.Optional.Async.Linq;
+﻿using System.Threading;
+using Tegl.Optional.Async.Linq;
 
 namespace Tegl.Optional.Async.Tests
 {
@@ -63,6 +64,23 @@ namespace Tegl.Optional.Async.Tests
             Assert.AreEqual(Option.None<string?, string>("null"), await Task.FromResult(Option.Some<string?, string>(null)).NotNullAsync(() => "null").ConfigureAwait(false));
             Assert.AreEqual(Option.None<int, string>("odd"), await odd.FilterAsync(v => Task.FromResult(v % 2 == 0), "odd").ConfigureAwait(false));
             Assert.AreEqual(Option.None<int, string>("odd"), await odd.FlatMapAsync(v => Task.FromResult(Option.None<int>()), "odd").ConfigureAwait(false));
+        }
+
+        [TestMethod]
+        public async Task Catch_MapperAndClassifierAreLazy()
+        {
+            // Success, completed and pending: neither the mapper nor the classifier runs.
+            Func<CancellationToken, Task<int>> completed = _ => Task.FromResult(1);
+            Func<CancellationToken, Task<int>> pending = async _ =>
+            {
+                await Task.Yield();
+                return 1;
+            };
+            foreach (var operation in new[] { completed, pending })
+            {
+                Assert.AreEqual(Option.Some<int, string>(1), await Option.CatchAsync(operation, UnexpectedMapping<Exception, string>()).ConfigureAwait(false));
+                Assert.AreEqual(Option.Some<int, string>(1), await Option.CatchWhenAsync(operation, UnexpectedMapping<Exception, Option<string>>()).ConfigureAwait(false));
+            }
         }
 
         // Null tasks from delegates, throwing delegates and null arguments are covered by AsyncErrorContractTests.

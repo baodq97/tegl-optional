@@ -79,6 +79,13 @@ methods, for example:
 int.TryParse(text, out var number) ? Option.Some(number) : Option.None<int>();
 ```
 
+To turn an exception into an exceptional value, name its type with `Option.Catch`
+(see [Exceptions at boundaries](../README.md#exceptions-at-boundaries)):
+
+```csharp
+Option.Catch(() => File.ReadAllText(path), (IOException ex) => "unreadable"); // Option<string, string>
+```
+
 ## 7. Optional: adopt the new features
 
 None of these are required, but they replace common workarounds:
