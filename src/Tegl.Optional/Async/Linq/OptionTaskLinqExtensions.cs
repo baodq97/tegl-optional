@@ -3,6 +3,10 @@
     /// <summary>
     /// LINQ query syntax support for tasks producing optionals.
     /// </summary>
+    /// <remarks>
+    /// Errors follow the same contract as <see cref="OptionTaskExtensions"/>: a null argument throws from the call; an exception thrown by a
+    /// selector or predicate, a selector returning a null task, and a faulted or canceled source are reported through the returned task.
+    /// </remarks>
     public static class OptionTaskLinqExtensions
     {
         /// <summary>
@@ -53,7 +57,7 @@
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(collectionSelector);
             ArgumentNullException.ThrowIfNull(resultSelector);
-            return source.FlatMapAsync(src => collectionSelector(src).MapAsync(elem => resultSelector(src, elem)));
+            return source.FlatMapAsync(src => TaskGuard.NotNull(collectionSelector(src), nameof(collectionSelector)).MapAsync(elem => resultSelector(src, elem)));
         }
 
         /// <summary>
@@ -123,7 +127,7 @@
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(collectionSelector);
             ArgumentNullException.ThrowIfNull(resultSelector);
-            return source.FlatMapAsync(src => collectionSelector(src).MapAsync(elem => resultSelector(src, elem)));
+            return source.FlatMapAsync(src => TaskGuard.NotNull(collectionSelector(src), nameof(collectionSelector)).MapAsync(elem => resultSelector(src, elem)));
         }
     }
 }

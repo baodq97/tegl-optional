@@ -65,47 +65,7 @@ namespace Tegl.Optional.Async.Tests
             Assert.AreEqual(Option.None<int, string>("odd"), await odd.FlatMapAsync(v => Task.FromResult(Option.None<int>()), "odd").ConfigureAwait(false));
         }
 
-        [TestMethod]
-        public async Task Maybe_NullTaskFromDelegateThrows()
-        {
-            var some = Option.Some(1);
-            var none = Option.None<int>();
-            Func<int, Task<string>> map = _ => null!;
-            Func<int, Task<Option<string>>> flatMap = _ => null!;
-            Func<int, Task<Option<string, string>>> flatMapEither = _ => null!;
-            Func<int, Task<bool>> filter = _ => null!;
-            Func<Task<int>> or = () => null!;
-            Func<Task<Option<int>>> @else = () => null!;
-
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => some.MapAsync(map)).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => some.FlatMapAsync(flatMap)).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => some.FlatMapAsync(flatMapEither)).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => some.FilterAsync(filter)).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => none.OrAsync(or)).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => none.ElseAsync(@else)).ConfigureAwait(false);
-        }
-
-        [TestMethod]
-        public async Task Either_NullTaskFromDelegateThrows()
-        {
-            var some = Option.Some<int, string>(1);
-            var none = Option.None<int, string>("ex");
-            Func<int, Task<string>> map = _ => null!;
-            Func<string, Task<string>> mapException = _ => null!;
-            Func<int, Task<Option<string, string>>> flatMap = _ => null!;
-            Func<int, Task<Option<string>>> flatMapMaybe = _ => null!;
-            Func<int, Task<bool>> filter = _ => null!;
-            Func<Task<int>> or = () => null!;
-            Func<Task<Option<int, string>>> @else = () => null!;
-
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => some.MapAsync(map)).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => none.MapExceptionAsync(mapException)).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => some.FlatMapAsync(flatMap)).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => some.FlatMapAsync(flatMapMaybe, "ex")).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => some.FilterAsync(filter, "ex")).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => none.OrAsync(or)).ConfigureAwait(false);
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => none.ElseAsync(@else)).ConfigureAwait(false);
-        }
+        // Null tasks from delegates, throwing delegates and null arguments are covered by AsyncErrorContractTests.
 
         [TestMethod]
         public async Task Linq_SelectManyWithoutResultSelector()

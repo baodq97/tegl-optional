@@ -87,3 +87,32 @@ None of these are required, but they replace common workarounds:
   `var text = option switch { int value => $"{value}", None => "none" };`
 - `Option<int, string> result = "error";` instead of `Option.None<int, string>("error")`.
 - `value.SomeNotNull()` on a `string?` now gives an `Option<string>` without a null-forgiving operator.
+
+## 8. Async errors
+
+Optional 4.0.0 reported errors from async combinators in different ways depending on the overload. Every
+async method in `Tegl.Optional.Async` and `Tegl.Optional.Async.Linq` now follows the
+[TAP rule](https://learn.microsoft.com/dotnet/standard/asynchronous-programming-patterns/task-based-asynchronous-pattern-tap#exceptions):
+
+| Error | Reported |
+|---|---|
+| A null argument (receiver task, delegate, factory) | `ArgumentNullException` thrown from the call |
+| A delegate throws | through the returned task; `OperationCanceledException` cancels it |
+| A delegate returns a null task | through the returned task, as `InvalidOperationException` |
+| The receiver task is faulted or canceled | through the returned task, unchanged |
+
+Code that awaits the result sees the same exceptions as before. Only code that calls without awaiting inside
+a `try`, or inspects the task's status, can notice the difference:
+
+```csharp
+// before: a throwing mapping threw here, from the call
+// now: the call returns a faulted task; the exception surfaces at the await
+var task = option.MapAsync(value => LoadAsync(value));
+try
+{
+    var result = await task;
+}
+catch (IOException) { /* handle */ }
+```
+
+Exceptions are never turned into `None` or into an exceptional value: catch them where you can handle them.

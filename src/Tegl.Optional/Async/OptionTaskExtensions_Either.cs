@@ -17,16 +17,14 @@
         public static Task<Option<TResult, TException>> MapAsync<T, TException, TResult>(this Option<T, TException> option, Func<T, Task<TResult>> mapping)
         {
             ArgumentNullException.ThrowIfNull(mapping);
+            return option.HasValue ? Core(option.Value, mapping) : Task.FromResult(Option.None<TResult, TException>(option.Exception));
 
-            return option.Map(mapping).Match(
-                some: async valueTask =>
-                {
-                    TaskGuard.ThrowIfNull(valueTask, nameof(mapping));
-                    var value = await valueTask.ConfigureAwait(continueOnCapturedContext: false);
-                    return value.Some<TResult, TException>();
-                },
-                none: exception => Task.FromResult(Option.None<TResult, TException>(exception))
-            );
+            static async Task<Option<TResult, TException>> Core(T value, Func<T, Task<TResult>> mapping)
+            {
+                var resultTask = TaskGuard.NotNull(mapping(value), nameof(mapping));
+                var result = await resultTask.ConfigureAwait(continueOnCapturedContext: false);
+                return result.Some<TResult, TException>();
+            }
         }
 
         /// <summary>
@@ -39,13 +37,17 @@
         /// <param name="mapping">The function used to transform the value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<TResult, TException>> MapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, TResult> mapping, bool executeOnCapturedContext = false)
+        public static Task<Option<TResult, TException>> MapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, TResult> mapping, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
+            return Core(optionTask, mapping, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return option.Map(mapping);
+            static async Task<Option<TResult, TException>> Core(Task<Option<T, TException>> optionTask, Func<T, TResult> mapping, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return option.Map(mapping);
+            }
         }
 
         /// <summary>
@@ -58,13 +60,17 @@
         /// <param name="mapping">The function used to transform the value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<TResult, TException>> MapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Task<TResult>> mapping, bool executeOnCapturedContext = false)
+        public static Task<Option<TResult, TException>> MapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Task<TResult>> mapping, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
+            return Core(optionTask, mapping, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return await option.MapAsync(mapping).ConfigureAwait(continueOnCapturedContext: false);
+            static async Task<Option<TResult, TException>> Core(Task<Option<T, TException>> optionTask, Func<T, Task<TResult>> mapping, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return await option.MapAsync(mapping).ConfigureAwait(continueOnCapturedContext: false);
+            }
         }
 
         /// <summary>
@@ -78,15 +84,15 @@
         /// <returns>A task producing the resulting optional.</returns>
         public static Task<Option<T, TExceptionResult>> MapExceptionAsync<T, TException, TExceptionResult>(this Option<T, TException> option, Func<TException, Task<TExceptionResult>> mapping)
         {
-            return option.MapException(mapping).Match(
-                some: value => Task.FromResult(Option.Some<T, TExceptionResult>(value)),
-                none: async exceptionTask =>
-                {
-                    TaskGuard.ThrowIfNull(exceptionTask, nameof(mapping));
-                    var exception = await exceptionTask.ConfigureAwait(continueOnCapturedContext: false);
-                    return Option.None<T, TExceptionResult>(exception);
-                }
-            );
+            ArgumentNullException.ThrowIfNull(mapping);
+            return option.HasValue ? Task.FromResult(Option.Some<T, TExceptionResult>(option.Value)) : Core(option.Exception, mapping);
+
+            static async Task<Option<T, TExceptionResult>> Core(TException exception, Func<TException, Task<TExceptionResult>> mapping)
+            {
+                var resultTask = TaskGuard.NotNull(mapping(exception), nameof(mapping));
+                var result = await resultTask.ConfigureAwait(continueOnCapturedContext: false);
+                return Option.None<T, TExceptionResult>(result);
+            }
         }
 
         /// <summary>
@@ -99,13 +105,17 @@
         /// <param name="mapping">The function used to transform the value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TExceptionResult>> MapExceptionAsync<T, TException, TExceptionResult>(this Task<Option<T, TException>> optionTask, Func<TException, TExceptionResult> mapping, bool executeOnCapturedContext = false)
+        public static Task<Option<T, TExceptionResult>> MapExceptionAsync<T, TException, TExceptionResult>(this Task<Option<T, TException>> optionTask, Func<TException, TExceptionResult> mapping, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
+            return Core(optionTask, mapping, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return option.MapException(mapping);
+            static async Task<Option<T, TExceptionResult>> Core(Task<Option<T, TException>> optionTask, Func<TException, TExceptionResult> mapping, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return option.MapException(mapping);
+            }
         }
 
         /// <summary>
@@ -118,13 +128,17 @@
         /// <param name="mapping">The function used to transform the value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TExceptionResult>> MapExceptionAsync<T, TException, TExceptionResult>(this Task<Option<T, TException>> optionTask, Func<TException, Task<TExceptionResult>> mapping, bool executeOnCapturedContext = false)
+        public static Task<Option<T, TExceptionResult>> MapExceptionAsync<T, TException, TExceptionResult>(this Task<Option<T, TException>> optionTask, Func<TException, Task<TExceptionResult>> mapping, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
+            return Core(optionTask, mapping, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return await option.MapExceptionAsync(mapping).ConfigureAwait(false);
+            static async Task<Option<T, TExceptionResult>> Core(Task<Option<T, TException>> optionTask, Func<TException, Task<TExceptionResult>> mapping, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return await option.MapExceptionAsync(mapping).ConfigureAwait(continueOnCapturedContext: false);
+            }
         }
 
         /// <summary>
@@ -139,15 +153,13 @@
         public static Task<Option<TResult, TException>> FlatMapAsync<T, TException, TResult>(this Option<T, TException> option, Func<T, Task<Option<TResult, TException>>> mapping)
         {
             ArgumentNullException.ThrowIfNull(mapping);
+            return option.HasValue ? Core(option.Value, mapping) : Task.FromResult(Option.None<TResult, TException>(option.Exception));
 
-            return option.Map(mapping).Match(
-                some: resultOptionTask =>
-                {
-                    TaskGuard.ThrowIfNull(resultOptionTask, nameof(mapping));
-                    return resultOptionTask;
-                },
-                none: exception => Task.FromResult(Option.None<TResult, TException>(exception))
-            );
+            static async Task<Option<TResult, TException>> Core(T value, Func<T, Task<Option<TResult, TException>>> mapping)
+            {
+                var resultOptionTask = TaskGuard.NotNull(mapping(value), nameof(mapping));
+                return await resultOptionTask.ConfigureAwait(continueOnCapturedContext: false);
+            }
         }
 
         /// <summary>
@@ -160,13 +172,17 @@
         /// <param name="mapping">The function used to transform the value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<TResult, TException>> FlatMapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Option<TResult, TException>> mapping, bool executeOnCapturedContext = false)
+        public static Task<Option<TResult, TException>> FlatMapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Option<TResult, TException>> mapping, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
+            return Core(optionTask, mapping, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return option.FlatMap(mapping);
+            static async Task<Option<TResult, TException>> Core(Task<Option<T, TException>> optionTask, Func<T, Option<TResult, TException>> mapping, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return option.FlatMap(mapping);
+            }
         }
 
         /// <summary>
@@ -179,13 +195,17 @@
         /// <param name="mapping">The function used to transform the value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<TResult, TException>> FlatMapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Task<Option<TResult, TException>>> mapping, bool executeOnCapturedContext = false)
+        public static Task<Option<TResult, TException>> FlatMapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Task<Option<TResult, TException>>> mapping, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
+            return Core(optionTask, mapping, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return await option.FlatMapAsync(mapping).ConfigureAwait(continueOnCapturedContext: false);
+            static async Task<Option<TResult, TException>> Core(Task<Option<T, TException>> optionTask, Func<T, Task<Option<TResult, TException>>> mapping, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return await option.FlatMapAsync(mapping).ConfigureAwait(continueOnCapturedContext: false);
+            }
         }
 
         /// <summary>
@@ -215,13 +235,14 @@
         {
             ArgumentNullException.ThrowIfNull(mapping);
             ArgumentNullException.ThrowIfNull(exceptionFactory);
+            return option.HasValue ? Core(option.Value, mapping, exceptionFactory) : Task.FromResult(Option.None<TResult, TException>(option.Exception));
 
-            return option.FlatMapAsync(async value =>
+            static async Task<Option<TResult, TException>> Core(T value, Func<T, Task<Option<TResult>>> mapping, Func<TException> exceptionFactory)
             {
                 var resultOptionTask = TaskGuard.NotNull(mapping(value), nameof(mapping));
-                var resultOption = await (resultOptionTask).ConfigureAwait(false);
+                var resultOption = await resultOptionTask.ConfigureAwait(continueOnCapturedContext: false);
                 return resultOption.WithException(exceptionFactory);
-            });
+            }
         }
 
         /// <summary>
@@ -249,14 +270,18 @@
         /// <param name="exceptionFactory">A function creating the exceptional value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<TResult, TException>> FlatMapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Option<TResult>> mapping, Func<TException> exceptionFactory, bool executeOnCapturedContext = false)
+        public static Task<Option<TResult, TException>> FlatMapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Option<TResult>> mapping, Func<TException> exceptionFactory, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
             ArgumentNullException.ThrowIfNull(exceptionFactory);
+            return Core(optionTask, mapping, exceptionFactory, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return option.FlatMap(mapping, exceptionFactory);
+            static async Task<Option<TResult, TException>> Core(Task<Option<T, TException>> optionTask, Func<T, Option<TResult>> mapping, Func<TException> exceptionFactory, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return option.FlatMap(mapping, exceptionFactory);
+            }
         }
 
         /// <summary>
@@ -284,14 +309,18 @@
         /// <param name="exceptionFactory">A function creating the exceptional value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<TResult, TException>> FlatMapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Task<Option<TResult>>> mapping, Func<TException> exceptionFactory, bool executeOnCapturedContext = false)
+        public static Task<Option<TResult, TException>> FlatMapAsync<T, TException, TResult>(this Task<Option<T, TException>> optionTask, Func<T, Task<Option<TResult>>> mapping, Func<TException> exceptionFactory, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
             ArgumentNullException.ThrowIfNull(exceptionFactory);
+            return Core(optionTask, mapping, exceptionFactory, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return await option.FlatMapAsync(mapping, exceptionFactory).ConfigureAwait(continueOnCapturedContext: false);
+            static async Task<Option<TResult, TException>> Core(Task<Option<T, TException>> optionTask, Func<T, Task<Option<TResult>>> mapping, Func<TException> exceptionFactory, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return await option.FlatMapAsync(mapping, exceptionFactory).ConfigureAwait(continueOnCapturedContext: false);
+            }
         }
 
         /// <summary>
@@ -319,18 +348,14 @@
         {
             ArgumentNullException.ThrowIfNull(predicate);
             ArgumentNullException.ThrowIfNull(exceptionFactory);
+            return option.HasValue ? Core(option, predicate, exceptionFactory) : Task.FromResult(option);
 
-            return option.Match(
-                some: async value =>
-                {
-                    var predicateTask = predicate(value);
-                    TaskGuard.ThrowIfNull(predicateTask, nameof(predicate));
-
-                    var condition = await predicateTask.ConfigureAwait(continueOnCapturedContext: false);
-                    return option.Filter(condition, exceptionFactory);
-                },
-                none: _ => Task.FromResult(option)
-            );
+            static async Task<Option<T, TException>> Core(Option<T, TException> option, Func<T, Task<bool>> predicate, Func<TException> exceptionFactory)
+            {
+                var predicateTask = TaskGuard.NotNull(predicate(option.Value), nameof(predicate));
+                var condition = await predicateTask.ConfigureAwait(continueOnCapturedContext: false);
+                return option.Filter(condition, exceptionFactory);
+            }
         }
 
         /// <summary>
@@ -356,14 +381,18 @@
         /// <param name="exceptionFactory">A function creating the exceptional value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TException>> FilterAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<T, bool> predicate, Func<TException> exceptionFactory, bool executeOnCapturedContext = false)
+        public static Task<Option<T, TException>> FilterAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<T, bool> predicate, Func<TException> exceptionFactory, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(predicate);
             ArgumentNullException.ThrowIfNull(exceptionFactory);
+            return Core(optionTask, predicate, exceptionFactory, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return option.Filter(predicate, exceptionFactory);
+            static async Task<Option<T, TException>> Core(Task<Option<T, TException>> optionTask, Func<T, bool> predicate, Func<TException> exceptionFactory, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return option.Filter(predicate, exceptionFactory);
+            }
         }
 
         /// <summary>
@@ -389,14 +418,18 @@
         /// <param name="exceptionFactory">A function creating the exceptional value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TException>> FilterAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<T, Task<bool>> predicate, Func<TException> exceptionFactory, bool executeOnCapturedContext = false)
+        public static Task<Option<T, TException>> FilterAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<T, Task<bool>> predicate, Func<TException> exceptionFactory, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(predicate);
             ArgumentNullException.ThrowIfNull(exceptionFactory);
+            return Core(optionTask, predicate, exceptionFactory, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return await option.FilterAsync(predicate, exceptionFactory).ConfigureAwait(continueOnCapturedContext: false);
+            static async Task<Option<T, TException>> Core(Task<Option<T, TException>> optionTask, Func<T, Task<bool>> predicate, Func<TException> exceptionFactory, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return await option.FilterAsync(predicate, exceptionFactory).ConfigureAwait(continueOnCapturedContext: false);
+            }
         }
 
         /// <summary>
@@ -433,17 +466,17 @@
         /// <param name="option">The optional.</param>
         /// <param name="alternativeFactory">A function creating the alternative value.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TException>> OrAsync<T, TException>(this Option<T, TException> option, Func<Task<T>> alternativeFactory)
+        public static Task<Option<T, TException>> OrAsync<T, TException>(this Option<T, TException> option, Func<Task<T>> alternativeFactory)
         {
             ArgumentNullException.ThrowIfNull(alternativeFactory);
+            return option.HasValue ? Task.FromResult(option) : Core(alternativeFactory);
 
-            if (option.HasValue) return option;
-
-            var alternativeTask = alternativeFactory();
-            TaskGuard.ThrowIfNull(alternativeTask, nameof(alternativeFactory));
-
-            var alternative = await alternativeTask.ConfigureAwait(continueOnCapturedContext: false);
-            return alternative.Some<T, TException>();
+            static async Task<Option<T, TException>> Core(Func<Task<T>> alternativeFactory)
+            {
+                var alternativeTask = TaskGuard.NotNull(alternativeFactory(), nameof(alternativeFactory));
+                var alternative = await alternativeTask.ConfigureAwait(continueOnCapturedContext: false);
+                return alternative.Some<T, TException>();
+            }
         }
 
         /// <summary>
@@ -455,13 +488,17 @@
         /// <param name="alternativeFactory">A function creating the alternative value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TException>> OrAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<T> alternativeFactory, bool executeOnCapturedContext = false)
+        public static Task<Option<T, TException>> OrAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<T> alternativeFactory, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(alternativeFactory);
+            return Core(optionTask, alternativeFactory, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return option.Or(alternativeFactory);
+            static async Task<Option<T, TException>> Core(Task<Option<T, TException>> optionTask, Func<T> alternativeFactory, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return option.Or(alternativeFactory);
+            }
         }
 
         /// <summary>
@@ -473,13 +510,17 @@
         /// <param name="alternativeFactory">A function creating the alternative value.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TException>> OrAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<Task<T>> alternativeFactory, bool executeOnCapturedContext = false)
+        public static Task<Option<T, TException>> OrAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<Task<T>> alternativeFactory, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(alternativeFactory);
+            return Core(optionTask, alternativeFactory, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return await option.OrAsync(alternativeFactory).ConfigureAwait(continueOnCapturedContext: false);
+            static async Task<Option<T, TException>> Core(Task<Option<T, TException>> optionTask, Func<Task<T>> alternativeFactory, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return await option.OrAsync(alternativeFactory).ConfigureAwait(continueOnCapturedContext: false);
+            }
         }
 
         /// <summary>
@@ -490,16 +531,16 @@
         /// <param name="option">The optional.</param>
         /// <param name="alternativeOptionFactory">A function creating the alternative optional.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TException>> ElseAsync<T, TException>(this Option<T, TException> option, Func<Task<Option<T, TException>>> alternativeOptionFactory)
+        public static Task<Option<T, TException>> ElseAsync<T, TException>(this Option<T, TException> option, Func<Task<Option<T, TException>>> alternativeOptionFactory)
         {
             ArgumentNullException.ThrowIfNull(alternativeOptionFactory);
+            return option.HasValue ? Task.FromResult(option) : Core(alternativeOptionFactory);
 
-            if (option.HasValue) return option;
-
-            var alternativeOptionTask = alternativeOptionFactory();
-            TaskGuard.ThrowIfNull(alternativeOptionTask, nameof(alternativeOptionFactory));
-
-            return await alternativeOptionTask.ConfigureAwait(continueOnCapturedContext: false);
+            static async Task<Option<T, TException>> Core(Func<Task<Option<T, TException>>> alternativeOptionFactory)
+            {
+                var alternativeOptionTask = TaskGuard.NotNull(alternativeOptionFactory(), nameof(alternativeOptionFactory));
+                return await alternativeOptionTask.ConfigureAwait(continueOnCapturedContext: false);
+            }
         }
 
         /// <summary>
@@ -511,13 +552,17 @@
         /// <param name="alternativeOptionFactory">A function creating the alternative optional.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TException>> ElseAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<Option<T, TException>> alternativeOptionFactory, bool executeOnCapturedContext = false)
+        public static Task<Option<T, TException>> ElseAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<Option<T, TException>> alternativeOptionFactory, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(alternativeOptionFactory);
+            return Core(optionTask, alternativeOptionFactory, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return option.Else(alternativeOptionFactory);
+            static async Task<Option<T, TException>> Core(Task<Option<T, TException>> optionTask, Func<Option<T, TException>> alternativeOptionFactory, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return option.Else(alternativeOptionFactory);
+            }
         }
 
         /// <summary>
@@ -529,13 +574,17 @@
         /// <param name="alternativeOptionFactory">A function creating the alternative optional.</param>
         /// <param name="executeOnCapturedContext">Whether to continue on the captured synchronization context after awaiting <paramref name="optionTask"/>. Defaults to false.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TException>> ElseAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<Task<Option<T, TException>>> alternativeOptionFactory, bool executeOnCapturedContext = false)
+        public static Task<Option<T, TException>> ElseAsync<T, TException>(this Task<Option<T, TException>> optionTask, Func<Task<Option<T, TException>>> alternativeOptionFactory, bool executeOnCapturedContext = false)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(alternativeOptionFactory);
+            return Core(optionTask, alternativeOptionFactory, executeOnCapturedContext);
 
-            var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
-            return await option.ElseAsync(alternativeOptionFactory).ConfigureAwait(continueOnCapturedContext: false);
+            static async Task<Option<T, TException>> Core(Task<Option<T, TException>> optionTask, Func<Task<Option<T, TException>>> alternativeOptionFactory, bool executeOnCapturedContext)
+            {
+                var option = await optionTask.ConfigureAwait(executeOnCapturedContext);
+                return await option.ElseAsync(alternativeOptionFactory).ConfigureAwait(continueOnCapturedContext: false);
+            }
         }
 
         /// <summary>
@@ -545,12 +594,16 @@
         /// <typeparam name="TException">The type of the exceptional value.</typeparam>
         /// <param name="optionTask">A task producing the optional.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T>> WithoutExceptionAsync<T, TException>(this Task<Option<T, TException>> optionTask)
+        public static Task<Option<T>> WithoutExceptionAsync<T, TException>(this Task<Option<T, TException>> optionTask)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
+            return Core(optionTask);
 
-            var option = await optionTask.ConfigureAwait(false);
-            return option.WithoutException();
+            static async Task<Option<T>> Core(Task<Option<T, TException>> optionTask)
+            {
+                var option = await optionTask.ConfigureAwait(continueOnCapturedContext: false);
+                return option.WithoutException();
+            }
         }
 
         /// <summary>
@@ -560,12 +613,16 @@
         /// <typeparam name="TException">The type of the exceptional value.</typeparam>
         /// <param name="optionTask">A task producing the optional.</param>
         /// <returns>A task producing the resulting optional.</returns>
-        public static async Task<Option<T, TException>> FlattenAsync<T, TException>(this Task<Option<Option<T, TException>, TException>> optionTask)
+        public static Task<Option<T, TException>> FlattenAsync<T, TException>(this Task<Option<Option<T, TException>, TException>> optionTask)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
+            return Core(optionTask);
 
-            var option = await optionTask.ConfigureAwait(continueOnCapturedContext: false);
-            return option.Flatten();
+            static async Task<Option<T, TException>> Core(Task<Option<Option<T, TException>, TException>> optionTask)
+            {
+                var option = await optionTask.ConfigureAwait(continueOnCapturedContext: false);
+                return option.Flatten();
+            }
         }
     }
 }
