@@ -14,6 +14,7 @@ dotnet test --solution Tegl.Optional.slnx -c Release -- --coverage --coverage-ou
 dotnet format Tegl.Optional.slnx                      # also adds the UTF-8 BOM .cs files require
 python3 -I eng/update-public-api.py                   # after any public API change (else RS0016/RS0017)
 eng/apicompat.sh                                      # binary compat vs Optional 4.0.0 (CI gate); --update-suppressions to accept a documented break
+dotnet run -c Release --project bench/Tegl.Optional.Benchmarks -- --filter '*'   # vs Optional 4.0.0; results in docs/benchmarks.md
 ```
 
 ## Rules that are not obvious from the code
