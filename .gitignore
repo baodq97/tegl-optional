@@ -268,3 +268,6 @@ tools/*
 # Test and benchmark output
 TestResults/
 BenchmarkDotNet.Artifacts/
+
+# Claude Code personal settings
+.claude/settings.local.json
