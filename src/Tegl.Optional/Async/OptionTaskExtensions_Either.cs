@@ -24,7 +24,7 @@ namespace Tegl.Optional.Async
             return option.Map(mapping).Match(
                 some: async valueTask =>
                 {
-                    if (valueTask == null) throw new InvalidOperationException($"{nameof(mapping)} must not return a null task.");
+                    TaskGuard.ThrowIfNull(valueTask, nameof(mapping));
                     var value = await valueTask.ConfigureAwait(continueOnCapturedContext: false);
                     return value.Some<TResult, TException>();
                 },
@@ -85,7 +85,7 @@ namespace Tegl.Optional.Async
                 some: value => Task.FromResult(Option.Some<T, TExceptionResult>(value)),
                 none: async exceptionTask =>
                 {
-                    if (exceptionTask == null) throw new InvalidOperationException($"{nameof(mapping)} must not return a null task.");
+                    TaskGuard.ThrowIfNull(exceptionTask, nameof(mapping));
                     var exception = await exceptionTask.ConfigureAwait(continueOnCapturedContext: false);
                     return Option.None<T, TExceptionResult>(exception);
                 }
@@ -146,7 +146,7 @@ namespace Tegl.Optional.Async
             return option.Map(mapping).Match(
                 some: resultOptionTask =>
                 {
-                    if (resultOptionTask == null) throw new InvalidOperationException($"{nameof(mapping)} must not return a null task.");
+                    TaskGuard.ThrowIfNull(resultOptionTask, nameof(mapping));
                     return resultOptionTask;
                 },
                 none: exception => Task.FromResult(Option.None<TResult, TException>(exception))
@@ -221,7 +221,7 @@ namespace Tegl.Optional.Async
 
             return option.FlatMapAsync(async value =>
             {
-                var resultOptionTask = mapping(value) ?? throw new InvalidOperationException($"{nameof(mapping)} must not return a null task.");
+                var resultOptionTask = TaskGuard.NotNull(mapping(value), nameof(mapping));
                 var resultOption = await (resultOptionTask).ConfigureAwait(false);
                 return resultOption.WithException(exceptionFactory);
             });
@@ -327,7 +327,7 @@ namespace Tegl.Optional.Async
                 some: async value =>
                 {
                     var predicateTask = predicate(value);
-                    if (predicateTask == null) throw new InvalidOperationException($"{nameof(predicate)} must not return a null task.");
+                    TaskGuard.ThrowIfNull(predicateTask, nameof(predicate));
 
                     var condition = await predicateTask.ConfigureAwait(continueOnCapturedContext: false);
                     return option.Filter(condition, exceptionFactory);
@@ -443,7 +443,7 @@ namespace Tegl.Optional.Async
             if (option.HasValue) return option;
 
             var alternativeTask = alternativeFactory();
-            if (alternativeTask == null) throw new InvalidOperationException($"{nameof(alternativeFactory)} must not return a null task.");
+            TaskGuard.ThrowIfNull(alternativeTask, nameof(alternativeFactory));
 
             var alternative = await alternativeTask.ConfigureAwait(continueOnCapturedContext: false);
             return alternative.Some<T, TException>();
@@ -500,7 +500,7 @@ namespace Tegl.Optional.Async
             if (option.HasValue) return option;
 
             var alternativeOptionTask = alternativeOptionFactory();
-            if (alternativeOptionTask == null) throw new InvalidOperationException($"{nameof(alternativeOptionFactory)} must not return a null task.");
+            TaskGuard.ThrowIfNull(alternativeOptionTask, nameof(alternativeOptionFactory));
 
             return await alternativeOptionTask.ConfigureAwait(continueOnCapturedContext: false);
         }

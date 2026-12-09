@@ -90,9 +90,15 @@ namespace Tegl.Optional.Collections
                 return readOnlyDictionary.TryGetValue(key, out var value) ? Option.Some(value) : Option.None<TValue>();
             }
 
-            return source
-                .FirstOrNone(pair => EqualityComparer<TKey>.Default.Equals(pair.Key, key))
-                .Map(pair => pair.Value);
+            foreach (var pair in source)
+            {
+                if (EqualityComparer<TKey>.Default.Equals(pair.Key, key))
+                {
+                    return Option.Some(pair.Value);
+                }
+            }
+
+            return Option.None<TValue>();
         }
 
         /// <summary>

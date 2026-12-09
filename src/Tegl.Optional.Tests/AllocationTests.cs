@@ -1,6 +1,8 @@
 ﻿using System;
-using System.Diagnostics;
+using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Tegl.Optional.Collections;
+using Tegl.Optional.Linq;
 
 namespace Tegl.Optional.Tests
 {
@@ -11,27 +13,14 @@ namespace Tegl.Optional.Tests
         private static readonly Func<int, bool> Even = x => x % 2 == 0;
         private static readonly Func<int, Option<int>> Half = x => Option.Some(x / 2);
         private static readonly Func<int, Option<int, string>> CheckedHalf = x => Option.Some<int, string>(x / 2);
+        private static readonly Func<int, int, int> Add = (x, y) => x + y;
+        private static readonly Func<int, Option<int, string>> CheckedSome = x => Option.Some<int, string>(x);
         private static readonly Func<string, int> ErrorLength = x => x.Length; // must not allocate itself
-
-        // Measures once the JIT has optimized the code: unoptimized (Tier-0) code may box temporarily.
-        private static long AllocatedBytes(Action action)
-        {
-            var stopwatch = Stopwatch.StartNew();
-            long allocated;
-            do
-            {
-                var before = GC.GetAllocatedBytesForCurrentThread();
-                action();
-                allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            }
-            while (allocated != 0 && stopwatch.ElapsedMilliseconds < 5000);
-            return allocated;
-        }
 
         [TestMethod]
         public void Maybe_Combinators_DoNotAllocate()
         {
-            Assert.AreEqual(0L, AllocatedBytes(() =>
+            Assert.AreEqual(0L, Allocations.AllocatedBytes(() =>
             {
                 long sum = 0;
                 for (var i = 0; i < 1000; i++)
@@ -51,7 +40,7 @@ namespace Tegl.Optional.Tests
         [TestMethod]
         public void Either_Combinators_DoNotAllocate()
         {
-            Assert.AreEqual(0L, AllocatedBytes(() =>
+            Assert.AreEqual(0L, Allocations.AllocatedBytes(() =>
             {
                 long sum = 0;
                 for (var i = 0; i < 1000; i++)
@@ -64,6 +53,22 @@ namespace Tegl.Optional.Tests
                     {
                         sum += value;
                     }
+                }
+                GC.KeepAlive(sum);
+            }));
+        }
+
+        [TestMethod]
+        public void Linq_DoNotAllocate()
+        {
+            Assert.AreEqual(0L, Allocations.AllocatedBytes(() =>
+            {
+                long sum = 0;
+                for (var i = 0; i < 1000; i++)
+                {
+                    var option = i % 3 == 0 ? Option.None<int>() : Option.Some(i);
+                    sum += option.SelectMany(Half, Add).ValueOr(0);
+                    sum += option.WithException("error").SelectMany(CheckedSome, Add).ValueOr(0);
                 }
                 GC.KeepAlive(sum);
             }));

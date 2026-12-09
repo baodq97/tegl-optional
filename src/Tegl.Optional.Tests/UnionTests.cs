@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using System.Globalization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -154,18 +153,7 @@ namespace Tegl.Optional.Tests
                 return sum;
             }
 
-            // Measure once the JIT has optimized the loop: unoptimized code may box temporarily.
-            var stopwatch = Stopwatch.StartNew();
-            long allocated;
-            do
-            {
-                var before = GC.GetAllocatedBytesForCurrentThread();
-                Run();
-                allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            }
-            while (allocated != 0 && stopwatch.ElapsedMilliseconds < 5000);
-
-            Assert.AreEqual(0L, allocated);
+            Assert.AreEqual(0L, Allocations.AllocatedBytes(() => GC.KeepAlive(Run())));
         }
     }
 }

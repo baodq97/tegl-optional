@@ -52,7 +52,11 @@ namespace Tegl.Optional.Linq
         {
             ArgumentNullException.ThrowIfNull(collectionSelector);
             ArgumentNullException.ThrowIfNull(resultSelector);
-            return source.FlatMap(src => collectionSelector(src).Map(elem => resultSelector(src, elem)));
+            if (!source.HasValue) return Option.None<TResult>();
+            var collection = collectionSelector(source.Value);
+            return collection.HasValue
+                ? Option.Some(resultSelector(source.Value, collection.Value))
+                : Option.None<TResult>();
         }
 
         /// <summary>
@@ -118,7 +122,11 @@ namespace Tegl.Optional.Linq
         {
             ArgumentNullException.ThrowIfNull(collectionSelector);
             ArgumentNullException.ThrowIfNull(resultSelector);
-            return source.FlatMap(src => collectionSelector(src).Map(elem => resultSelector(src, elem)));
+            if (!source.HasValue) return Option.None<TResult, TException>(source.Exception);
+            var collection = collectionSelector(source.Value);
+            return collection.HasValue
+                ? Option.Some<TResult, TException>(resultSelector(source.Value, collection.Value))
+                : Option.None<TResult, TException>(collection.Exception);
         }
     }
 }
