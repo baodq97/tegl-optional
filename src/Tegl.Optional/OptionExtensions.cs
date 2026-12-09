@@ -3,7 +3,7 @@
     /// <summary>
     /// Extension methods for creating and transforming optionals.
     /// </summary>
-    public static class OptionExtensions
+    public static partial class OptionExtensions
     {
         /// <summary>
         /// Wraps an existing value in an Option&lt;T&gt; instance.
