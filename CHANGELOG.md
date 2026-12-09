@@ -33,7 +33,8 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
 - `Tap` and `TapNone` (`TapException` on `Option<T, TException>`): run a side effect and return the option
   unchanged. `TapAsync`, `TapNoneAsync` and `TapExceptionAsync` in `Tegl.Optional.Async` take asynchronous
   actions on options and actions or asynchronous actions on tasks. Passing a Task-returning lambda to `Tap` is a
-  compile error (it would not be awaited), pointing to `TapAsync`.
+  compile error (it would not be awaited), pointing to `TapAsync`; a `ValueTask`-returning lambda is not caught
+  (analyzer CA2012 reports it).
 - `Sequence` and `Traverse` in `Tegl.Optional.Collections`: combine options into one option of an
   `IReadOnlyList<T>`, or the first empty or exceptional option, without enumerating the rest. `TraverseAsync`
   awaits the selector one element at a time and stops at the first failure.

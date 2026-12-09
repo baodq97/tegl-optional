@@ -488,6 +488,10 @@ namespace Tegl.Optional
         /// </summary>
         /// <param name="some">The action to execute if the value is present.</param>
         /// <returns>This optional.</returns>
+        /// <remarks>
+        /// A lambda returning a <see cref="Task"/> is a compile error here (use <c>TapAsync</c>), but one returning a
+        /// <see cref="ValueTask"/> binds to this overload and is not awaited; analyzer CA2012 reports it.
+        /// </remarks>
         public Option<T, TException> Tap(Action<T> some)
         {
             ArgumentNullException.ThrowIfNull(some);

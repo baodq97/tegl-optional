@@ -662,7 +662,7 @@ Option<IReadOnlyList<Copy>, Refusal> saved = await recipients.TraverseAsync(r =>
 
 ### Side effects and lookups in a pipeline
 
-`Tap` runs an action on the value and returns the option unchanged, so a chain does not have to be broken for logging or saving; `TapNone` (`TapException` for `Option<T, TException>`) does the same on the other side. Asynchronous actions go to `TapAsync`, in `Tegl.Optional.Async`; passing an `async` lambda to `Tap` is a compile error rather than a task nobody awaits:
+`Tap` runs an action on the value and returns the option unchanged, so a chain does not have to be broken for logging or saving; `TapNone` (`TapException` for `Option<T, TException>`) does the same on the other side. Asynchronous actions go to `TapAsync`, in `Tegl.Optional.Async`; passing an `async` lambda to `Tap` is a compile error rather than a task nobody awaits. A lambda returning a `ValueTask` is not caught (it binds to the `Action` overloads, of `Tap` and of `TapAsync` on a task, and is dropped); enable analyzer [CA2012](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2012), for example with `<AnalysisMode>Recommended</AnalysisMode>`, to have it reported:
 
 ```csharp
 var order = await LoadOrderAsync(id)                  // Task<Option<Order, Refusal>>
