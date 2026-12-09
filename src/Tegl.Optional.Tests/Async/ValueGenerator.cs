@@ -4,7 +4,8 @@
     {
         public static async Task<T> DelayedValue<T>(T value)
         {
-            await Task.Delay(1).ConfigureAwait(false);
+            // Long enough for a test to build its whole continuation chain before the value is produced.
+            await Task.Delay(100).ConfigureAwait(false);
             return value;
         }
 
