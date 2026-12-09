@@ -10,6 +10,11 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
+  <!-- Normalized source paths in PDBs and SourceLink metadata for CI builds -->
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
   <!-- Package metadata shared by all packages in this repository -->
   <PropertyGroup>
     <Authors>Bao Do; Nils Lück</Authors>
