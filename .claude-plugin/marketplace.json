@@ -1,0 +1,17 @@
+{
+  "name": "tegl-optional",
+  "owner": {
+    "name": "Bao Do",
+    "url": "https://github.com/baodq97"
+  },
+  "metadata": {
+    "description": "Claude Code plugins for Tegl.Optional, the option and result type for .NET."
+  },
+  "plugins": [
+    {
+      "name": "tegl-optional",
+      "source": "./plugins/tegl-optional",
+      "description": "Write, refactor and migrate C# that uses Tegl.Optional: union conversions, composition, Catch at I/O boundaries, Combine, and migration from Optional 4.0."
+    }
+  ]
+}

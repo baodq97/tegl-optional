@@ -44,6 +44,12 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match the package version:"; ls artifacts/release; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - name: Check that the Claude Code plugin version matches the tag
+        run: |
+          plugin="$(jq -r .version plugins/tegl-optional/.claude-plugin/plugin.json)"
+          test "$plugin" = "${GITHUB_REF_NAME#v}" || {
+            echo "::error::plugins/tegl-optional/.claude-plugin/plugin.json has version $plugin, the tag is $GITHUB_REF_NAME"; exit 1; }
+
       - name: Zip the assembly for direct reference
         run: |
           cd src/Tegl.Optional/bin/Release/net11.0

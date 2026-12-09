@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: idioms
+description: Clean up pxp-style code - explicit type arguments, Where(HasValue).Select(ValueOrFailure), hand-written null checks.
+context:
+  scaffold_script: fixture.sh

@@ -793,6 +793,34 @@ public static class OptionQueryableExtensions
 
 Primary-key lookups use `await db.Orders.FindAsync(id).SomeNotNullAsync()`. Checked with EF Core 11 and SQLite. A query that ends inside a helper method such as the one above is not precompiled, so it does not run under EF Core's experimental NativeAOT support.
 
+## AI coding agents
+
+A [Claude Code](https://code.claude.com) skill teaches an agent the Tegl.Optional 5 idioms that models trained on
+Optional 4.0 get wrong:
+- the namespaces;
+- union conversions;
+- `Catch` at I/O boundaries;
+- `Combine`;
+- the async error rules;
+- the migration.
+
+Install it from this repository:
+
+```bash
+claude plugin marketplace add baodq97/tegl-optional
+claude plugin install tegl-optional@tegl-optional
+```
+
+The NuGet package also contains the skill, at `skills/tegl-optional/SKILL.md`. Agents that follow the .NET package
+skills convention can read it from there. To make sure an agent uses it, add one line to the project's `CLAUDE.md`
+or `AGENTS.md`:
+
+```text
+This project uses Tegl.Optional 5 (not Optional 4.0). Use the tegl-optional skill when writing or changing code that uses options.
+```
+
+See [plugins/tegl-optional](plugins/tegl-optional/README.md) for details and the eval suite.
+
 ## License and credits
 
 MIT, see [LICENSE](LICENSE). Tegl.Optional is based on [Optional](https://github.com/nlkl/Optional),
