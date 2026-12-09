@@ -6,6 +6,8 @@
     <Deterministic>true</Deterministic>
     <AnalysisLevel>latest-all</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Reproducible restores: packages.lock.json is committed; CI restores with RestoreLockedMode=true. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
   <!-- Package metadata shared by all packages in this repository -->
