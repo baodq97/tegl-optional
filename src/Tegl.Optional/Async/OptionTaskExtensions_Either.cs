@@ -223,7 +223,7 @@ namespace Tegl.Optional.Async
             {
                 var resultOptionTask = mapping(value) ?? throw new InvalidOperationException($"{nameof(mapping)} must not return a null task.");
                 var resultOption = await (resultOptionTask).ConfigureAwait(false);
-                return resultOption.WithException(exceptionFactory());
+                return resultOption.WithException(exceptionFactory);
             });
         }
 

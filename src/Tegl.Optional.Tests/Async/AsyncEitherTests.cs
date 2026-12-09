@@ -19,6 +19,21 @@ namespace Tegl.Optional.Async.Tests
         }
 
         [TestMethod]
+        public async Task AsyncEither_FlatMapAsync_ExceptionFactoryIsLazy()
+        {
+            var calls = 0;
+            string Factory() => $"error {++calls}";
+            Task<Option<int>> Half(int v) => Task.FromResult(v % 2 == 0 ? Option.Some(v / 2) : Option.None<int>());
+
+            Assert.AreEqual(Option.Some<int, string>(1), await Option.Some<int, string>(2).FlatMapAsync(Half, Factory).ConfigureAwait(false));
+            Assert.AreEqual(Option.Some<int, string>(1), await Task.FromResult(Option.Some<int, string>(2)).FlatMapAsync(Half, Factory).ConfigureAwait(false));
+            Assert.AreEqual(0, calls);
+
+            Assert.AreEqual(Option.None<int, string>("error 1"), await Option.Some<int, string>(3).FlatMapAsync(Half, Factory).ConfigureAwait(false));
+            Assert.AreEqual(1, calls);
+        }
+
+        [TestMethod]
         public async Task AsyncEither_MapExceptionAsync()
         {
             Task<int> Length(string e) => Task.FromResult(e.Length);
