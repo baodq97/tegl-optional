@@ -128,6 +128,43 @@ namespace Tegl.Optional.Tests
         }
 
         [TestMethod]
+        public async Task CombineAsync_FaultsAreInTupleOrderWhateverOrderTheyHappen()
+        {
+            // Synchronous continuations make the completion order exact: the last task faults first. Task.WhenAll on
+            // tasks of different types records faults in completion order (.NET 9+), which used to leak through.
+            var fault2 = new InvalidOperationException("second");
+            var fault3 = new FormatException("third");
+            var task2 = new TaskCompletionSource<Option<string, string>>();
+            var task3 = new TaskCompletionSource<Option<double, string>>();
+            var combined = (Task.FromResult(One), task2.Task, task3.Task).CombineAsync(Join3);
+
+            task3.SetException(fault3);
+            task2.SetException(fault2);
+            await Task.WhenAny(combined).ConfigureAwait(false);
+
+            CollectionAssert.AreEqual(new Exception[] { fault2, fault3 }, combined.Exception!.InnerExceptions.ToArray());
+        }
+
+        [TestMethod]
+        public async Task CombineAsync_TheFirstCanceledTaskInTupleOrderGivesTheToken()
+        {
+            using var first = new CancellationTokenSource();
+            using var second = new CancellationTokenSource();
+            await first.CancelAsync().ConfigureAwait(false);
+            await second.CancelAsync().ConfigureAwait(false);
+            var task1 = new TaskCompletionSource<Option<int, string>>();
+            var task2 = new TaskCompletionSource<Option<string, string>>();
+            var combined = (task1.Task, task2.Task).CombineAsync(Join2);
+
+            task2.SetCanceled(second.Token);
+            task1.SetCanceled(first.Token);
+            await Task.WhenAny(combined).ConfigureAwait(false);
+
+            var exception = await Assert.ThrowsExactlyAsync<TaskCanceledException>(() => combined).ConfigureAwait(false);
+            Assert.AreEqual(first.Token, exception.CancellationToken);
+        }
+
+        [TestMethod]
         public async Task CombineAsync_ACancellationWinsOverAnExceptionalValueAndLosesToAFault()
         {
             using var cts = new CancellationTokenSource();
