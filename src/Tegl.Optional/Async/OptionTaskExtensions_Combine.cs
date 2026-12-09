@@ -135,7 +135,8 @@
 
                 if (all.IsCanceled)
                 {
-                    completion.SetCanceled();
+                    // Keep the canceled input's token, as awaiting it would (Task.WhenAll carries it over).
+                    completion.SetCanceled(new TaskCanceledException(all).CancellationToken);
                     return;
                 }
 

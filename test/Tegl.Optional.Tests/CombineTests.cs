@@ -130,13 +130,19 @@ namespace Tegl.Optional.Tests
         [TestMethod]
         public async Task CombineAsync_ACancellationWinsOverAnExceptionalValueAndLosesToAFault()
         {
-            var canceled = Task.FromCanceled<Option<string, string>>(new CancellationToken(canceled: true));
+            using var cts = new CancellationTokenSource();
+            await cts.CancelAsync().ConfigureAwait(false);
+            var canceled = Task.FromCanceled<Option<string, string>>(cts.Token);
             var faulted = Task.FromException<Option<double, string>>(new FormatException());
             var error = Task.FromResult(Option.None<int, string>("e"));
 
             var cancelTask = (error, canceled).CombineAsync(Join2);
             await Task.WhenAny(cancelTask).ConfigureAwait(false);
             Assert.IsTrue(cancelTask.IsCanceled);
+
+            // The input's token is kept, so `catch (OperationCanceledException e) when (e.CancellationToken == token)` works.
+            var thrown = await Assert.ThrowsExactlyAsync<TaskCanceledException>(() => cancelTask).ConfigureAwait(false);
+            Assert.AreEqual(cts.Token, thrown.CancellationToken);
 
             var faultTask = (error, canceled, faulted).CombineAsync(Join3);
             await Task.WhenAny(faultTask).ConfigureAwait(false);
@@ -223,13 +229,16 @@ namespace Tegl.Optional.Tests
         }
 
         [TestMethod]
-        public void Partition_ArraysGetExactSizeArrays()
+        public void Partition_ArraysAndListsGetExactSizeArrays()
         {
             Option<int, string>[] options = [1, "a", 2];
-            var (values, exceptions) = new List<Option<int, string>>(options).Partition();
-            Assert.IsInstanceOfType<int[]>(values);
-            Assert.IsInstanceOfType<string[]>(exceptions);
-            Assert.AreEqual(2, ((int[])values).Length);
+            foreach (var source in new IEnumerable<Option<int, string>>[] { options, new List<Option<int, string>>(options) })
+            {
+                var (values, exceptions) = source.Partition();
+                Assert.IsInstanceOfType<int[]>(values);
+                Assert.IsInstanceOfType<string[]>(exceptions);
+                Assert.AreEqual(2, ((int[])values).Length);
+            }
         }
 
         [TestMethod]
