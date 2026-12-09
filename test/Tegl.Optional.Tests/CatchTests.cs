@@ -45,6 +45,14 @@ namespace Tegl.Optional.Tests
         }
 
         [TestMethod]
+        public void Catch_AWrappedCancellationIsAnOrdinaryException()
+        {
+            // Documented: only the exception itself is checked. Blocking on a canceled task throws AggregateException.
+            var canceled = Task.FromCanceled<int>(new CancellationToken(canceled: true));
+            Assert.AreEqual(Option.None<int, string>("AggregateException"), Option.Catch(() => canceled.Result, (Exception ex) => ex.GetType().Name));
+        }
+
+        [TestMethod]
         public void Catch_MapperExceptionsEscape()
         {
             var bug = new InvalidOperationException("mapper bug");

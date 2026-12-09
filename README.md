@@ -585,7 +585,7 @@ exceptional value; the type comes from the mapper's parameter, so no type argume
 var fees = await Option.CatchAsync(
     ct => http.GetFromJsonAsync<Fee[]>(url, ct),
     (HttpRequestException ex) => new Error("Fees.Unavailable"),
-    cancellationToken);                                    // Option<Fee[], Error>
+    cancellationToken);                                    // Option<Fee[]?, Error>: a JSON null body is Some(null)
 
 var port = Option.Catch(() => int.Parse(text, CultureInfo.InvariantCulture), (FormatException ex) => "not a number");
 ```
@@ -604,7 +604,9 @@ var response = await Option.CatchWhenAsync(ct => client.SendAsync(request, ct), 
 
 - **Only what you name is caught.** Anything else propagates (synchronously) or faults the task, unchanged.
 - **Cancellation is never caught**, even with `Exception` as the type: an `OperationCanceledException` propagates
-  or cancels the task. If the token is already canceled, the operation is not invoked. An `HttpClient` timeout is
+  or cancels the task. If the token is already canceled, the operation is not invoked. Only the exception itself is
+  checked: a cancellation wrapped in another exception (the `AggregateException` from `task.Result` or `Wait()`)
+  is an ordinary exception, so await tasks instead of blocking on them. An `HttpClient` timeout is
   an `OperationCanceledException` too; to treat it as an error, translate it inside the operation:
 
   ```csharp
@@ -619,6 +621,8 @@ var response = await Option.CatchWhenAsync(ct => client.SendAsync(request, ct), 
 - **Map to an error you can show.** Prefer a code and safe text to `ex.Message`, which can leak details;
   `(HttpRequestException ex) => ex` keeps the exception itself if you need it.
 - The async versions follow the error contract above, and complete synchronously when the operation's task has.
+  The mapper and classifier then run on the caller's thread; after a pending task, on any thread (the
+  synchronization context is not captured), so keep them free of UI work.
 
 ### Interop between `Option<T>` and `Option<T, TException>`
 

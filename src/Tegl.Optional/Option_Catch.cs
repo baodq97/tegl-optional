@@ -10,6 +10,10 @@ namespace Tegl.Optional
         /// Any other exception propagates, and an <see cref="OperationCanceledException"/> is never caught,
         /// even when <typeparamref name="TCaught"/> is <see cref="Exception"/>.
         /// </summary>
+        /// <remarks>
+        /// Only the exception itself is checked: a cancellation wrapped in another exception (such as the
+        /// <see cref="AggregateException"/> thrown by <see cref="Task{TResult}.Result"/>) is an ordinary exception.
+        /// </remarks>
         /// <typeparam name="T">The type of the operation's result.</typeparam>
         /// <typeparam name="TCaught">The type of the exceptions to catch; derived types are caught too.</typeparam>
         /// <typeparam name="TException">The type of the exceptional value.</typeparam>
@@ -42,6 +46,10 @@ namespace Tegl.Optional
         /// Some(error) handles the exception, None rethrows it unchanged.
         /// An <see cref="OperationCanceledException"/> is never passed to the classifier.
         /// </summary>
+        /// <remarks>
+        /// Only the exception itself is checked: a cancellation wrapped in another exception (such as the
+        /// <see cref="AggregateException"/> thrown by <see cref="Task{TResult}.Result"/>) is an ordinary exception.
+        /// </remarks>
         /// <typeparam name="T">The type of the operation's result.</typeparam>
         /// <typeparam name="TException">The type of the exceptional value.</typeparam>
         /// <param name="operation">The operation to run.</param>
@@ -85,7 +93,9 @@ namespace Tegl.Optional
         /// including an operation that throws before returning its task or returns a null task, is reported through
         /// the returned task. If <paramref name="cancellationToken"/> is already canceled, the operation is not invoked.
         /// An <see cref="System.Net.Http.HttpClient"/> timeout is an <see cref="OperationCanceledException"/> too:
-        /// translate it inside the operation to catch it.
+        /// translate it inside the operation to catch it. Only the exception itself is checked: a cancellation wrapped
+        /// in another exception (such as an <see cref="AggregateException"/>) is an ordinary exception.
+        /// The mapper runs on any thread: the synchronization context is not captured.
         /// </remarks>
         /// <typeparam name="T">The type of the operation's result.</typeparam>
         /// <typeparam name="TCaught">The type of the exceptions to catch; derived types are caught too.</typeparam>
@@ -150,6 +160,9 @@ namespace Tegl.Optional
         /// Following the Task-based Asynchronous Pattern, a null argument throws from the call; everything else,
         /// including an operation that throws before returning its task or returns a null task, is reported through
         /// the returned task. If <paramref name="cancellationToken"/> is already canceled, the operation is not invoked.
+        /// Only the exception itself is checked: a cancellation wrapped in another exception (such as an
+        /// <see cref="AggregateException"/>) is an ordinary exception.
+        /// The classifier runs on any thread: the synchronization context is not captured.
         /// </remarks>
         /// <typeparam name="T">The type of the operation's result.</typeparam>
         /// <typeparam name="TException">The type of the exceptional value.</typeparam>

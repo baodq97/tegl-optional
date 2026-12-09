@@ -45,7 +45,8 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
 - `Option.Catch` and `Option.CatchAsync`: run an operation and turn the exceptions of a named type into an
   exceptional value through a mapper, `(HttpRequestException ex) => error`. `CatchWhen` and `CatchWhenAsync` take
   a classifier for several types: it returns the exceptional value, or `None` to rethrow. Other exceptions
-  propagate unchanged, an `OperationCanceledException` is never caught, and the async versions take a
+  propagate unchanged, an `OperationCanceledException` is never caught (unless wrapped, as in an
+  `AggregateException` from `Task.Result`), and the async versions take a
   `CancellationToken` that they pass to the operation (an already canceled token skips it).
 
 ### Documented
