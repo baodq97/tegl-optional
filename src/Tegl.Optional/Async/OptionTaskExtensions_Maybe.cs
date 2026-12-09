@@ -13,8 +13,11 @@
     [SuppressMessage("ApiDesign", "RS0027:API with optional parameter(s) should have the most parameters amongst its public overloads", Justification = "See RS0026: the optional parameter is the same trailing flag on every Task-receiver overload.")]
     public static partial class OptionTaskExtensions
     {
-        // Each method validates its arguments synchronously, then returns a static local async `Core`, so that delegate
-        // calls and awaits run inside a state machine and every failure after validation lands in the returned task.
+        // Each method validates its arguments synchronously (usage errors throw), then:
+        // - completes synchronously when it can: a None option, a receiver task that already completed successfully, or a
+        //   delegate task that already completed. Delegates run through TaskGuard, so their failures still end up in the
+        //   returned task. A None result comes from a cached task, and an unchanged option reuses the receiver task.
+        // - otherwise returns a static local async `Core`, which awaits with ConfigureAwait.
 
         /// <summary>
         /// Transforms the value, if present, using an asynchronous function.
@@ -27,11 +30,12 @@
         public static Task<Option<TResult>> MapAsync<T, TResult>(this Option<T> option, Func<T, Task<TResult>> mapping)
         {
             ArgumentNullException.ThrowIfNull(mapping);
-            return option.HasValue ? Core(option.Value, mapping) : Task.FromResult(Option.None<TResult>());
+            if (!option.HasValue) return CompletedTask<TResult>.None;
+            if (!TaskGuard.TryInvokeTask(mapping, option.Value, nameof(mapping), out var resultTask, out var exception)) return TaskGuard.FromException<Option<TResult>>(exception);
+            return TaskGuard.TryGetResult(resultTask, out var result) ? Task.FromResult(result.Some()) : Core(resultTask);
 
-            static async Task<Option<TResult>> Core(T value, Func<T, Task<TResult>> mapping)
+            static async Task<Option<TResult>> Core(Task<TResult> resultTask)
             {
-                var resultTask = TaskGuard.NotNull(mapping(value), nameof(mapping));
                 var result = await resultTask.ConfigureAwait(continueOnCapturedContext: false);
                 return result.Some();
             }
@@ -50,7 +54,9 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
-            return Core(optionTask, mapping, executeOnCapturedContext);
+            return TaskGuard.TryGetResult(optionTask, out var option)
+                ? TaskGuard.RunMaybe(static s => s.option.Map(s.mapping), (option, mapping))
+                : Core(optionTask, mapping, executeOnCapturedContext);
 
             static async Task<Option<TResult>> Core(Task<Option<T>> optionTask, Func<T, TResult> mapping, bool executeOnCapturedContext)
             {
@@ -72,7 +78,7 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
-            return Core(optionTask, mapping, executeOnCapturedContext);
+            return TaskGuard.TryGetResult(optionTask, out var option) ? option.MapAsync(mapping) : Core(optionTask, mapping, executeOnCapturedContext);
 
             static async Task<Option<TResult>> Core(Task<Option<T>> optionTask, Func<T, Task<TResult>> mapping, bool executeOnCapturedContext)
             {
@@ -92,13 +98,10 @@
         public static Task<Option<TResult>> FlatMapAsync<T, TResult>(this Option<T> option, Func<T, Task<Option<TResult>>> mapping)
         {
             ArgumentNullException.ThrowIfNull(mapping);
-            return option.HasValue ? Core(option.Value, mapping) : Task.FromResult(Option.None<TResult>());
-
-            static async Task<Option<TResult>> Core(T value, Func<T, Task<Option<TResult>>> mapping)
-            {
-                var resultOptionTask = TaskGuard.NotNull(mapping(value), nameof(mapping));
-                return await resultOptionTask.ConfigureAwait(continueOnCapturedContext: false);
-            }
+            if (!option.HasValue) return CompletedTask<TResult>.None;
+            return TaskGuard.TryInvokeTask(mapping, option.Value, nameof(mapping), out var resultOptionTask, out var exception)
+                ? resultOptionTask
+                : TaskGuard.FromException<Option<TResult>>(exception);
         }
 
         /// <summary>
@@ -114,7 +117,9 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
-            return Core(optionTask, mapping, executeOnCapturedContext);
+            return TaskGuard.TryGetResult(optionTask, out var option)
+                ? TaskGuard.RunMaybe(static s => s.option.FlatMap(s.mapping), (option, mapping))
+                : Core(optionTask, mapping, executeOnCapturedContext);
 
             static async Task<Option<TResult>> Core(Task<Option<T>> optionTask, Func<T, Option<TResult>> mapping, bool executeOnCapturedContext)
             {
@@ -136,7 +141,7 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
-            return Core(optionTask, mapping, executeOnCapturedContext);
+            return TaskGuard.TryGetResult(optionTask, out var option) ? option.FlatMapAsync(mapping) : Core(optionTask, mapping, executeOnCapturedContext);
 
             static async Task<Option<TResult>> Core(Task<Option<T>> optionTask, Func<T, Task<Option<TResult>>> mapping, bool executeOnCapturedContext)
             {
@@ -157,11 +162,12 @@
         public static Task<Option<TResult>> FlatMapAsync<T, TResult, TException>(this Option<T> option, Func<T, Task<Option<TResult, TException>>> mapping)
         {
             ArgumentNullException.ThrowIfNull(mapping);
-            return option.HasValue ? Core(option.Value, mapping) : Task.FromResult(Option.None<TResult>());
+            if (!option.HasValue) return CompletedTask<TResult>.None;
+            if (!TaskGuard.TryInvokeTask(mapping, option.Value, nameof(mapping), out var resultOptionTask, out var exception)) return TaskGuard.FromException<Option<TResult>>(exception);
+            return TaskGuard.TryGetResult(resultOptionTask, out var resultOption) ? CompletedTask.From(resultOption.WithoutException()) : Core(resultOptionTask);
 
-            static async Task<Option<TResult>> Core(T value, Func<T, Task<Option<TResult, TException>>> mapping)
+            static async Task<Option<TResult>> Core(Task<Option<TResult, TException>> resultOptionTask)
             {
-                var resultOptionTask = TaskGuard.NotNull(mapping(value), nameof(mapping));
                 var resultOption = await resultOptionTask.ConfigureAwait(continueOnCapturedContext: false);
                 return resultOption.WithoutException();
             }
@@ -181,7 +187,9 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
-            return Core(optionTask, mapping, executeOnCapturedContext);
+            return TaskGuard.TryGetResult(optionTask, out var option)
+                ? TaskGuard.RunMaybe(static s => s.option.FlatMap(s.mapping), (option, mapping))
+                : Core(optionTask, mapping, executeOnCapturedContext);
 
             static async Task<Option<TResult>> Core(Task<Option<T>> optionTask, Func<T, Option<TResult, TException>> mapping, bool executeOnCapturedContext)
             {
@@ -204,7 +212,7 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(mapping);
-            return Core(optionTask, mapping, executeOnCapturedContext);
+            return TaskGuard.TryGetResult(optionTask, out var option) ? option.FlatMapAsync(mapping) : Core(optionTask, mapping, executeOnCapturedContext);
 
             static async Task<Option<TResult>> Core(Task<Option<T>> optionTask, Func<T, Task<Option<TResult, TException>>> mapping, bool executeOnCapturedContext)
             {
@@ -223,11 +231,13 @@
         public static Task<Option<T>> FilterAsync<T>(this Option<T> option, Func<T, Task<bool>> predicate)
         {
             ArgumentNullException.ThrowIfNull(predicate);
-            return option.HasValue ? Core(option, predicate) : Task.FromResult(option);
+            if (!option.HasValue) return CompletedTask<T>.None;
+            if (!TaskGuard.TryInvokeTask(predicate, option.Value, nameof(predicate), out var predicateTask, out var exception)) return TaskGuard.FromException<Option<T>>(exception);
+            if (!TaskGuard.TryGetResult(predicateTask, out var condition)) return Core(option, predicateTask);
+            return condition ? Task.FromResult(option) : CompletedTask<T>.None;
 
-            static async Task<Option<T>> Core(Option<T> option, Func<T, Task<bool>> predicate)
+            static async Task<Option<T>> Core(Option<T> option, Task<bool> predicateTask)
             {
-                var predicateTask = TaskGuard.NotNull(predicate(option.Value), nameof(predicate));
                 var condition = await predicateTask.ConfigureAwait(continueOnCapturedContext: false);
                 return option.Filter(condition);
             }
@@ -245,7 +255,10 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(predicate);
-            return Core(optionTask, predicate, executeOnCapturedContext);
+            if (!TaskGuard.TryGetResult(optionTask, out var option)) return Core(optionTask, predicate, executeOnCapturedContext);
+            if (!option.HasValue) return optionTask;
+            if (!TaskGuard.TryInvoke(predicate, option.Value, out var condition, out var exception)) return TaskGuard.FromException<Option<T>>(exception);
+            return condition ? optionTask : CompletedTask<T>.None;
 
             static async Task<Option<T>> Core(Task<Option<T>> optionTask, Func<T, bool> predicate, bool executeOnCapturedContext)
             {
@@ -266,7 +279,7 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(predicate);
-            return Core(optionTask, predicate, executeOnCapturedContext);
+            return TaskGuard.TryGetResult(optionTask, out var option) ? option.FilterAsync(predicate) : Core(optionTask, predicate, executeOnCapturedContext);
 
             static async Task<Option<T>> Core(Task<Option<T>> optionTask, Func<T, Task<bool>> predicate, bool executeOnCapturedContext)
             {
@@ -297,11 +310,12 @@
         public static Task<Option<T>> OrAsync<T>(this Option<T> option, Func<Task<T>> alternativeFactory)
         {
             ArgumentNullException.ThrowIfNull(alternativeFactory);
-            return option.HasValue ? Task.FromResult(option) : Core(alternativeFactory);
+            if (option.HasValue) return Task.FromResult(option);
+            if (!TaskGuard.TryInvokeTask(alternativeFactory, nameof(alternativeFactory), out var alternativeTask, out var exception)) return TaskGuard.FromException<Option<T>>(exception);
+            return TaskGuard.TryGetResult(alternativeTask, out var alternative) ? Task.FromResult(alternative.Some()) : Core(alternativeTask);
 
-            static async Task<Option<T>> Core(Func<Task<T>> alternativeFactory)
+            static async Task<Option<T>> Core(Task<T> alternativeTask)
             {
-                var alternativeTask = TaskGuard.NotNull(alternativeFactory(), nameof(alternativeFactory));
                 var alternative = await alternativeTask.ConfigureAwait(continueOnCapturedContext: false);
                 return alternative.Some();
             }
@@ -319,7 +333,11 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(alternativeFactory);
-            return Core(optionTask, alternativeFactory, executeOnCapturedContext);
+            if (!TaskGuard.TryGetResult(optionTask, out var option)) return Core(optionTask, alternativeFactory, executeOnCapturedContext);
+            if (option.HasValue) return optionTask;
+            return TaskGuard.TryInvoke(alternativeFactory, out var alternative, out var exception)
+                ? Task.FromResult(alternative.Some())
+                : TaskGuard.FromException<Option<T>>(exception);
 
             static async Task<Option<T>> Core(Task<Option<T>> optionTask, Func<T> alternativeFactory, bool executeOnCapturedContext)
             {
@@ -340,7 +358,8 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(alternativeFactory);
-            return Core(optionTask, alternativeFactory, executeOnCapturedContext);
+            if (!TaskGuard.TryGetResult(optionTask, out var option)) return Core(optionTask, alternativeFactory, executeOnCapturedContext);
+            return option.HasValue ? optionTask : option.OrAsync(alternativeFactory);
 
             static async Task<Option<T>> Core(Task<Option<T>> optionTask, Func<Task<T>> alternativeFactory, bool executeOnCapturedContext)
             {
@@ -359,13 +378,10 @@
         public static Task<Option<T>> ElseAsync<T>(this Option<T> option, Func<Task<Option<T>>> alternativeOptionFactory)
         {
             ArgumentNullException.ThrowIfNull(alternativeOptionFactory);
-            return option.HasValue ? Task.FromResult(option) : Core(alternativeOptionFactory);
-
-            static async Task<Option<T>> Core(Func<Task<Option<T>>> alternativeOptionFactory)
-            {
-                var alternativeOptionTask = TaskGuard.NotNull(alternativeOptionFactory(), nameof(alternativeOptionFactory));
-                return await alternativeOptionTask.ConfigureAwait(continueOnCapturedContext: false);
-            }
+            if (option.HasValue) return Task.FromResult(option);
+            return TaskGuard.TryInvokeTask(alternativeOptionFactory, nameof(alternativeOptionFactory), out var alternativeOptionTask, out var exception)
+                ? alternativeOptionTask
+                : TaskGuard.FromException<Option<T>>(exception);
         }
 
         /// <summary>
@@ -380,7 +396,11 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(alternativeOptionFactory);
-            return Core(optionTask, alternativeOptionFactory, executeOnCapturedContext);
+            if (!TaskGuard.TryGetResult(optionTask, out var option)) return Core(optionTask, alternativeOptionFactory, executeOnCapturedContext);
+            if (option.HasValue) return optionTask;
+            return TaskGuard.TryInvoke(alternativeOptionFactory, out var alternativeOption, out var exception)
+                ? CompletedTask.From(alternativeOption)
+                : TaskGuard.FromException<Option<T>>(exception);
 
             static async Task<Option<T>> Core(Task<Option<T>> optionTask, Func<Option<T>> alternativeOptionFactory, bool executeOnCapturedContext)
             {
@@ -401,7 +421,8 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(alternativeOptionFactory);
-            return Core(optionTask, alternativeOptionFactory, executeOnCapturedContext);
+            if (!TaskGuard.TryGetResult(optionTask, out var option)) return Core(optionTask, alternativeOptionFactory, executeOnCapturedContext);
+            return option.HasValue ? optionTask : option.ElseAsync(alternativeOptionFactory);
 
             static async Task<Option<T>> Core(Task<Option<T>> optionTask, Func<Task<Option<T>>> alternativeOptionFactory, bool executeOnCapturedContext)
             {
@@ -434,7 +455,9 @@
         {
             ArgumentNullException.ThrowIfNull(optionTask);
             ArgumentNullException.ThrowIfNull(exceptionFactory);
-            return Core(optionTask, exceptionFactory, executeOnCapturedContext);
+            return TaskGuard.TryGetResult(optionTask, out var option)
+                ? TaskGuard.Run(static s => s.option.WithException(s.exceptionFactory), (option, exceptionFactory))
+                : Core(optionTask, exceptionFactory, executeOnCapturedContext);
 
             static async Task<Option<T, TException>> Core(Task<Option<T>> optionTask, Func<TException> exceptionFactory, bool executeOnCapturedContext)
             {
@@ -452,7 +475,7 @@
         public static Task<Option<T>> FlattenAsync<T>(this Task<Option<Option<T>>> optionTask)
         {
             ArgumentNullException.ThrowIfNull(optionTask);
-            return Core(optionTask);
+            return TaskGuard.TryGetResult(optionTask, out var option) ? CompletedTask.From(option.Flatten()) : Core(optionTask);
 
             static async Task<Option<T>> Core(Task<Option<Option<T>>> optionTask)
             {

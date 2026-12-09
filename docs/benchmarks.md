@@ -47,5 +47,32 @@ BenchmarkDotNet 0.16.0-preview.2, default job. Measured on 2026-12-09 at commit 
 | Foreach | `foreach` over each option | 10× faster, no allocations: `GetEnumerator` returns a struct instead of an iterator object |
 | LinqSelectMany | `SelectMany(selector, resultSelector)` (two `from` clauses) | 14× faster, no allocations (was 163 KB) |
 
+## Async and collection helpers
+
+Same machine and setup, measured on 2026-12-09 with the async fast paths (`feat/async-perf`). Optional 4.0.0
+has no async API, so the async baselines are the same step written by hand with `async`/`await`. Receiver and
+delegate tasks are already completed and cached. The 72 B in every async row is the benchmark method's own task.
+
+| Method                  | Categories   | Mean      | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
+|------------------------ |------------- |----------:|----------:|----------:|------:|----------:|------------:|
+| AsyncFilterHandWritten  | AsyncFilter  | 19.568 us | 1.0555 us | 3.0453 us |  1.00 |   73800 B |       1.000 |
+| AsyncFilter             | AsyncFilter  |  6.999 us | 0.0319 us | 0.0266 us |  0.37 |      72 B |       0.001 |
+|                         |              |           |           |           |       |           |             |
+| AsyncFlatMapHandWritten | AsyncFlatMap | 21.891 us | 0.1108 us | 0.0983 us |  1.00 |   49176 B |       1.000 |
+| AsyncFlatMap            | AsyncFlatMap |  6.646 us | 0.0163 us | 0.0127 us |  0.30 |      72 B |       0.001 |
+|                         |              |           |           |           |       |           |             |
+| AsyncMapHandWritten     | AsyncMap     | 21.980 us | 0.2066 us | 0.1832 us |  1.00 |   49176 B |        1.00 |
+| AsyncMap                | AsyncMap     | 15.687 us | 0.0691 us | 0.0577 us |  0.71 |   49176 B |        1.00 |
+|                         |              |           |           |           |       |           |             |
+| FirstOrNoneLegacy       | FirstOrNone  | 99.395 us | 0.8141 us | 0.7217 us |  1.00 |    4608 B |        1.00 |
+| FirstOrNone             | FirstOrNone  |  9.040 us | 0.0082 us | 0.0064 us |  0.09 |         - |        0.00 |
+
+| Category | What it measures | Result |
+|---|---|---|
+| AsyncFilter | `Task<Option<T>>.FilterAsync(predicate)` | 2.8× faster, no allocations: a kept value returns the receiver task, an empty result the cached None task |
+| AsyncFlatMap | `Option<T>.FlatMapAsync(async mapping)` | 3.3× faster, no allocations: the delegate's task is returned as is |
+| AsyncMap | `Task<Option<T>>.MapAsync(mapping)` | 1.4× faster, same memory: a new value needs a new task (`Task.FromResult`); empty results are free |
+| FirstOrNone | `FirstOrNone(predicate)` on an `int[]` and a `List<int>` of 1,024 | 11× faster, no allocations: arrays and lists are scanned as spans |
+
 BenchmarkDotNet reports "Max: 0.80GHz" for this machine because it reads the minimum scaling frequency; the CPU
 runs at up to 3.6 GHz.

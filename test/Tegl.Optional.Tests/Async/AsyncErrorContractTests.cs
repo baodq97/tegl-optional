@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using System.Threading;
 using Tegl.Optional.Async.Linq;
 
 namespace Tegl.Optional.Async.Tests
@@ -8,7 +7,8 @@ namespace Tegl.Optional.Async.Tests
     // (https://learn.microsoft.com/dotnet/standard/asynchronous-programming-patterns/task-based-asynchronous-pattern-tap#exceptions):
     // usage errors (null arguments) throw from the call; every other error (a throwing delegate, a delegate returning a
     // null task, a faulted or canceled receiver task) is reported through the returned task, even when it completes
-    // synchronously. Each table has one row per public method, so a new overload must be added here.
+    // synchronously. Each table has one row per public method, so a new overload must be added here. Every table runs
+    // with completed tasks (the synchronous fast paths) and with pending tasks (the async paths).
     [TestClass]
     public class AsyncErrorContractTests
     {
@@ -34,33 +34,42 @@ namespace Tegl.Optional.Async.Tests
         }
 
         [TestMethod]
-        public async Task ThrowingDelegates_FaultTheTask()
+        [DataRow(false)]
+        [DataRow(true)]
+        public async Task ThrowingDelegates_FaultTheTask(bool pending)
         {
+            var tasks = new TaskSource(pending);
             var fault = new InvalidOperationException("boom");
-            foreach (var (name, call) in DelegateCases(fault))
+            foreach (var (name, call) in DelegateCases(tasks, fault))
             {
-                var task = await Settle(call).ConfigureAwait(false);
+                var task = await Settle(tasks, call).ConfigureAwait(false);
                 Assert.IsTrue(task.IsFaulted, name);
                 Assert.AreSame(fault, task.Exception!.InnerException, name);
             }
         }
 
         [TestMethod]
-        public async Task CanceledDelegates_CancelTheTask()
+        [DataRow(false)]
+        [DataRow(true)]
+        public async Task CanceledDelegates_CancelTheTask(bool pending)
         {
-            foreach (var (name, call) in DelegateCases(new OperationCanceledException()))
+            var tasks = new TaskSource(pending);
+            foreach (var (name, call) in DelegateCases(tasks, new OperationCanceledException()))
             {
-                var task = await Settle(call).ConfigureAwait(false);
+                var task = await Settle(tasks, call).ConfigureAwait(false);
                 Assert.IsTrue(task.IsCanceled, name);
             }
         }
 
         [TestMethod]
-        public async Task NullTasksFromDelegates_FaultTheTask()
+        [DataRow(false)]
+        [DataRow(true)]
+        public async Task NullTasksFromDelegates_FaultTheTask(bool pending)
         {
-            foreach (var (name, call) in NullTaskCases())
+            var tasks = new TaskSource(pending);
+            foreach (var (name, call) in NullTaskCases(tasks))
             {
-                var task = await Settle(call).ConfigureAwait(false);
+                var task = await Settle(tasks, call).ConfigureAwait(false);
                 Assert.IsTrue(task.IsFaulted, name);
                 Assert.IsInstanceOfType<InvalidOperationException>(task.Exception!.InnerException, name);
                 Assert.EndsWith(" must not return a null task.", task.Exception.InnerException.Message, name);
@@ -68,39 +77,43 @@ namespace Tegl.Optional.Async.Tests
         }
 
         [TestMethod]
-        public async Task FaultedReceivers_FaultTheTask()
+        [DataRow(false)]
+        [DataRow(true)]
+        public async Task FaultedReceivers_FaultTheTask(bool pending)
         {
+            var tasks = new TaskSource(pending);
             var fault = new InvalidOperationException("receiver");
-            foreach (var (name, call) in ReceiverCases(fault))
+            foreach (var (name, call) in ReceiverCases(tasks, fault))
             {
-                var task = await Settle(call).ConfigureAwait(false);
+                var task = await Settle(tasks, call).ConfigureAwait(false);
                 Assert.IsTrue(task.IsFaulted, name);
                 Assert.AreSame(fault, task.Exception!.InnerException, name);
             }
         }
 
         [TestMethod]
-        public async Task CanceledReceivers_CancelTheTask()
+        [DataRow(false)]
+        [DataRow(true)]
+        public async Task CanceledReceivers_CancelTheTask(bool pending)
         {
-            foreach (var (name, call) in ReceiverCases(fault: null))
+            var tasks = new TaskSource(pending);
+            foreach (var (name, call) in ReceiverCases(tasks, fault: null))
             {
-                var task = await Settle(call).ConfigureAwait(false);
+                var task = await Settle(tasks, call).ConfigureAwait(false);
                 Assert.IsTrue(task.IsCanceled, name);
             }
         }
 
         // Calls without catching: a synchronous throw fails the test, because only usage errors may escape the call.
-        private static async Task<Task> Settle(Func<Task> call)
+        // Pending inputs complete only after the call has returned.
+        private static async Task<Task> Settle(TaskSource tasks, Func<Task> call)
         {
-            var task = call();
+            var task = tasks.Start(call);
             await Task.WhenAny(task).ConfigureAwait(false);
             return task;
         }
 
         private static Task<T> NullTask<T>() => null!;
-
-        private static Task<T> Receiver<T>(Exception? fault) =>
-            fault is null ? Task.FromCanceled<T>(new CancellationToken(canceled: true)) : Task.FromException<T>(fault);
 
         private static IEnumerable<(string Name, string ParamName, Func<Task> Call)> NullArgumentCases()
         {
@@ -247,16 +260,17 @@ namespace Tegl.Optional.Async.Tests
         }
 
         // Every delegate a method invokes throws `fault`; the receiver is chosen so that the delegate runs.
-        private static IEnumerable<(string Name, Func<Task> Call)> DelegateCases(Exception fault)
+        // Receivers and valid delegate tasks come from `tasks`, fresh for each row.
+        private static IEnumerable<(string Name, Func<Task> Call)> DelegateCases(TaskSource tasks, Exception fault)
         {
             Option<int> some = 1;
             var none = Option.None<int>();
-            var someTask = Task.FromResult(some);
-            var noneTask = Task.FromResult(none);
             var eSome = Option.Some<int, string>(1);
             var eNone = Option.None<int, string>("e");
-            var eSomeTask = Task.FromResult(eSome);
-            var eNoneTask = Task.FromResult(eNone);
+            Task<Option<int>> SomeTask() => tasks.Of(some);
+            Task<Option<int>> NoneTask() => tasks.Of(none);
+            Task<Option<int, string>> ESomeTask() => tasks.Of(eSome);
+            Task<Option<int, string>> ENoneTask() => tasks.Of(eNone);
 
             Func<int, int> map = _ => throw fault;
             Func<int, Task<int>> mapAsync = _ => throw fault;
@@ -279,89 +293,89 @@ namespace Tegl.Optional.Async.Tests
 
             // Valid delegates that lead to a throwing factory or result selector.
             Func<int, Option<int>> toNone = _ => Option.None<int>();
-            Func<int, Task<Option<int>>> toNoneAsync = _ => Task.FromResult(Option.None<int>());
+            Func<int, Task<Option<int>>> toNoneAsync = _ => tasks.Of(Option.None<int>());
             Func<int, bool> rejects = _ => false;
-            Func<int, Task<bool>> rejectsAsync = _ => Task.FromResult(false);
-            Func<int, Task<Option<int>>> keep = x => Task.FromResult(Option.Some(x));
-            Func<int, Task<Option<int, string>>> eKeep = x => Task.FromResult(Option.Some<int, string>(x));
+            Func<int, Task<bool>> rejectsAsync = _ => tasks.Of(false);
+            Func<int, Task<Option<int>>> keep = x => tasks.Of(Option.Some(x));
+            Func<int, Task<Option<int, string>>> eKeep = x => tasks.Of(Option.Some<int, string>(x));
 
             yield return ("Maybe Option.MapAsync", () => some.MapAsync(mapAsync));
-            yield return ("Maybe Task.MapAsync(sync)", () => someTask.MapAsync(map));
-            yield return ("Maybe Task.MapAsync(async)", () => someTask.MapAsync(mapAsync));
+            yield return ("Maybe Task.MapAsync(sync)", () => SomeTask().MapAsync(map));
+            yield return ("Maybe Task.MapAsync(async)", () => SomeTask().MapAsync(mapAsync));
             yield return ("Maybe Option.FlatMapAsync", () => some.FlatMapAsync(flatMapAsync));
-            yield return ("Maybe Task.FlatMapAsync(sync)", () => someTask.FlatMapAsync(flatMap));
-            yield return ("Maybe Task.FlatMapAsync(async)", () => someTask.FlatMapAsync(flatMapAsync));
+            yield return ("Maybe Task.FlatMapAsync(sync)", () => SomeTask().FlatMapAsync(flatMap));
+            yield return ("Maybe Task.FlatMapAsync(async)", () => SomeTask().FlatMapAsync(flatMapAsync));
             yield return ("Maybe Option.FlatMapAsync(to Either)", () => some.FlatMapAsync(flatMapEitherAsync));
-            yield return ("Maybe Task.FlatMapAsync(sync, to Either)", () => someTask.FlatMapAsync(flatMapEither));
-            yield return ("Maybe Task.FlatMapAsync(async, to Either)", () => someTask.FlatMapAsync(flatMapEitherAsync));
+            yield return ("Maybe Task.FlatMapAsync(sync, to Either)", () => SomeTask().FlatMapAsync(flatMapEither));
+            yield return ("Maybe Task.FlatMapAsync(async, to Either)", () => SomeTask().FlatMapAsync(flatMapEitherAsync));
             yield return ("Maybe Option.FilterAsync", () => some.FilterAsync(predicateAsync));
-            yield return ("Maybe Task.FilterAsync(sync)", () => someTask.FilterAsync(predicate));
-            yield return ("Maybe Task.FilterAsync(async)", () => someTask.FilterAsync(predicateAsync));
+            yield return ("Maybe Task.FilterAsync(sync)", () => SomeTask().FilterAsync(predicate));
+            yield return ("Maybe Task.FilterAsync(async)", () => SomeTask().FilterAsync(predicateAsync));
             yield return ("Maybe Option.OrAsync", () => none.OrAsync(alternativeAsync));
-            yield return ("Maybe Task.OrAsync(sync)", () => noneTask.OrAsync(alternative));
-            yield return ("Maybe Task.OrAsync(async)", () => noneTask.OrAsync(alternativeAsync));
+            yield return ("Maybe Task.OrAsync(sync)", () => NoneTask().OrAsync(alternative));
+            yield return ("Maybe Task.OrAsync(async)", () => NoneTask().OrAsync(alternativeAsync));
             yield return ("Maybe Option.ElseAsync", () => none.ElseAsync(alternativeOptionAsync));
-            yield return ("Maybe Task.ElseAsync(sync)", () => noneTask.ElseAsync(alternativeOption));
-            yield return ("Maybe Task.ElseAsync(async)", () => noneTask.ElseAsync(alternativeOptionAsync));
-            yield return ("Maybe Task.WithExceptionAsync(factory)", () => noneTask.WithExceptionAsync<int, string>(exceptionFactory));
+            yield return ("Maybe Task.ElseAsync(sync)", () => NoneTask().ElseAsync(alternativeOption));
+            yield return ("Maybe Task.ElseAsync(async)", () => NoneTask().ElseAsync(alternativeOptionAsync));
+            yield return ("Maybe Task.WithExceptionAsync(factory)", () => NoneTask().WithExceptionAsync<int, string>(exceptionFactory));
 
             yield return ("Either Option.MapAsync", () => eSome.MapAsync(mapAsync));
-            yield return ("Either Task.MapAsync(sync)", () => eSomeTask.MapAsync(map));
-            yield return ("Either Task.MapAsync(async)", () => eSomeTask.MapAsync(mapAsync));
+            yield return ("Either Task.MapAsync(sync)", () => ESomeTask().MapAsync(map));
+            yield return ("Either Task.MapAsync(async)", () => ESomeTask().MapAsync(mapAsync));
             yield return ("Either Option.MapExceptionAsync", () => eNone.MapExceptionAsync(mapExceptionAsync));
-            yield return ("Either Task.MapExceptionAsync(sync)", () => eNoneTask.MapExceptionAsync(mapException));
-            yield return ("Either Task.MapExceptionAsync(async)", () => eNoneTask.MapExceptionAsync(mapExceptionAsync));
+            yield return ("Either Task.MapExceptionAsync(sync)", () => ENoneTask().MapExceptionAsync(mapException));
+            yield return ("Either Task.MapExceptionAsync(async)", () => ENoneTask().MapExceptionAsync(mapExceptionAsync));
             yield return ("Either Option.FlatMapAsync", () => eSome.FlatMapAsync(flatMapEitherAsync));
-            yield return ("Either Task.FlatMapAsync(sync)", () => eSomeTask.FlatMapAsync(flatMapEither));
-            yield return ("Either Task.FlatMapAsync(async)", () => eSomeTask.FlatMapAsync(flatMapEitherAsync));
+            yield return ("Either Task.FlatMapAsync(sync)", () => ESomeTask().FlatMapAsync(flatMapEither));
+            yield return ("Either Task.FlatMapAsync(async)", () => ESomeTask().FlatMapAsync(flatMapEitherAsync));
             yield return ("Either Option.FlatMapAsync(Maybe, value)", () => eSome.FlatMapAsync<int, string, int>(flatMapAsync, "x"));
             yield return ("Either Option.FlatMapAsync(Maybe, factory)", () => eSome.FlatMapAsync<int, string, int>(flatMapAsync, () => "x"));
             yield return ("Either Option.FlatMapAsync(Maybe, factory) factory", () => eSome.FlatMapAsync<int, string, int>(toNoneAsync, exceptionFactory));
-            yield return ("Either Task.FlatMapAsync(sync Maybe, value)", () => eSomeTask.FlatMapAsync<int, string, int>(flatMap, "x"));
-            yield return ("Either Task.FlatMapAsync(sync Maybe, factory)", () => eSomeTask.FlatMapAsync<int, string, int>(flatMap, () => "x"));
-            yield return ("Either Task.FlatMapAsync(sync Maybe, factory) factory", () => eSomeTask.FlatMapAsync<int, string, int>(toNone, exceptionFactory));
-            yield return ("Either Task.FlatMapAsync(async Maybe, value)", () => eSomeTask.FlatMapAsync<int, string, int>(flatMapAsync, "x"));
-            yield return ("Either Task.FlatMapAsync(async Maybe, factory)", () => eSomeTask.FlatMapAsync<int, string, int>(flatMapAsync, () => "x"));
-            yield return ("Either Task.FlatMapAsync(async Maybe, factory) factory", () => eSomeTask.FlatMapAsync<int, string, int>(toNoneAsync, exceptionFactory));
+            yield return ("Either Task.FlatMapAsync(sync Maybe, value)", () => ESomeTask().FlatMapAsync<int, string, int>(flatMap, "x"));
+            yield return ("Either Task.FlatMapAsync(sync Maybe, factory)", () => ESomeTask().FlatMapAsync<int, string, int>(flatMap, () => "x"));
+            yield return ("Either Task.FlatMapAsync(sync Maybe, factory) factory", () => ESomeTask().FlatMapAsync<int, string, int>(toNone, exceptionFactory));
+            yield return ("Either Task.FlatMapAsync(async Maybe, value)", () => ESomeTask().FlatMapAsync<int, string, int>(flatMapAsync, "x"));
+            yield return ("Either Task.FlatMapAsync(async Maybe, factory)", () => ESomeTask().FlatMapAsync<int, string, int>(flatMapAsync, () => "x"));
+            yield return ("Either Task.FlatMapAsync(async Maybe, factory) factory", () => ESomeTask().FlatMapAsync<int, string, int>(toNoneAsync, exceptionFactory));
             yield return ("Either Option.FilterAsync(value)", () => eSome.FilterAsync<int, string>(predicateAsync, "x"));
             yield return ("Either Option.FilterAsync(factory)", () => eSome.FilterAsync<int, string>(predicateAsync, () => "x"));
             yield return ("Either Option.FilterAsync(factory) factory", () => eSome.FilterAsync<int, string>(rejectsAsync, exceptionFactory));
-            yield return ("Either Task.FilterAsync(sync, value)", () => eSomeTask.FilterAsync<int, string>(predicate, "x"));
-            yield return ("Either Task.FilterAsync(sync, factory)", () => eSomeTask.FilterAsync<int, string>(predicate, () => "x"));
-            yield return ("Either Task.FilterAsync(sync, factory) factory", () => eSomeTask.FilterAsync<int, string>(rejects, exceptionFactory));
-            yield return ("Either Task.FilterAsync(async, value)", () => eSomeTask.FilterAsync<int, string>(predicateAsync, "x"));
-            yield return ("Either Task.FilterAsync(async, factory)", () => eSomeTask.FilterAsync<int, string>(predicateAsync, () => "x"));
-            yield return ("Either Task.FilterAsync(async, factory) factory", () => eSomeTask.FilterAsync<int, string>(rejectsAsync, exceptionFactory));
-            yield return ("Either Task.NotNullAsync(factory) factory", () => Task.FromResult(Option.Some<string?, string>(null)).NotNullAsync<string?, string>(exceptionFactory));
+            yield return ("Either Task.FilterAsync(sync, value)", () => ESomeTask().FilterAsync<int, string>(predicate, "x"));
+            yield return ("Either Task.FilterAsync(sync, factory)", () => ESomeTask().FilterAsync<int, string>(predicate, () => "x"));
+            yield return ("Either Task.FilterAsync(sync, factory) factory", () => ESomeTask().FilterAsync<int, string>(rejects, exceptionFactory));
+            yield return ("Either Task.FilterAsync(async, value)", () => ESomeTask().FilterAsync<int, string>(predicateAsync, "x"));
+            yield return ("Either Task.FilterAsync(async, factory)", () => ESomeTask().FilterAsync<int, string>(predicateAsync, () => "x"));
+            yield return ("Either Task.FilterAsync(async, factory) factory", () => ESomeTask().FilterAsync<int, string>(rejectsAsync, exceptionFactory));
+            yield return ("Either Task.NotNullAsync(factory) factory", () => tasks.Of(Option.Some<string?, string>(null)).NotNullAsync<string?, string>(exceptionFactory));
             yield return ("Either Option.OrAsync", () => eNone.OrAsync(alternativeAsync));
-            yield return ("Either Task.OrAsync(sync)", () => eNoneTask.OrAsync(alternative));
-            yield return ("Either Task.OrAsync(async)", () => eNoneTask.OrAsync(alternativeAsync));
+            yield return ("Either Task.OrAsync(sync)", () => ENoneTask().OrAsync(alternative));
+            yield return ("Either Task.OrAsync(async)", () => ENoneTask().OrAsync(alternativeAsync));
             yield return ("Either Option.ElseAsync", () => eNone.ElseAsync(eAlternativeOptionAsync));
-            yield return ("Either Task.ElseAsync(sync)", () => eNoneTask.ElseAsync(eAlternativeOption));
-            yield return ("Either Task.ElseAsync(async)", () => eNoneTask.ElseAsync(eAlternativeOptionAsync));
+            yield return ("Either Task.ElseAsync(sync)", () => ENoneTask().ElseAsync(eAlternativeOption));
+            yield return ("Either Task.ElseAsync(async)", () => ENoneTask().ElseAsync(eAlternativeOptionAsync));
 
-            yield return ("Maybe Linq.Select", () => someTask.Select(map));
-            yield return ("Maybe Linq.SelectMany", () => someTask.SelectMany(flatMapAsync));
-            yield return ("Maybe Linq.SelectMany(result) collectionSelector", () => someTask.SelectMany(flatMapAsync, (x, y) => x + y));
-            yield return ("Maybe Linq.SelectMany(result) resultSelector", () => someTask.SelectMany(keep, resultSelector));
-            yield return ("Maybe Linq.Where", () => someTask.Where(predicate));
-            yield return ("Either Linq.Select", () => eSomeTask.Select(map));
-            yield return ("Either Linq.SelectMany", () => eSomeTask.SelectMany(flatMapEitherAsync));
-            yield return ("Either Linq.SelectMany(result) collectionSelector", () => eSomeTask.SelectMany(flatMapEitherAsync, (x, y) => x + y));
-            yield return ("Either Linq.SelectMany(result) resultSelector", () => eSomeTask.SelectMany(eKeep, resultSelector));
+            yield return ("Maybe Linq.Select", () => SomeTask().Select(map));
+            yield return ("Maybe Linq.SelectMany", () => SomeTask().SelectMany(flatMapAsync));
+            yield return ("Maybe Linq.SelectMany(result) collectionSelector", () => SomeTask().SelectMany(flatMapAsync, (x, y) => x + y));
+            yield return ("Maybe Linq.SelectMany(result) resultSelector", () => SomeTask().SelectMany(keep, resultSelector));
+            yield return ("Maybe Linq.Where", () => SomeTask().Where(predicate));
+            yield return ("Either Linq.Select", () => ESomeTask().Select(map));
+            yield return ("Either Linq.SelectMany", () => ESomeTask().SelectMany(flatMapEitherAsync));
+            yield return ("Either Linq.SelectMany(result) collectionSelector", () => ESomeTask().SelectMany(flatMapEitherAsync, (x, y) => x + y));
+            yield return ("Either Linq.SelectMany(result) resultSelector", () => ESomeTask().SelectMany(eKeep, resultSelector));
         }
 
         // Every Task-returning delegate returns null.
-        private static IEnumerable<(string Name, Func<Task> Call)> NullTaskCases()
+        private static IEnumerable<(string Name, Func<Task> Call)> NullTaskCases(TaskSource tasks)
         {
             Option<int> some = 1;
             var none = Option.None<int>();
-            var someTask = Task.FromResult(some);
-            var noneTask = Task.FromResult(none);
             var eSome = Option.Some<int, string>(1);
             var eNone = Option.None<int, string>("e");
-            var eSomeTask = Task.FromResult(eSome);
-            var eNoneTask = Task.FromResult(eNone);
+            Task<Option<int>> SomeTask() => tasks.Of(some);
+            Task<Option<int>> NoneTask() => tasks.Of(none);
+            Task<Option<int, string>> ESomeTask() => tasks.Of(eSome);
+            Task<Option<int, string>> ENoneTask() => tasks.Of(eNone);
 
             Func<int, Task<int>> mapAsync = _ => null!;
             Func<int, Task<Option<int>>> flatMapAsync = _ => null!;
@@ -373,48 +387,48 @@ namespace Tegl.Optional.Async.Tests
             Func<string, Task<string>> mapExceptionAsync = _ => null!;
 
             yield return ("Maybe Option.MapAsync", () => some.MapAsync(mapAsync));
-            yield return ("Maybe Task.MapAsync(async)", () => someTask.MapAsync(mapAsync));
+            yield return ("Maybe Task.MapAsync(async)", () => SomeTask().MapAsync(mapAsync));
             yield return ("Maybe Option.FlatMapAsync", () => some.FlatMapAsync(flatMapAsync));
-            yield return ("Maybe Task.FlatMapAsync(async)", () => someTask.FlatMapAsync(flatMapAsync));
+            yield return ("Maybe Task.FlatMapAsync(async)", () => SomeTask().FlatMapAsync(flatMapAsync));
             yield return ("Maybe Option.FlatMapAsync(to Either)", () => some.FlatMapAsync(flatMapEitherAsync));
-            yield return ("Maybe Task.FlatMapAsync(async, to Either)", () => someTask.FlatMapAsync(flatMapEitherAsync));
+            yield return ("Maybe Task.FlatMapAsync(async, to Either)", () => SomeTask().FlatMapAsync(flatMapEitherAsync));
             yield return ("Maybe Option.FilterAsync", () => some.FilterAsync(predicateAsync));
-            yield return ("Maybe Task.FilterAsync(async)", () => someTask.FilterAsync(predicateAsync));
+            yield return ("Maybe Task.FilterAsync(async)", () => SomeTask().FilterAsync(predicateAsync));
             yield return ("Maybe Option.OrAsync", () => none.OrAsync(alternativeAsync));
-            yield return ("Maybe Task.OrAsync(async)", () => noneTask.OrAsync(alternativeAsync));
+            yield return ("Maybe Task.OrAsync(async)", () => NoneTask().OrAsync(alternativeAsync));
             yield return ("Maybe Option.ElseAsync", () => none.ElseAsync(alternativeOptionAsync));
-            yield return ("Maybe Task.ElseAsync(async)", () => noneTask.ElseAsync(alternativeOptionAsync));
+            yield return ("Maybe Task.ElseAsync(async)", () => NoneTask().ElseAsync(alternativeOptionAsync));
 
             yield return ("Either Option.MapAsync", () => eSome.MapAsync(mapAsync));
-            yield return ("Either Task.MapAsync(async)", () => eSomeTask.MapAsync(mapAsync));
+            yield return ("Either Task.MapAsync(async)", () => ESomeTask().MapAsync(mapAsync));
             yield return ("Either Option.MapExceptionAsync", () => eNone.MapExceptionAsync(mapExceptionAsync));
-            yield return ("Either Task.MapExceptionAsync(async)", () => eNoneTask.MapExceptionAsync(mapExceptionAsync));
+            yield return ("Either Task.MapExceptionAsync(async)", () => ENoneTask().MapExceptionAsync(mapExceptionAsync));
             yield return ("Either Option.FlatMapAsync", () => eSome.FlatMapAsync(flatMapEitherAsync));
-            yield return ("Either Task.FlatMapAsync(async)", () => eSomeTask.FlatMapAsync(flatMapEitherAsync));
+            yield return ("Either Task.FlatMapAsync(async)", () => ESomeTask().FlatMapAsync(flatMapEitherAsync));
             yield return ("Either Option.FlatMapAsync(Maybe, value)", () => eSome.FlatMapAsync<int, string, int>(flatMapAsync, "x"));
             yield return ("Either Option.FlatMapAsync(Maybe, factory)", () => eSome.FlatMapAsync<int, string, int>(flatMapAsync, () => "x"));
-            yield return ("Either Task.FlatMapAsync(async Maybe, value)", () => eSomeTask.FlatMapAsync<int, string, int>(flatMapAsync, "x"));
-            yield return ("Either Task.FlatMapAsync(async Maybe, factory)", () => eSomeTask.FlatMapAsync<int, string, int>(flatMapAsync, () => "x"));
+            yield return ("Either Task.FlatMapAsync(async Maybe, value)", () => ESomeTask().FlatMapAsync<int, string, int>(flatMapAsync, "x"));
+            yield return ("Either Task.FlatMapAsync(async Maybe, factory)", () => ESomeTask().FlatMapAsync<int, string, int>(flatMapAsync, () => "x"));
             yield return ("Either Option.FilterAsync(value)", () => eSome.FilterAsync<int, string>(predicateAsync, "x"));
             yield return ("Either Option.FilterAsync(factory)", () => eSome.FilterAsync<int, string>(predicateAsync, () => "x"));
-            yield return ("Either Task.FilterAsync(async, value)", () => eSomeTask.FilterAsync<int, string>(predicateAsync, "x"));
-            yield return ("Either Task.FilterAsync(async, factory)", () => eSomeTask.FilterAsync<int, string>(predicateAsync, () => "x"));
+            yield return ("Either Task.FilterAsync(async, value)", () => ESomeTask().FilterAsync<int, string>(predicateAsync, "x"));
+            yield return ("Either Task.FilterAsync(async, factory)", () => ESomeTask().FilterAsync<int, string>(predicateAsync, () => "x"));
             yield return ("Either Option.OrAsync", () => eNone.OrAsync(alternativeAsync));
-            yield return ("Either Task.OrAsync(async)", () => eNoneTask.OrAsync(alternativeAsync));
+            yield return ("Either Task.OrAsync(async)", () => ENoneTask().OrAsync(alternativeAsync));
             yield return ("Either Option.ElseAsync", () => eNone.ElseAsync(eAlternativeOptionAsync));
-            yield return ("Either Task.ElseAsync(async)", () => eNoneTask.ElseAsync(eAlternativeOptionAsync));
+            yield return ("Either Task.ElseAsync(async)", () => ENoneTask().ElseAsync(eAlternativeOptionAsync));
 
-            yield return ("Maybe Linq.SelectMany", () => someTask.SelectMany(flatMapAsync));
-            yield return ("Maybe Linq.SelectMany(result)", () => someTask.SelectMany(flatMapAsync, (x, y) => x + y));
-            yield return ("Either Linq.SelectMany", () => eSomeTask.SelectMany(flatMapEitherAsync));
-            yield return ("Either Linq.SelectMany(result)", () => eSomeTask.SelectMany(flatMapEitherAsync, (x, y) => x + y));
+            yield return ("Maybe Linq.SelectMany", () => SomeTask().SelectMany(flatMapAsync));
+            yield return ("Maybe Linq.SelectMany(result)", () => SomeTask().SelectMany(flatMapAsync, (x, y) => x + y));
+            yield return ("Either Linq.SelectMany", () => ESomeTask().SelectMany(flatMapEitherAsync));
+            yield return ("Either Linq.SelectMany(result)", () => ESomeTask().SelectMany(flatMapEitherAsync, (x, y) => x + y));
         }
 
         // Every Task-receiver method, with a receiver that is faulted with `fault`, or canceled when `fault` is null.
-        private static IEnumerable<(string Name, Func<Task> Call)> ReceiverCases(Exception? fault)
+        private static IEnumerable<(string Name, Func<Task> Call)> ReceiverCases(TaskSource tasks, Exception? fault)
         {
-            var maybe = Receiver<Option<int>>(fault);
-            var either = Receiver<Option<int, string>>(fault);
+            Task<Option<int>> Maybe() => tasks.Failed<Option<int>>(fault);
+            Task<Option<int, string>> Either() => tasks.Failed<Option<int, string>>(fault);
 
             Func<int, int> map = x => x;
             Func<int, Task<int>> mapAsync = Task.FromResult;
@@ -428,53 +442,53 @@ namespace Tegl.Optional.Async.Tests
             Func<string, Task<string>> mapExceptionAsync = Task.FromResult;
             Func<string> exceptionFactory = () => "x";
 
-            yield return ("Maybe Task.MapAsync(sync)", () => maybe.MapAsync(map));
-            yield return ("Maybe Task.MapAsync(async)", () => maybe.MapAsync(mapAsync));
-            yield return ("Maybe Task.FlatMapAsync(sync)", () => maybe.FlatMapAsync(flatMap));
-            yield return ("Maybe Task.FlatMapAsync(async)", () => maybe.FlatMapAsync(flatMapAsync));
-            yield return ("Maybe Task.FlatMapAsync(sync, to Either)", () => maybe.FlatMapAsync(flatMapEither));
-            yield return ("Maybe Task.FlatMapAsync(async, to Either)", () => maybe.FlatMapAsync(flatMapEitherAsync));
-            yield return ("Maybe Task.FilterAsync(sync)", () => maybe.FilterAsync(predicate));
-            yield return ("Maybe Task.FilterAsync(async)", () => maybe.FilterAsync(predicateAsync));
-            yield return ("Maybe Task.NotNullAsync", () => maybe.NotNullAsync());
-            yield return ("Maybe Task.OrAsync(sync)", () => maybe.OrAsync(() => 0));
-            yield return ("Maybe Task.OrAsync(async)", () => maybe.OrAsync(() => Task.FromResult(0)));
-            yield return ("Maybe Task.ElseAsync(sync)", () => maybe.ElseAsync(() => Option.None<int>()));
-            yield return ("Maybe Task.ElseAsync(async)", () => maybe.ElseAsync(() => Task.FromResult(Option.None<int>())));
-            yield return ("Maybe Task.WithExceptionAsync(value)", () => maybe.WithExceptionAsync("x"));
-            yield return ("Maybe Task.WithExceptionAsync(factory)", () => maybe.WithExceptionAsync<int, string>(exceptionFactory));
-            yield return ("Maybe Task.FlattenAsync", () => Receiver<Option<Option<int>>>(fault).FlattenAsync());
+            yield return ("Maybe Task.MapAsync(sync)", () => Maybe().MapAsync(map));
+            yield return ("Maybe Task.MapAsync(async)", () => Maybe().MapAsync(mapAsync));
+            yield return ("Maybe Task.FlatMapAsync(sync)", () => Maybe().FlatMapAsync(flatMap));
+            yield return ("Maybe Task.FlatMapAsync(async)", () => Maybe().FlatMapAsync(flatMapAsync));
+            yield return ("Maybe Task.FlatMapAsync(sync, to Either)", () => Maybe().FlatMapAsync(flatMapEither));
+            yield return ("Maybe Task.FlatMapAsync(async, to Either)", () => Maybe().FlatMapAsync(flatMapEitherAsync));
+            yield return ("Maybe Task.FilterAsync(sync)", () => Maybe().FilterAsync(predicate));
+            yield return ("Maybe Task.FilterAsync(async)", () => Maybe().FilterAsync(predicateAsync));
+            yield return ("Maybe Task.NotNullAsync", () => Maybe().NotNullAsync());
+            yield return ("Maybe Task.OrAsync(sync)", () => Maybe().OrAsync(() => 0));
+            yield return ("Maybe Task.OrAsync(async)", () => Maybe().OrAsync(() => Task.FromResult(0)));
+            yield return ("Maybe Task.ElseAsync(sync)", () => Maybe().ElseAsync(() => Option.None<int>()));
+            yield return ("Maybe Task.ElseAsync(async)", () => Maybe().ElseAsync(() => Task.FromResult(Option.None<int>())));
+            yield return ("Maybe Task.WithExceptionAsync(value)", () => Maybe().WithExceptionAsync("x"));
+            yield return ("Maybe Task.WithExceptionAsync(factory)", () => Maybe().WithExceptionAsync<int, string>(exceptionFactory));
+            yield return ("Maybe Task.FlattenAsync", () => tasks.Failed<Option<Option<int>>>(fault).FlattenAsync());
 
-            yield return ("Either Task.MapAsync(sync)", () => either.MapAsync(map));
-            yield return ("Either Task.MapAsync(async)", () => either.MapAsync(mapAsync));
-            yield return ("Either Task.MapExceptionAsync(sync)", () => either.MapExceptionAsync(mapException));
-            yield return ("Either Task.MapExceptionAsync(async)", () => either.MapExceptionAsync(mapExceptionAsync));
-            yield return ("Either Task.FlatMapAsync(sync)", () => either.FlatMapAsync(flatMapEither));
-            yield return ("Either Task.FlatMapAsync(async)", () => either.FlatMapAsync(flatMapEitherAsync));
-            yield return ("Either Task.FlatMapAsync(sync Maybe, value)", () => either.FlatMapAsync<int, string, int>(flatMap, "x"));
-            yield return ("Either Task.FlatMapAsync(sync Maybe, factory)", () => either.FlatMapAsync<int, string, int>(flatMap, exceptionFactory));
-            yield return ("Either Task.FlatMapAsync(async Maybe, value)", () => either.FlatMapAsync<int, string, int>(flatMapAsync, "x"));
-            yield return ("Either Task.FlatMapAsync(async Maybe, factory)", () => either.FlatMapAsync<int, string, int>(flatMapAsync, exceptionFactory));
-            yield return ("Either Task.FilterAsync(sync, value)", () => either.FilterAsync<int, string>(predicate, "x"));
-            yield return ("Either Task.FilterAsync(sync, factory)", () => either.FilterAsync<int, string>(predicate, exceptionFactory));
-            yield return ("Either Task.FilterAsync(async, value)", () => either.FilterAsync<int, string>(predicateAsync, "x"));
-            yield return ("Either Task.FilterAsync(async, factory)", () => either.FilterAsync<int, string>(predicateAsync, exceptionFactory));
-            yield return ("Either Task.NotNullAsync(value)", () => either.NotNullAsync<int, string>("x"));
-            yield return ("Either Task.NotNullAsync(factory)", () => either.NotNullAsync<int, string>(exceptionFactory));
-            yield return ("Either Task.OrAsync(sync)", () => either.OrAsync(() => 0));
-            yield return ("Either Task.OrAsync(async)", () => either.OrAsync(() => Task.FromResult(0)));
-            yield return ("Either Task.ElseAsync(sync)", () => either.ElseAsync(() => Option.None<int, string>("e")));
-            yield return ("Either Task.ElseAsync(async)", () => either.ElseAsync(() => Task.FromResult(Option.None<int, string>("e"))));
-            yield return ("Either Task.WithoutExceptionAsync", () => either.WithoutExceptionAsync());
-            yield return ("Either Task.FlattenAsync", () => Receiver<Option<Option<int, string>, string>>(fault).FlattenAsync());
+            yield return ("Either Task.MapAsync(sync)", () => Either().MapAsync(map));
+            yield return ("Either Task.MapAsync(async)", () => Either().MapAsync(mapAsync));
+            yield return ("Either Task.MapExceptionAsync(sync)", () => Either().MapExceptionAsync(mapException));
+            yield return ("Either Task.MapExceptionAsync(async)", () => Either().MapExceptionAsync(mapExceptionAsync));
+            yield return ("Either Task.FlatMapAsync(sync)", () => Either().FlatMapAsync(flatMapEither));
+            yield return ("Either Task.FlatMapAsync(async)", () => Either().FlatMapAsync(flatMapEitherAsync));
+            yield return ("Either Task.FlatMapAsync(sync Maybe, value)", () => Either().FlatMapAsync<int, string, int>(flatMap, "x"));
+            yield return ("Either Task.FlatMapAsync(sync Maybe, factory)", () => Either().FlatMapAsync<int, string, int>(flatMap, exceptionFactory));
+            yield return ("Either Task.FlatMapAsync(async Maybe, value)", () => Either().FlatMapAsync<int, string, int>(flatMapAsync, "x"));
+            yield return ("Either Task.FlatMapAsync(async Maybe, factory)", () => Either().FlatMapAsync<int, string, int>(flatMapAsync, exceptionFactory));
+            yield return ("Either Task.FilterAsync(sync, value)", () => Either().FilterAsync<int, string>(predicate, "x"));
+            yield return ("Either Task.FilterAsync(sync, factory)", () => Either().FilterAsync<int, string>(predicate, exceptionFactory));
+            yield return ("Either Task.FilterAsync(async, value)", () => Either().FilterAsync<int, string>(predicateAsync, "x"));
+            yield return ("Either Task.FilterAsync(async, factory)", () => Either().FilterAsync<int, string>(predicateAsync, exceptionFactory));
+            yield return ("Either Task.NotNullAsync(value)", () => Either().NotNullAsync<int, string>("x"));
+            yield return ("Either Task.NotNullAsync(factory)", () => Either().NotNullAsync<int, string>(exceptionFactory));
+            yield return ("Either Task.OrAsync(sync)", () => Either().OrAsync(() => 0));
+            yield return ("Either Task.OrAsync(async)", () => Either().OrAsync(() => Task.FromResult(0)));
+            yield return ("Either Task.ElseAsync(sync)", () => Either().ElseAsync(() => Option.None<int, string>("e")));
+            yield return ("Either Task.ElseAsync(async)", () => Either().ElseAsync(() => Task.FromResult(Option.None<int, string>("e"))));
+            yield return ("Either Task.WithoutExceptionAsync", () => Either().WithoutExceptionAsync());
+            yield return ("Either Task.FlattenAsync", () => tasks.Failed<Option<Option<int, string>, string>>(fault).FlattenAsync());
 
-            yield return ("Maybe Linq.Select", () => maybe.Select(map));
-            yield return ("Maybe Linq.SelectMany", () => maybe.SelectMany(flatMapAsync));
-            yield return ("Maybe Linq.SelectMany(result)", () => maybe.SelectMany(flatMapAsync, (x, y) => x + y));
-            yield return ("Maybe Linq.Where", () => maybe.Where(predicate));
-            yield return ("Either Linq.Select", () => either.Select(map));
-            yield return ("Either Linq.SelectMany", () => either.SelectMany(flatMapEitherAsync));
-            yield return ("Either Linq.SelectMany(result)", () => either.SelectMany(flatMapEitherAsync, (x, y) => x + y));
+            yield return ("Maybe Linq.Select", () => Maybe().Select(map));
+            yield return ("Maybe Linq.SelectMany", () => Maybe().SelectMany(flatMapAsync));
+            yield return ("Maybe Linq.SelectMany(result)", () => Maybe().SelectMany(flatMapAsync, (x, y) => x + y));
+            yield return ("Maybe Linq.Where", () => Maybe().Where(predicate));
+            yield return ("Either Linq.Select", () => Either().Select(map));
+            yield return ("Either Linq.SelectMany", () => Either().SelectMany(flatMapEitherAsync));
+            yield return ("Either Linq.SelectMany(result)", () => Either().SelectMany(flatMapEitherAsync, (x, y) => x + y));
         }
     }
 }
