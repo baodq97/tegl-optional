@@ -12,6 +12,8 @@ namespace Tegl.Optional.Tests
         private static readonly Func<int, Option<int>> Half = x => Option.Some(x / 2);
         private static readonly Func<int, Option<int, string>> CheckedHalf = x => Option.Some<int, string>(x / 2);
         private static readonly Func<int, int, int> Add = (x, y) => x + y;
+        private static readonly Func<int, int, int, int> Add3 = (x, y, z) => x + y + z;
+        private static readonly Func<int, int, int, int, int> Add4 = (w, x, y, z) => w + x + y + z;
         private static readonly Func<int, Option<int, string>> CheckedSome = x => Option.Some<int, string>(x);
         private static readonly Func<string, int> ErrorLength = x => x.Length; // must not allocate itself
         private static readonly Task<int> CompletedOne = Task.FromResult(1);
@@ -159,6 +161,46 @@ namespace Tegl.Optional.Tests
                 }
                 return sum;
             }));
+        }
+
+        [TestMethod]
+        public void Combine_DoesNotAllocate()
+        {
+            Assert.AreEqual(0L, Allocations.AllocatedBytes(() =>
+            {
+                long sum = 0;
+                for (var i = 0; i < 1000; i++)
+                {
+                    var either = i % 3 == 0 ? Option.None<int, string>("error") : Option.Some<int, string>(i);
+                    var value = Option.Some<int, string>(i);
+                    sum += (value, either).Combine(Add).ValueOr(0);
+                    sum += (value, value, either).Combine(Add3).ValueOr(0);
+                    sum += (value, value, value, either).Combine(Add4).ValueOr(0);
+                }
+                return sum;
+            }));
+        }
+
+        [TestMethod]
+        public void Partition_ArrayAllocatesOnlyItsResults()
+        {
+            var options = Enumerable.Range(0, 100).Select(i => i % 4 == 0 ? Option.None<int, string>("e") : Option.Some<int, string>(i)).ToArray();
+            _ = options.Partition();
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var (values, exceptions) = options.Partition();
+            var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            // Exactly two exact-size arrays: no enumerator, no growing list. (On 64-bit: 328 B + 224 B.)
+            Assert.AreEqual(75, values.Count);
+            Assert.AreEqual(25, exceptions.Count);
+            Assert.AreEqual(ArrayBytes(75, sizeof(int)) + ArrayBytes(25, IntPtr.Size), bytes);
+        }
+
+        // Size of an array on the heap: object header, method table and length (one pointer each), then the elements, aligned.
+        private static long ArrayBytes(int length, int elementSize)
+        {
+            var size = (3L * IntPtr.Size) + ((long)length * elementSize);
+            return (size + IntPtr.Size - 1) / IntPtr.Size * IntPtr.Size;
         }
     }
 }

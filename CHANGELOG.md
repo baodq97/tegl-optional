@@ -48,6 +48,12 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
   propagate unchanged, an `OperationCanceledException` is never caught (unless wrapped, as in an
   `AggregateException` from `Task.Result`), and the async versions take a
   `CancellationToken` that they pass to the operation (an already canceled token skips it).
+- `Combine` on a tuple of 2 to 4 `Option<T, TException>`: passes the values to a selector, or returns the first
+  exceptional value in tuple order, without allocating. `CombineAsync` in `Tegl.Optional.Async` does the same
+  for tasks. It waits for every task, so none is left running unobserved. Faults win over cancellation, and
+  cancellation wins over an exceptional value.
+- `Partition` in `Tegl.Optional.Collections`: splits `Option<T, TException>` items into values and exceptional
+  values in one enumeration.
 
 ### Documented
 

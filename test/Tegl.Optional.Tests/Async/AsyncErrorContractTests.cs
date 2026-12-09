@@ -13,7 +13,7 @@ namespace Tegl.Optional.Async.Tests
     [TestClass]
     public class AsyncErrorContractTests
     {
-        private const int OptionTaskExtensionsMethodCount = 85;
+        private const int OptionTaskExtensionsMethodCount = 88;
         private const int OptionTaskLinqExtensionsMethodCount = 7;
 
         [TestMethod]
@@ -340,6 +340,17 @@ namespace Tegl.Optional.Async.Tests
             yield return ("Either Linq.SelectMany(result) source", "source", () => NullTask<Option<int, string>>().SelectMany(flatMapEitherAsync, resultSelector));
             yield return ("Either Linq.SelectMany(result) collectionSelector", "collectionSelector", () => eSomeTask.SelectMany((Func<int, Task<Option<int, string>>>)null!, resultSelector));
             yield return ("Either Linq.SelectMany(result) resultSelector", "resultSelector", () => eSomeTask.SelectMany(flatMapEitherAsync, (Func<int, int, int>)null!));
+
+            // CombineAsync
+            Func<int, int, int, int> add3 = (x, y, z) => x + y + z;
+            Func<int, int, int, int, int> add4 = (w, x, y, z) => w + x + y + z;
+            yield return ("CombineAsync(2) first task", "tasks", () => (NullTask<Option<int, string>>(), eSomeTask).CombineAsync(resultSelector));
+            yield return ("CombineAsync(2) second task", "tasks", () => (eSomeTask, NullTask<Option<int, string>>()).CombineAsync(resultSelector));
+            yield return ("CombineAsync(2) selector", "selector", () => (eSomeTask, eSomeTask).CombineAsync((Func<int, int, int>)null!));
+            yield return ("CombineAsync(3) third task", "tasks", () => (eSomeTask, eSomeTask, NullTask<Option<int, string>>()).CombineAsync(add3));
+            yield return ("CombineAsync(3) selector", "selector", () => (eSomeTask, eSomeTask, eSomeTask).CombineAsync((Func<int, int, int, int>)null!));
+            yield return ("CombineAsync(4) fourth task", "tasks", () => (eSomeTask, eSomeTask, eSomeTask, NullTask<Option<int, string>>()).CombineAsync(add4));
+            yield return ("CombineAsync(4) selector", "selector", () => (eSomeTask, eSomeTask, eSomeTask, eSomeTask).CombineAsync((Func<int, int, int, int, int>)null!));
         }
 
         // Every delegate a method invokes throws `fault`; the receiver is chosen so that the delegate runs.
@@ -496,6 +507,10 @@ namespace Tegl.Optional.Async.Tests
             yield return ("Either Linq.SelectMany", () => ESomeTask().SelectMany(flatMapEitherAsync));
             yield return ("Either Linq.SelectMany(result) collectionSelector", () => ESomeTask().SelectMany(flatMapEitherAsync, (x, y) => x + y));
             yield return ("Either Linq.SelectMany(result) resultSelector", () => ESomeTask().SelectMany(eKeep, resultSelector));
+
+            yield return ("CombineAsync(2) selector", () => (ESomeTask(), ESomeTask()).CombineAsync(resultSelector));
+            yield return ("CombineAsync(3) selector", () => (ESomeTask(), ESomeTask(), ESomeTask()).CombineAsync<int, int, int, int, string>((_, _, _) => throw fault));
+            yield return ("CombineAsync(4) selector", () => (ESomeTask(), ESomeTask(), ESomeTask(), ESomeTask()).CombineAsync<int, int, int, int, int, string>((_, _, _, _) => throw fault));
         }
 
         // Every Task-returning delegate returns null.
@@ -684,6 +699,13 @@ namespace Tegl.Optional.Async.Tests
             yield return ("Either Linq.Select", () => Either().Select(map));
             yield return ("Either Linq.SelectMany", () => Either().SelectMany(flatMapEitherAsync));
             yield return ("Either Linq.SelectMany(result)", () => Either().SelectMany(flatMapEitherAsync, (x, y) => x + y));
+
+            // Every position fails; with values elsewhere, the failure still wins over the selector.
+            var value = Task.FromResult(Option.Some<int, string>(1));
+            yield return ("CombineAsync(2) first", () => (Either(), value).CombineAsync((x, y) => x + y));
+            yield return ("CombineAsync(2) second", () => (value, Either()).CombineAsync((x, y) => x + y));
+            yield return ("CombineAsync(3) third", () => (value, value, Either()).CombineAsync((x, y, z) => x + y + z));
+            yield return ("CombineAsync(4) fourth", () => (value, value, value, Either()).CombineAsync((w, x, y, z) => w + x + y + z));
         }
     }
 }

@@ -393,6 +393,31 @@ var personWithGreenHair =
 
 In general, this closely resembles a sequence of calls to `FlatMap` and `Filter`. However, using query syntax can be a lot easier to read in complex cases.
 
+### Combining independent results
+
+Query syntax fits steps that depend on each other. When the results are independent, `Combine` passes
+their values to a selector, or returns the first exceptional value in tuple order. The options may have
+different value types, but share the exceptional type:
+
+```csharp
+Option<User, Error> user = (ParseName(form), ParseAge(form), ParseEmail(form)).Combine(
+    (name, age, email) => new User(name, age, email));
+```
+
+`CombineAsync` (in `Tegl.Optional.Async`) does the same for tasks that are already running, so the work
+happens in parallel:
+
+```csharp
+var profile = await (GetUserAsync(id, ct), GetOrdersAsync(id, ct)).CombineAsync(
+    (user, orders) => new Profile(user, orders));
+```
+
+- Both take 2 to 4 options or tasks. For a tuple, use the selector `static (a, b) => (a, b)`.
+- `CombineAsync` waits for every task, even after one returns an exceptional value, so nothing keeps running
+  unobserved. A faulted task faults the result, with every input fault, like `Task.WhenAll`. Failing that, a
+  canceled task cancels it. Failing that, the first exceptional value in tuple order wins.
+- `Combine` allocates nothing of its own. Query syntax over the same options builds a closure per step.
+
 ### Equivalence and comparison
 
 Two optional values are equal if the following is satisfied:
@@ -699,6 +724,12 @@ When working with a sequence of `Option<T, TException>` a similar method is prov
 var options = GetOptions(); // IEnumerable<Option<int, string>> { Some(1), None("error"), Some(2) }
 var values = options.Values(); // IEnumerable<int> { 1, 2 }
 var exceptions = options.Exceptions(); // IEnumerable<string> { "error" }
+```
+
+To get both, `Partition` enumerates the source once and returns two lists, each in source order:
+
+```csharp
+var (values, exceptions) = options.Partition(); // ([1, 2], ["error"])
 ```
 
 To keep the values only if *every* option has one, use `Sequence`, or `Traverse` to map and combine in one step. They stop at the first empty or exceptional option, without enumerating the rest, and return it:
