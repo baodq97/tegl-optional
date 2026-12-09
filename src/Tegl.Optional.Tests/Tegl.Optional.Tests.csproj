@@ -8,6 +8,7 @@
     <TestingExtensionsProfile>None</TestingExtensionsProfile>
     <!-- Code coverage: pass the coverage options after a separator, see CONTRIBUTING.md -->
     <EnableMicrosoftTestingExtensionsCodeCoverage>true</EnableMicrosoftTestingExtensionsCodeCoverage>
+    <EnableMicrosoftTestingExtensionsTrxReport>true</EnableMicrosoftTestingExtensionsTrxReport>
   </PropertyGroup>
 
   <!-- Global usings for namespaces most test files need. The Tegl.Optional.* namespaces stay per file, as users import them. -->
