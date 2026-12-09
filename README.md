@@ -414,7 +414,8 @@ var profile = await (GetUserAsync(id, ct), GetOrdersAsync(id, ct)).CombineAsync(
 
 - Both take 2 to 4 options or tasks. For a tuple, use the selector `static (a, b) => (a, b)`.
 - `CombineAsync` waits for every task, even after one returns an exceptional value, so nothing keeps running
-  unobserved. A faulted task faults the result, with every input fault, like `Task.WhenAll`. Failing that, a
+  unobserved. A faulted task faults the result, with every input fault in tuple order, so `await` throws the first
+  task's fault whichever failed first. Failing that, a
   canceled task cancels it. Failing that, the first exceptional value in tuple order wins.
 - `Combine` allocates nothing of its own. Query syntax over the same options builds a closure per step.
 
