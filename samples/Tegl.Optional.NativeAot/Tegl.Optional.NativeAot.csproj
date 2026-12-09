@@ -5,6 +5,8 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <PublishAot>true</PublishAot>
+    <!-- Fixed list so packages.lock.json is the same whichever machine restores it (CI runs x64 and Arm64) -->
+    <RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
     <InvariantGlobalization>true</InvariantGlobalization>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
