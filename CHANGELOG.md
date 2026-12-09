@@ -30,6 +30,23 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
   handlers (with or without a result) on an option, and synchronous or asynchronous handlers (functions or actions)
   on a task, with `executeOnCapturedContext`. It follows the async error contract and completes synchronously
   when the task and the handler's task already have.
+- `Tap` and `TapNone` (`TapException` on `Option<T, TException>`): run a side effect and return the option
+  unchanged. `TapAsync`, `TapNoneAsync` and `TapExceptionAsync` in `Tegl.Optional.Async` take asynchronous
+  actions on options and actions or asynchronous actions on tasks. Passing a Task-returning lambda to `Tap` is a
+  compile error (it would not be awaited), pointing to `TapAsync`; a `ValueTask`-returning lambda is not caught
+  (analyzer CA2012 reports it).
+- `Sequence` and `Traverse` in `Tegl.Optional.Collections`: combine options into one option of an
+  `IReadOnlyList<T>`, or the first empty or exceptional option, without enumerating the rest. `TraverseAsync`
+  awaits the selector one element at a time and stops at the first failure.
+- `SomeNotNullAsync` (reference types) and `ToOptionAsync` (nullable value types) on `Task<T?>` and
+  `ValueTask<T?>`, with or without an exceptional value: an awaited lookup straight into an option.
+- `TryGetValue` on both option types and `TryGetException` on `Option<T, TException>`. They report the case
+  (`Some(null)` has a value), unlike type patterns, which never match `null`.
+
+### Documented
+
+- A union `switch` cannot tell the cases of `Option<T, TException>` apart when `T` and `TException` are the
+  same type: it throws `SwitchExpressionException` on the exceptional case. Use `Match` or `TryGetException`.
 
 ### Changed
 

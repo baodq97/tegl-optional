@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 
@@ -449,6 +450,94 @@ namespace Tegl.Optional
                 none(exception);
             }
         }
+
+        /// <summary>
+        /// Gets the value if one is present.
+        /// </summary>
+        /// <remarks>
+        /// Returns <see langword="true"/> for an optional containing <see langword="null"/>. Pattern matching
+        /// (<c>option is T value</c>) does not match a <see langword="null"/> value, like any type pattern.
+        /// </remarks>
+        /// <param name="value">The value if present; otherwise, the default value of <typeparamref name="T"/>.</param>
+        /// <returns><see langword="true"/> if a value is present; otherwise, <see langword="false"/>.</returns>
+        public bool TryGetValue([MaybeNullWhen(false)] out T value)
+        {
+            value = this.value;
+            return hasValue;
+        }
+
+        /// <summary>
+        /// Gets the exceptional value if no value is present.
+        /// </summary>
+        /// <remarks>
+        /// Returns <see langword="true"/> for an exceptional value of <see langword="null"/>. Use this, or
+        /// <c>Match</c>, rather than a <c>switch</c> when <typeparamref name="T"/> and <typeparamref name="TException"/>
+        /// are the same type: a type pattern cannot tell the two cases apart.
+        /// </remarks>
+        /// <param name="exception">The exceptional value if no value is present; otherwise, the default value of <typeparamref name="TException"/>.</param>
+        /// <returns><see langword="true"/> if no value is present; otherwise, <see langword="false"/>.</returns>
+        public bool TryGetException([MaybeNullWhen(false)] out TException exception)
+        {
+            exception = this.exception;
+            return !hasValue;
+        }
+
+        /// <summary>
+        /// Executes a specified action on the value, if present, and returns the optional unchanged.
+        /// Use it for side effects (logging, metrics, saving) in the middle of a chain.
+        /// </summary>
+        /// <param name="some">The action to execute if the value is present.</param>
+        /// <returns>This optional.</returns>
+        /// <remarks>
+        /// A lambda returning a <see cref="Task"/> is a compile error here (use <c>TapAsync</c>), but one returning a
+        /// <see cref="ValueTask"/> binds to this overload and is not awaited; analyzer CA2012 reports it.
+        /// </remarks>
+        public Option<T, TException> Tap(Action<T> some)
+        {
+            ArgumentNullException.ThrowIfNull(some);
+
+            if (hasValue)
+            {
+                some(value);
+            }
+
+            return this;
+        }
+
+        /// <summary>
+        /// Not supported: the action returns a task, which <c>Tap</c> would not await. Use <c>TapAsync</c>.
+        /// </summary>
+        /// <param name="some">The asynchronous action.</param>
+        /// <returns>Never returns.</returns>
+        [Obsolete("The action returns a task, which Tap would not await. Use TapAsync (namespace Tegl.Optional.Async).", error: true)]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public Option<T, TException> Tap(Func<T, Task> some) => throw new NotSupportedException("Use TapAsync.");
+
+        /// <summary>
+        /// Executes a specified action on the exceptional value, if no value is present, and returns the optional unchanged.
+        /// </summary>
+        /// <param name="none">The action to execute if the value is missing, given the exceptional value.</param>
+        /// <returns>This optional.</returns>
+        public Option<T, TException> TapException(Action<TException> none)
+        {
+            ArgumentNullException.ThrowIfNull(none);
+
+            if (!hasValue)
+            {
+                none(exception);
+            }
+
+            return this;
+        }
+
+        /// <summary>
+        /// Not supported: the action returns a task, which <c>TapException</c> would not await. Use <c>TapExceptionAsync</c>.
+        /// </summary>
+        /// <param name="none">The asynchronous action.</param>
+        /// <returns>Never returns.</returns>
+        [Obsolete("The action returns a task, which TapException would not await. Use TapExceptionAsync (namespace Tegl.Optional.Async).", error: true)]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public Option<T, TException> TapException(Func<TException, Task> none) => throw new NotSupportedException("Use TapExceptionAsync.");
 
         /// <summary>
         /// Transforms the inner value in an optional.

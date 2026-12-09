@@ -167,6 +167,30 @@ namespace Tegl.Optional.Async.Tests
                 yield return ($"Maybe Task.MatchAsync(async value) {o}", () => T().MatchAsync(twiceAsync, () => tasks.Of(-1)));
                 yield return ($"Maybe Task.MatchAsync(action) {o}", () => Recorded(log => T().MatchAsync(x => { log($"some {x}", null); }, () => { log("none", null); })));
                 yield return ($"Maybe Task.MatchAsync(task) {o}", () => Recorded(log => T().MatchAsync(x => log($"some {x}", tasks), () => log("none", tasks))));
+                yield return ($"Maybe Option.TapAsync {o}", () => o.TapAsync(x => tasks.Of(x)));
+                yield return ($"Maybe Option.TapNoneAsync {o}", () => o.TapNoneAsync(() => tasks.Of(0)));
+                yield return ($"Maybe Task.TapAsync(action) {o}", () => T().TapAsync(x => { }));
+                yield return ($"Maybe Task.TapAsync(task) {o}", () => T().TapAsync(x => tasks.Of(x)));
+                yield return ($"Maybe Task.TapNoneAsync(action) {o}", () => T().TapNoneAsync(() => { }));
+                yield return ($"Maybe Task.TapNoneAsync(task) {o}", () => T().TapNoneAsync(() => tasks.Of(0)));
+            }
+
+            string?[] references = ["found", null];
+            foreach (var r in references)
+            {
+                yield return ($"Task.SomeNotNullAsync {r}", () => tasks.Of(r).SomeNotNullAsync());
+                yield return ($"Task.SomeNotNullAsync(exception) {r}", () => tasks.Of(r).SomeNotNullAsync("missing"));
+                yield return ($"ValueTask.SomeNotNullAsync {r}", () => new ValueTask<string?>(tasks.Of(r)).SomeNotNullAsync());
+                yield return ($"ValueTask.SomeNotNullAsync(exception) {r}", () => new ValueTask<string?>(tasks.Of(r)).SomeNotNullAsync("missing"));
+            }
+
+            int?[] values = [7, null];
+            foreach (var v in values)
+            {
+                yield return ($"Task.ToOptionAsync {v}", () => tasks.Of(v).ToOptionAsync());
+                yield return ($"Task.ToOptionAsync(exception) {v}", () => tasks.Of(v).ToOptionAsync("missing"));
+                yield return ($"ValueTask.ToOptionAsync {v}", () => new ValueTask<int?>(tasks.Of(v)).ToOptionAsync());
+                yield return ($"ValueTask.ToOptionAsync(exception) {v}", () => new ValueTask<int?>(tasks.Of(v)).ToOptionAsync("missing"));
             }
 
             Option<int, string>[] eithers = [Option.Some<int, string>(4), Option.Some<int, string>(3), Option.None<int, string>("e")];
@@ -213,6 +237,12 @@ namespace Tegl.Optional.Async.Tests
                 yield return ($"Either Task.MatchAsync(async value) {e}", () => T().MatchAsync(twiceAsync, s => tasks.Of(-s.Length)));
                 yield return ($"Either Task.MatchAsync(action) {e}", () => Recorded(log => T().MatchAsync(x => { log($"some {x}", null); }, s => { log($"none {s}", null); })));
                 yield return ($"Either Task.MatchAsync(task) {e}", () => Recorded(log => T().MatchAsync(x => log($"some {x}", tasks), s => log($"none {s}", tasks))));
+                yield return ($"Either Option.TapAsync {e}", () => e.TapAsync(x => tasks.Of(x)));
+                yield return ($"Either Option.TapExceptionAsync {e}", () => e.TapExceptionAsync(s => tasks.Of(s)));
+                yield return ($"Either Task.TapAsync(action) {e}", () => T().TapAsync(x => { }));
+                yield return ($"Either Task.TapAsync(task) {e}", () => T().TapAsync(x => tasks.Of(x)));
+                yield return ($"Either Task.TapExceptionAsync(action) {e}", () => T().TapExceptionAsync(s => { }));
+                yield return ($"Either Task.TapExceptionAsync(task) {e}", () => T().TapExceptionAsync(s => tasks.Of(s)));
             }
         }
 

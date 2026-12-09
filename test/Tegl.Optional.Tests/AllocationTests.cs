@@ -28,6 +28,8 @@ namespace Tegl.Optional.Tests
         private static readonly Action Nothing = () => { };
         private static readonly Func<int, Task> IgnoreAsync = _ => Task.CompletedTask;
         private static readonly Func<Task> NothingAsync = () => Task.CompletedTask;
+        private static readonly Task<string?> CompletedNullString = Task.FromResult<string?>(null);
+        private static readonly Task<int?> CompletedNullInt = Task.FromResult<int?>(null);
 
         [TestMethod]
         public void Maybe_Combinators_DoNotAllocate()
@@ -40,6 +42,7 @@ namespace Tegl.Optional.Tests
                     var option = i % 3 == 0 ? Option.None<int>() : Option.Some(i);
                     sum += option.Map(Twice).Filter(Even).FlatMap(Half).ValueOr(0);
                     sum += i.SomeWhen(Even).ValueOr(0) + i.NoneWhen(Even).ValueOr(0);
+                    sum += option.Tap(Ignore).TapNone(Nothing).TryGetValue(out var tapped) ? tapped : 0;
                     foreach (var value in option)
                     {
                         sum += value;
@@ -60,6 +63,8 @@ namespace Tegl.Optional.Tests
                     var option = i % 3 == 0 ? Option.None<int>() : Option.Some(i);
                     var either = option.WithException("error").Map(Twice).FlatMap(CheckedHalf).MapException(ErrorLength);
                     sum += either.ValueOr(0) + either.WithoutException().ValueOr(0);
+                    sum += either.Tap(Ignore).TapException(Ignore).TryGetValue(out var tapped) ? tapped : 0;
+                    sum += either.TryGetException(out var error) ? error : 0;
                     sum += i.NoneWhen(Even, "even").ValueOr(0);
                     foreach (var value in either)
                     {
@@ -95,6 +100,12 @@ namespace Tegl.Optional.Tests
                 ("Task.MatchAsync(async) Some", () => someTask.MatchAsync(TwiceAsync, ZeroAsync)),
                 ("Task.MatchAsync(action) Some", () => someTask.MatchAsync(Ignore, Nothing)),
                 ("Task.MatchAsync(task) None", () => noneTask.MatchAsync(IgnoreAsync, NothingAsync)),
+                ("Option.TapAsync None", () => none.TapAsync(IgnoreAsync)),
+                ("Task.TapAsync(action) Some", () => someTask.TapAsync(Ignore)),
+                ("Task.TapAsync(task) Some", () => someTask.TapAsync(IgnoreAsync)),
+                ("Task.TapNoneAsync(task) None", () => noneTask.TapNoneAsync(NothingAsync)),
+                ("Task.SomeNotNullAsync null", () => CompletedNullString.SomeNotNullAsync()),
+                ("Task.ToOptionAsync null", () => CompletedNullInt.ToOptionAsync()),
             ];
             foreach (var (name, call) in cases)
             {

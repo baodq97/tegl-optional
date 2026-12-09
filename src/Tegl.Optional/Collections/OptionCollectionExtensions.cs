@@ -7,7 +7,7 @@ namespace Tegl.Optional.Collections
     /// <summary>
     /// Extension methods for working with optionals in collections and dictionaries.
     /// </summary>
-    public static class OptionCollectionExtensions
+    public static partial class OptionCollectionExtensions
     {
         // Arrays and lists are scanned as spans, without an enumerator, like the BCL's TryGetSpan in
         // FirstOrDefault(predicate) and SingleOrDefault(predicate). As there, a predicate that modifies the list
@@ -26,6 +26,20 @@ namespace Tegl.Optional.Collections
                     span = default;
                     return false;
             }
+        }
+
+        // The index of the first element matching the predicate, or -1.
+        private static int IndexOf<TSource>(ReadOnlySpan<TSource> span, Func<TSource, bool> predicate)
+        {
+            for (var i = 0; i < span.Length; i++)
+            {
+                if (predicate(span[i]))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>
@@ -168,15 +182,8 @@ namespace Tegl.Optional.Collections
 
             if (TryGetSpan(source, out var span))
             {
-                foreach (var element in span)
-                {
-                    if (predicate(element))
-                    {
-                        return element.Some();
-                    }
-                }
-
-                return Option.None<TSource>();
+                var index = IndexOf(span, predicate);
+                return index >= 0 ? span[index].Some() : Option.None<TSource>();
             }
 
             foreach (var element in source)
@@ -357,23 +364,11 @@ namespace Tegl.Optional.Collections
 
             if (TryGetSpan(source, out var span))
             {
-                for (var i = 0; i < span.Length; i++)
-                {
-                    if (predicate(span[i]))
-                    {
-                        for (var j = i + 1; j < span.Length; j++)
-                        {
-                            if (predicate(span[j]))
-                            {
-                                return Option.None<TSource>();
-                            }
-                        }
-
-                        return span[i].Some();
-                    }
-                }
-
-                return Option.None<TSource>();
+                // One pass: find the first match, then make sure the rest holds no second one.
+                var index = IndexOf(span, predicate);
+                return index >= 0 && IndexOf(span[(index + 1)..], predicate) < 0
+                    ? span[index].Some()
+                    : Option.None<TSource>();
             }
 
             using (var enumerator = source.GetEnumerator())
