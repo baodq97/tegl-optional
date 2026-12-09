@@ -11,6 +11,11 @@ upstream `develop` branch (published as `5.0.0-alpha`) are marked *(upstream)*. 
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-09
+
+The first stable release. It contains everything since 5.0.0-preview.1, and the public API is now the
+shipped baseline (`PublicAPI.Shipped.txt`).
+
 ### Breaking
 
 Async combinators follow one error contract, the Task-based Asynchronous Pattern: a null argument throws
@@ -130,5 +135,6 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
   the mapping returned a value. It now runs only when the mapping returns no value, like `FlatMap`.
   *(upstream bug since the async Either support)*
 
-[Unreleased]: https://github.com/baodq97/tegl-optional/compare/v5.0.0-preview.1...HEAD
+[Unreleased]: https://github.com/baodq97/tegl-optional/compare/v5.0.0...HEAD
+[5.0.0]: https://github.com/baodq97/tegl-optional/compare/v5.0.0-preview.1...v5.0.0
 [5.0.0-preview.1]: https://github.com/baodq97/tegl-optional/releases/tag/v5.0.0-preview.1

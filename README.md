@@ -14,7 +14,7 @@ since 2018, for modern .NET. The API is the same library, updated for .NET 11 an
 * `Option<T>` and `Option<T, TException>` are C# unions: match them with `switch` and let the compiler check
   that every case is handled
 * Async combinators on `Task` (`MapAsync`, `FlatMapAsync`, `FilterAsync`, …) are included
-* The core combinators and `foreach` do not allocate, and run 6–14× faster than Optional 4.0.0 ([benchmarks](docs/benchmarks.md))
+* The core combinators and `foreach` do not allocate, and run 6–21× faster than Optional 4.0.0 ([benchmarks](docs/benchmarks.md))
 * Nullable reference type annotations, Native AOT compatible, no dependencies
 
 Coming from Optional 4.x? See the [migration guide](docs/MIGRATION.md) and the [changelog](CHANGELOG.md).
@@ -30,7 +30,7 @@ Optional is a strongly typed alternative to null values that lets you:
 ## Installation
 
 ```
-dotnet add package Tegl.Optional --prerelease
+dotnet add package Tegl.Optional
 ```
 
 Requires .NET 11. Releases (NuGet package and a zip of the DLL, XML docs and symbols) are listed on

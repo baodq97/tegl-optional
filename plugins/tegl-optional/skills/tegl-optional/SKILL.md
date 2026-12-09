@@ -137,8 +137,7 @@ var port = Option.Catch(() => int.Parse(text, CultureInfo.InvariantCulture), (Fo
 
 ## Migrating from Optional 4.0 / Optional.Async
 1. Packages: remove `Optional` and `Optional.Async`, add
-   `<PackageReference Include="Tegl.Optional" Version="5.0.0-preview.2" />` and target `net11.0`. 5.0 is still in
-   preview, so a plain `5.0.0` does not resolve (NU1102); use the latest `5.0.0-preview.N`.
+   `<PackageReference Include="Tegl.Optional" Version="5.0.0" />` and target `net11.0`.
 2. Namespaces: `Optional` → `Tegl.Optional`, `Optional.Async` → `Tegl.Optional.Async`, `Optional.Collections` →
    `Tegl.Optional.Collections`, `Optional.Linq` → `Tegl.Optional.Linq`, `Optional.Unsafe` → `Tegl.Optional.Unsafe`.
 3. Replace `Option.Some<T, E>(x)` / `Option.None<T, E>(e)` with the conversions above, and `x == null ? None : Some`
