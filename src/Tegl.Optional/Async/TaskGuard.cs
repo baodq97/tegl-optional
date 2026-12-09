@@ -169,7 +169,7 @@ namespace Tegl.Optional.Async
             ExceptionDispatchInfo.Throw(exception);
         }
 
-        private static InvalidOperationException NullTask(string delegateName) =>
+        public static InvalidOperationException NullTask(string delegateName) =>
             new InvalidOperationException($"{delegateName} must not return a null task.");
     }
 }

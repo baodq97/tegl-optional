@@ -228,6 +228,10 @@ static Tegl.Optional.Linq.OptionLinqExtensions.SelectMany<TSource, TResult>(this
 static Tegl.Optional.Linq.OptionLinqExtensions.Where<TSource>(this Tegl.Optional.Option<TSource> source, System.Func<TSource, bool>! predicate) -> Tegl.Optional.Option<TSource>
 static Tegl.Optional.None.operator !=(Tegl.Optional.None left, Tegl.Optional.None right) -> bool
 static Tegl.Optional.None.operator ==(Tegl.Optional.None left, Tegl.Optional.None right) -> bool
+static Tegl.Optional.Option.Catch<T, TCaught, TException>(System.Func<T>! operation, System.Func<TCaught!, TException>! map) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.Option.CatchAsync<T, TCaught, TException>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>! operation, System.Func<TCaught!, TException>! map, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
+static Tegl.Optional.Option.CatchWhen<T, TException>(System.Func<T>! operation, System.Func<System.Exception!, Tegl.Optional.Option<TException>>! classify) -> Tegl.Optional.Option<T, TException>
+static Tegl.Optional.Option.CatchWhenAsync<T, TException>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>! operation, System.Func<System.Exception!, Tegl.Optional.Option<TException>>! classify, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Tegl.Optional.Option<T, TException>>!
 static Tegl.Optional.Option.None<T, TException>(TException exception) -> Tegl.Optional.Option<T, TException>
 static Tegl.Optional.Option.None<T>() -> Tegl.Optional.Option<T>
 static Tegl.Optional.Option.Some<T, TException>(T value) -> Tegl.Optional.Option<T, TException>

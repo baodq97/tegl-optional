@@ -114,6 +114,21 @@ namespace Tegl.Optional.Tests
         }
 
         [TestMethod]
+        public void Catch_SuccessPath_DoesNotAllocate()
+        {
+            Assert.AreEqual(0L, Allocations.AllocatedBytes(() =>
+            {
+                long sum = 0;
+                for (var i = 0; i < 1000; i++)
+                {
+                    sum += Option.Catch(Zero, static (FormatException ex) => "bad").ValueOr(0);
+                    sum += Option.CatchWhen(Zero, static ex => Option.None<string>()).ValueOr(0);
+                }
+                return sum;
+            }));
+        }
+
+        [TestMethod]
         public void Collections_PredicateHelpers_DoNotAllocate()
         {
             int[] array = [1, 3, 4, 5];

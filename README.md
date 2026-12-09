@@ -555,8 +555,8 @@ optionalDocument.Match(
 ### Error handling
 
 Options model *expected* outcomes: a missing value, or a known failure carried as an exceptional value.
-Exceptions stay exceptions. No combinator catches them and turns them into `None` or an exceptional value,
-following Scott Wlaschin's advice in
+Exceptions stay exceptions. No combinator catches them and turns them into `None` or an exceptional value
+(only [`Option.Catch`](#exceptions-at-boundaries) does, for the types you name), following Scott Wlaschin's advice in
 [Against Railway-Oriented Programming](https://fsharpforfunandprofit.com/posts/against-railway-oriented-programming/):
 use results "only for *expected* control-flow, not for unexpected situations".
 
@@ -574,6 +574,51 @@ try
 }
 catch (HttpRequestException) { /* unexpected: handle or let it propagate */ }
 ```
+
+### Exceptions at boundaries
+
+Some exceptions are expected where code meets I/O: an HTTP call that fails, a file that is missing, text that
+does not parse. `Option.Catch` and `Option.CatchAsync` turn the exceptions of one type you name into an
+exceptional value; the type comes from the mapper's parameter, so no type arguments are needed:
+
+```csharp
+var fees = await Option.CatchAsync(
+    ct => http.GetFromJsonAsync<Fee[]>(url, ct),
+    (HttpRequestException ex) => new Error("Fees.Unavailable"),
+    cancellationToken);                                    // Option<Fee[], Error>
+
+var port = Option.Catch(() => int.Parse(text, CultureInfo.InvariantCulture), (FormatException ex) => "not a number");
+```
+
+For several types or conditions, `CatchWhen` and `CatchWhenAsync` take a classifier: return the exceptional value
+to handle an exception, or `None` to let it propagate unchanged.
+
+```csharp
+var response = await Option.CatchWhenAsync(ct => client.SendAsync(request, ct), ex => ex switch
+{
+    HttpRequestException { StatusCode: HttpStatusCode.NotFound } => new Error("NotFound"),
+    HttpRequestException => new Error("Unavailable"),
+    _ => Option.None<Error>(),
+}, cancellationToken);
+```
+
+- **Only what you name is caught.** Anything else propagates (synchronously) or faults the task, unchanged.
+- **Cancellation is never caught**, even with `Exception` as the type: an `OperationCanceledException` propagates
+  or cancels the task. If the token is already canceled, the operation is not invoked. An `HttpClient` timeout is
+  an `OperationCanceledException` too; to treat it as an error, translate it inside the operation:
+
+  ```csharp
+  async Task<Fee[]?> GetFeesAsync(CancellationToken ct)
+  {
+      try { return await http.GetFromJsonAsync<Fee[]>(url, ct); }
+      catch (TaskCanceledException ex) when (ex.InnerException is TimeoutException) { throw new TimeoutException("Fees timed out", ex); }
+  }
+  ```
+
+- **Bugs in the mapper or classifier are not hidden:** if one throws, that exception propagates or faults the task.
+- **Map to an error you can show.** Prefer a code and safe text to `ex.Message`, which can leak details;
+  `(HttpRequestException ex) => ex` keeps the exception itself if you need it.
+- The async versions follow the error contract above, and complete synchronously when the operation's task has.
 
 ### Interop between `Option<T>` and `Option<T, TException>`
 

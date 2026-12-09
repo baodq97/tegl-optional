@@ -3,7 +3,7 @@
     /// <summary>
     /// Provides a set of functions for creating optional values.
     /// </summary>
-    public static class Option
+    public static partial class Option
     {
         /// <summary>
         /// Wraps an existing value in an Option&lt;T&gt; instance.
