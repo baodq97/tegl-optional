@@ -877,6 +877,12 @@ For a whole option, `Assert.AreEqual(Option.Some<int, Error>(3), result)` works 
 
 The package includes a Roslyn analyzer, which runs in `dotnet build` and in the IDE of every project that references `Tegl.Optional` directly. It needs a C# compiler from Roslyn 5.0 or later: the .NET 10 SDK, or Visual Studio 2026.
 
+Analyzers don't flow through references. A project that gets `Tegl.Optional` only through another project or package compiles against it, but doesn't run the analyzer: NuGet's default `PrivateAssets` includes `analyzers`. Reference the package in each project, or once in the shared project that the others reference, with the analyzer assets passed on:
+
+```xml
+<PackageReference Include="Tegl.Optional" Version="5.1.0" PrivateAssets="none" />
+```
+
 | ID | Severity | Reports |
 |---|---|---|
 | `TEGLOPT001` | Warning | A statement that computes an option, or a `Task`/`ValueTask` of one, and drops it |
