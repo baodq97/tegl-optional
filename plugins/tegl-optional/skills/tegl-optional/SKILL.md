@@ -60,6 +60,13 @@ Option<int> count = nullableInt.ToOption();
   dedicated error type, which also keeps `switch` working (it cannot tell the cases apart when the types match).
 - **An operation that only throws** gives `Option.CatchAsync` nothing to infer from (CS0411): pass the type
   arguments, `Option.CatchAsync<int, HttpRequestException, Error>(...)`.
+- **A union as `TError`** (`union DomainRefusal(RecordMissing, DomainConflict)`): a case does not convert to the
+  option on its own. `return new RecordMissing();` gives CS0029 (CS1503 as an argument), because it would take two
+  user-defined conversions. Return a factory's result (`Refuse.Missing()`, typed `DomainRefusal`) or cast
+  (`(DomainRefusal)new RecordMissing()`). A class hierarchy (an abstract record base) has no such problem.
+- **A union is a struct.** A type test through a generic `TError` (`error is RecordMissing` inside a method generic
+  in `TError`) tests the union itself and is always `false`. Write helpers that inspect cases (test assertions,
+  mappers) for the concrete union type.
 
 ## Compose instead of unwrapping
 ```csharp
@@ -76,7 +83,12 @@ var dto = Find(id)
   rejects async lambdas at compile time; use `TapAsync`.
 - Several dependent steps read better as query syntax than nested `FlatMap`:
   `from u in Find(id) from o in FindOrder(u) select new View(u, o)` (`using Tegl.Optional.Linq;`).
-- Unwrap once, at the edge (endpoint, UI): `Match(some, none)`, `ValueOr(fallback)`, or a `switch`.
+- Unwrap once, at the edge (endpoint, UI): `Match(some, none)`, `ValueOr(fallback)`, or a `switch`. In ASP.NET
+  Core, `switch` into `TypedResults` and declare `Results<Ok<T>, NotFound, ...>` as the handler's return type, so
+  OpenAPI lists every response: `result switch { Dto d => TypedResults.Ok(d), Error e => ... }`.
+- In tests, assert without `ValueOrFailure`: `Assert.IsTrue(result.TryGetValue(out var value), $"Refused: {result}")`.
+  Or use a small helper that throws with the error in its message. `Assert.AreEqual(Option.Some<int, Error>(3), result)`
+  also works, because options compare by value.
 
 Read the value or the error without sentinels or `ValueOrFailure`:
 ```csharp
@@ -129,6 +141,10 @@ var port = Option.Catch(() => int.Parse(text, CultureInfo.InvariantCulture), (Fo
   mapper) instead of copying `ex.Message`, which can expose internals.
 - Read the content inside the operation; an option holding an `HttpResponseMessage` or a stream is never disposed.
 - Pass the caller's `CancellationToken` through to every I/O call.
+- EF Core saves work the same way: `Option.CatchWhenAsync(ct => db.SaveChangesAsync(ct), ex => ex switch { DbUpdateException { InnerException: <provider's unique-violation exception> } => Refuse.Conflict(...), _ => Option.None<DomainRefusal>() }, ct)`.
+  The exception type and code depend on the provider (SQLite: `SqliteException { SqliteExtendedErrorCode: 2067 }`).
+- EF Core lookups: for whole entities, `await query.FirstOrDefaultAsync(ct).SomeNotNullAsync(error)` is fine, because
+  an entity row is never `null`. For projections that can be `null` or `0`, use `.Select(x => Option.Some(x)).FirstOrDefaultAsync(ct)`.
 
 ## Async rules
 - Chain on tasks directly: `await FindAsync(id).MapAsync(u => u.Name).FilterAsync(n => n.Length > 0, () => error)`.
