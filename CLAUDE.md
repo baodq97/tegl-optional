@@ -28,6 +28,11 @@ dotnet run -c Release --project bench/Tegl.Optional.Benchmarks -- --filter '*'  
 - MSTest 4: `Assert.ThrowsExactly[Async]`, `AreEqual(expected, actual)`, `.ConfigureAwait(false)`. No FluentAssertions (commercial), no `Assert.Inconclusive`.
 - The agent skill `plugins/tegl-optional/skills/tegl-optional/SKILL.md` describes the public API, and `SkillSampleTests` compiles its code. A public API change updates both in the same PR, then `claude plugin validate plugins/tegl-optional`. The plugin's evals (`plugins/tegl-optional/README.md`) are billed: run them only when the skill changes, after asking the owner.
 - `plugins/tegl-optional/.claude-plugin/plugin.json` `version` equals the release version; the release PR bumps it, and `release.yml` fails on a mismatch.
+- Analyzers (`src/Tegl.Optional.Analyzers`, packed into the Tegl.Optional package at `analyzers/dotnet/cs`):
+  - IDs are `TEGLOPT###`, and a shipped ID is never reused;
+  - a new or changed rule goes in `AnalyzerReleases.Unshipped.md`, and the release PR moves those lines to `AnalyzerReleases.Shipped.md` under the version;
+  - keep `Microsoft.CodeAnalysis.CSharp` at 5.0.0, the oldest compiler that loads the analyzer; only the tests use a newer one;
+  - tests in `test/Tegl.Optional.Tests/Analyzers` mark expected lines with `// expect`.
 
 ## Commits
 

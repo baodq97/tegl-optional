@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Tegl.Optional/Tegl.Optional.csproj" />
+    <Project Path="src/Tegl.Optional.Analyzers/Tegl.Optional.Analyzers.csproj" />
   </Folder>
   <Folder Name="/bench/">
     <Project Path="bench/Tegl.Optional.Benchmarks/Tegl.Optional.Benchmarks.csproj" />

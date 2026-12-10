@@ -11,6 +11,12 @@ upstream `develop` branch (published as `5.0.0-alpha`) are marked *(upstream)*. 
 
 ## [Unreleased]
 
+### Added
+
+- The package now includes a Roslyn analyzer (`analyzers/dotnet/cs`, Roslyn 5.0 or later). Its rule `TEGLOPT001` (Usage, Warning) reports a statement that drops an option, or a `Task`/`ValueTask` of one, so the error is lost. Keep the result, or write `_ =` to drop it on purpose. See [Analyzers](README.md#analyzers).
+
+  **Upgrading:** this adds new warnings to existing code. With `TreatWarningsAsErrors` they become errors. Fix them, or set the severity in `.editorconfig`: `dotnet_diagnostic.TEGLOPT001.severity = suggestion`.
+
 ### Changed
 
 - Docs and the `tegl-optional` skill, from a consumer's adoption of 5.0.0:
