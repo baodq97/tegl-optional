@@ -7,7 +7,7 @@ cat > App.csproj <<'EOF'
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Tegl.Optional" Version="5.0.0" />
+    <PackageReference Include="Tegl.Optional" Version="5.1.0" />
   </ItemGroup>
 </Project>
 EOF
