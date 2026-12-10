@@ -168,4 +168,7 @@ var port = Option.Catch(() => int.Parse(text, CultureInfo.InvariantCulture), (Fo
 - Every file uses `Tegl.Optional.*` namespaces, and no code creates options with explicit type arguments unless `T` and `TError` match.
 - No `ValueOrFailure`, `HasValue` + `Match(_ => throw ...)` sentinels, or `catch (Exception)` around I/O.
 - No `ex.Message`/`ex.ToString()` in errors returned to callers.
+- No option is computed and dropped (`Save(x);` or `await SaveAsync(x);` as a bare statement): the build reports
+  these as `TEGLOPT001` (Tegl.Optional 5.1+). Handle the result. Write `_ =` only when dropping the error is really
+  intended.
 - Conditionals inside `FlatMap`/`Select` lambdas have a stated return type.

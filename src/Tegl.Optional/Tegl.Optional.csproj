@@ -56,4 +56,16 @@
     <None Include="..\..\plugins\tegl-optional\skills\**" Pack="true" PackagePath="skills" Visible="false" />
   </ItemGroup>
 
+  <!-- The analyzers (TEGLOPT*), built first and packed at analyzers/dotnet/cs; not a reference of the library itself -->
+  <ItemGroup>
+    <ProjectReference Include="..\Tegl.Optional.Analyzers\Tegl.Optional.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="..\Tegl.Optional.Analyzers\bin\$(Configuration)\netstandard2.0\Tegl.Optional.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+  <!-- Fail the pack, rather than ship a package without its analyzer -->
+  <Target Name="CheckAnalyzerIsBuilt" BeforeTargets="GenerateNuspec">
+    <Error Condition="!Exists('..\Tegl.Optional.Analyzers\bin\$(Configuration)\netstandard2.0\Tegl.Optional.Analyzers.dll')"
+           Text="Tegl.Optional.Analyzers.dll is missing; build the solution before packing." />
+  </Target>
+
 </Project>

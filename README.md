@@ -873,6 +873,37 @@ var missing = Outcomes.Refused<RecordMissing, ProductDto>(await products.GetAsyn
 
 For a whole option, `Assert.AreEqual(Option.Some<int, Error>(3), result)` works too: options compare by value.
 
+## Analyzers
+
+The package includes a Roslyn analyzer, which runs in `dotnet build` and in the IDE of every project that references `Tegl.Optional` directly. It needs a C# compiler from Roslyn 5.0 or later: the .NET 10 SDK, or Visual Studio 2026.
+
+| ID | Severity | Reports |
+|---|---|---|
+| `TEGLOPT001` | Warning | A statement that computes an option, or a `Task`/`ValueTask` of one, and drops it |
+
+A dropped `Option<T, TException>` loses its error, the same way an ignored exception would:
+
+```csharp
+repository.Save(order);                 // TEGLOPT001: the refusal is lost
+await repository.SaveAsync(order, ct);  // TEGLOPT001: awaited, still dropped
+repository.Save(order).Tap(log);        // TEGLOPT001: Tap returns the option, which is dropped
+
+var saved = repository.Save(order);     // fine: handled below
+_ = repository.Save(order);             // fine: dropped on purpose
+```
+
+The rule keys on the type, not on method names, so it covers your own methods, awaited calls, `?.` calls and lambdas passed as an `Action`.
+
+To change its severity, use `.editorconfig`:
+
+```ini
+[*.cs]
+dotnet_diagnostic.TEGLOPT001.severity = error   # or: suggestion, none
+
+[tests/**.cs]
+dotnet_diagnostic.TEGLOPT001.severity = none    # e.g. tests that call a method only for its side effects
+```
+
 ## AI coding agents
 
 A [Claude Code](https://code.claude.com) skill teaches an agent the Tegl.Optional 5 idioms that models trained on
