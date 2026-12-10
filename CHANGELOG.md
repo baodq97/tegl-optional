@@ -11,6 +11,17 @@ upstream `develop` branch (published as `5.0.0-alpha`) are marked *(upstream)*. 
 
 ## [Unreleased]
 
+### Changed
+
+- Docs and the `tegl-optional` skill, from a consumer's adoption of 5.0.0:
+  - union error types (a case converts to the option only through the union);
+  - an HTTP edge that switches into `TypedResults`;
+  - assertions on options in tests;
+  - EF Core saves with `CatchWhenAsync`;
+  - when `SomeNotNullAsync` after `FirstOrDefaultAsync` is fine.
+
+  `SkillSampleTests` covers the union-error cases.
+
 ## [5.0.0] - 2026-12-09
 
 The first stable release. It contains everything since 5.0.0-preview.1, and the public API is now the

@@ -794,6 +794,85 @@ public static class OptionQueryableExtensions
 
 Primary-key lookups use `await db.Orders.FindAsync(id).SomeNotNullAsync()`. Checked with EF Core 11 and SQLite. A query that ends inside a helper method such as the one above is not precompiled, so it does not run under EF Core's experimental NativeAOT support.
 
+For whole entities, `await query.FirstOrDefaultAsync(ct).SomeNotNullAsync(Refuse.Missing())` is also correct, and shorter: an entity row is never `null`, so `null` can only mean "no row". The caveat above applies to projections whose value can itself be `null` or `0`.
+
+Saving can fail with expected errors as well. Catch them where the call is made with `Option.CatchWhenAsync` (see [Exceptions at boundaries](#exceptions-at-boundaries)). The classifier picks the database errors that are refusals and rethrows everything else. The error code depends on the provider; this one is SQLite's unique-constraint code:
+
+```csharp
+db.Products.Add(product);
+return await Option.CatchWhenAsync(
+        ct => db.SaveChangesAsync(ct),
+        ex => ex switch
+        {
+            DbUpdateException { InnerException: SqliteException { SqliteExtendedErrorCode: 2067 } } => Refuse.Conflict("Product.Duplicate"),
+            _ => Option.None<DomainRefusal>(), // anything else is rethrown unchanged
+        },
+        ct)
+    .MapAsync(_ => product.Id);                 // Task<Option<int, DomainRefusal>>
+```
+
+After a failed `SaveChangesAsync`, the context still tracks the rejected entity: dispose the context, or detach the entity, before reusing it.
+
+### Union error types
+
+A C# 15 union makes a good error type: `union DomainRefusal(DomainInvalid, DomainConflict, RecordMissing)`. Callers can `switch` over its cases. One rule applies to it. A case does not convert to the option on its own: `return new RecordMissing();` in a method that returns `Option<T, DomainRefusal>` is error CS0029 (CS1503 as an argument). Getting there takes two user-defined conversions, case → `DomainRefusal` → option, and C# applies only one. Convert to the union first, or let a factory do it:
+
+```csharp
+public static class Refuse
+{
+    public static DomainRefusal Missing(string code) => new RecordMissing(code);   // the conversion happens here, once
+}
+
+return Refuse.Missing("Product.NotFound");                // DomainRefusal converts to Option<T, DomainRefusal>
+return (DomainRefusal)new RecordMissing("Product.NotFound"); // the same with a cast
+```
+
+A class hierarchy (an abstract record and its derived records) has no such rule: `return new ProductMissing();` converts directly.
+
+### At the edge: HTTP endpoints
+
+Unwrap an option once, where it leaves the application, with one `switch` into ASP.NET Core's `TypedResults`. The handler's return type lists every response, so OpenAPI documents them, and the compiler checks that the `switch` covers every case:
+
+```csharp
+app.MapGet("/products/{sku}", async Task<Results<Ok<ProductDto>, NotFound, Conflict<string>>> (string sku, ProductQueries products, CancellationToken ct) =>
+    await products.GetAsync(sku, ct) switch
+    {
+        ProductDto dto => TypedResults.Ok(dto),
+        DomainRefusal refusal => refusal switch
+        {
+            RecordMissing => TypedResults.NotFound(),
+            DomainConflict conflict => TypedResults.Conflict(conflict.Code),
+        },
+    });
+```
+
+Map each refusal to a status code and safe text (a code, not an exception message). If many endpoints share the mapping, put it in one method.
+
+### Options in tests
+
+Assert on an option without `ValueOrFailure`, so that a failing test names the error it got. Two small helpers cover most tests, whatever the test framework:
+
+```csharp
+public static class Outcomes
+{
+    public static T Accepted<T, TError>(Option<T, TError> option) =>
+        option.TryGetValue(out var value) ? value : throw new InvalidOperationException($"Expected a value, got {option}");
+
+    // Written for the union, not for a generic TError: see below.
+    public static TCase Refused<TCase, T>(Option<T, DomainRefusal> option) =>
+        option.TryGetException(out var refusal) && refusal is TCase @case
+            ? @case
+            : throw new InvalidOperationException($"Expected {typeof(TCase).Name}, got {option}");
+}
+
+var product = Outcomes.Accepted(await products.GetAsync("SKU-1", ct));
+var missing = Outcomes.Refused<RecordMissing, ProductDto>(await products.GetAsync("nope", ct));
+```
+
+`Refused` takes the union type itself (`DomainRefusal`), not a generic `TError`. A C# 15 union is a struct, and a type test sees its case only when the compiler knows the value is a union. Through a generic `TError`, `error is RecordMissing` tests the union struct itself, so it is always `false`.
+
+For a whole option, `Assert.AreEqual(Option.Some<int, Error>(3), result)` works too: options compare by value.
+
 ## AI coding agents
 
 A [Claude Code](https://code.claude.com) skill teaches an agent the Tegl.Optional 5 idioms that models trained on

@@ -179,5 +179,48 @@ namespace Tegl.Optional.Tests
                 .ConfigureAwait(false);
             Assert.AreEqual(Option.Some<string, Error>("Ann"), name);
         }
+
+        // "Compiler traps": a union as TError. `return new RecordMissing();` would be CS0029 (two user-defined
+        // conversions), so the skill and README return a factory's result or cast to the union.
+        private static Option<int, DomainRefusal> FindStock(bool missing) =>
+            missing ? Refuse.Missing("Stock.Missing") : 5;
+
+        private static Option<int, DomainRefusal> FindStockWithCast() => (DomainRefusal)new RecordMissing("Stock.Missing");
+
+        [TestMethod]
+        public void UnionErrorType_ConvertsThroughTheUnion()
+        {
+            Assert.AreEqual(5, FindStock(missing: false).ValueOr(0));
+            Assert.IsTrue(FindStock(missing: true).TryGetException(out var refusal));
+            Assert.IsTrue(refusal is RecordMissing { Code: "Stock.Missing" });
+            Assert.IsTrue(FindStockWithCast().TryGetException(out var cast));
+            Assert.IsTrue(cast is RecordMissing);
+            Option<int, DomainRefusal> conflict = Refuse.Conflict("Stock.Locked");
+            Assert.IsTrue(conflict.TryGetException(out var locked) && locked is DomainConflict);
+        }
+
+        // "A union is a struct": a type test through a generic TError sees the union, not its case.
+        private static bool IsCase<TCase, TError>(TError error) => error is TCase;
+
+        [TestMethod]
+        public void UnionErrorType_TypeTestsNeedTheConcreteUnion()
+        {
+            DomainRefusal refusal = new RecordMissing("Stock.Missing");
+            Assert.IsTrue(refusal is RecordMissing);
+            Assert.IsFalse(IsCase<RecordMissing, DomainRefusal>(refusal));
+        }
+    }
+
+    internal sealed record RecordMissing(string Code);
+
+    internal sealed record DomainConflict(string Code);
+
+    internal union DomainRefusal(RecordMissing, DomainConflict);
+
+    internal static class Refuse
+    {
+        public static DomainRefusal Missing(string code) => new RecordMissing(code);
+
+        public static DomainRefusal Conflict(string code) => new DomainConflict(code);
     }
 }
