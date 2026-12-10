@@ -11,6 +11,8 @@ upstream `develop` branch (published as `5.0.0-alpha`) are marked *(upstream)*. 
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-10
+
 ### Added
 
 - The package now includes a Roslyn analyzer (`analyzers/dotnet/cs`, Roslyn 5.0 or later). Its rule `TEGLOPT001` (Usage, Warning) reports a statement that drops an option, or a `Task`/`ValueTask` of one, so the error is lost. Keep the result, or write `_ =` to drop it on purpose. See [Analyzers](README.md#analyzers).
@@ -152,6 +154,7 @@ or an exceptional value. See [MIGRATION.md](docs/MIGRATION.md#8-async-errors).
   the mapping returned a value. It now runs only when the mapping returns no value, like `FlatMap`.
   *(upstream bug since the async Either support)*
 
-[Unreleased]: https://github.com/baodq97/tegl-optional/compare/v5.0.0...HEAD
+[Unreleased]: https://github.com/baodq97/tegl-optional/compare/v5.1.0...HEAD
+[5.1.0]: https://github.com/baodq97/tegl-optional/compare/v5.0.0...v5.1.0
 [5.0.0]: https://github.com/baodq97/tegl-optional/compare/v5.0.0-preview.1...v5.0.0
 [5.0.0-preview.1]: https://github.com/baodq97/tegl-optional/releases/tag/v5.0.0-preview.1
