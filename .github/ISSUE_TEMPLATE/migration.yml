@@ -1,0 +1,27 @@
+name: Migrating from Optional 4.x
+description: Something broke, is missing or is unclear when moving from the original Optional package
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: The [migration guide](https://github.com/baodq97/tegl-optional/blob/main/docs/MIGRATION.md) covers the known changes.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is blocking you?
+      description: The code that used to work and the compiler error or new behavior, if there is one.
+    validations:
+      required: true
+  - type: input
+    id: from
+    attributes:
+      label: Optional version you are moving from
+      placeholder: 4.0.0
+  - type: input
+    id: framework
+    attributes:
+      label: Target framework of your project
+      description: Tegl.Optional requires .NET 11. If that is what stops you, please say so.
+      placeholder: net8.0
+    validations:
+      required: true
